@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.2.1"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -43,6 +43,7 @@ ns.DEFAULTS = {
         buttonAngle = 200,  -- position of that button around the minimap (degrees)
     },
     showDeleted = false,
+    detectSeen = true,      -- pools seen (mouse-over / soft target) are added "to confirm"
     search = {
         dimAlpha = 0.25,    -- opacity of the spots that do not match an active search
     },

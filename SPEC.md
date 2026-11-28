@@ -107,6 +107,11 @@ Les noms n'apparaissent que dans l'infobulle.
 
 Il n'existe pas de radar d'objets dans l'API. Un banc jamais survolé ni pêché ne peut pas être détecté.
 
+Réglages de la détection (Detection.lua) : bouchon à 17 m devant le joueur, une pêche à moins de 15 m
+d'un spot connu = ce spot, un survol à moins de 35 m = ce spot. Les noms de banc sont reconnus en
+français et en anglais (banc de, débris, épave, nappe…) et l'identifiant d'objet appris en pêchant.
+Un spot repéré de loin est marqué "position approximative" jusqu'à la première pêche.
+
 ## 5. Compteur et panneau de pêche (v0.2)
 
 - **Compteur "3 / ~6"** : mes prises dans le banc / médiane apprise par type de banc (départ = 6).
@@ -209,7 +214,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
-| 0.2b | Détection auto (pêche + survol), compteur "3 / ~6", ligne Banc du panneau |
+| 0.2b (0.2.1) | Détection auto (pêche + survol + ciblage doux), compteur "3 / ~6", ligne Banc du panneau |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |
 | 0.4 | Données pré-remplies |
 | 0.5 | Chronos, estimations apprises, couches |

@@ -5,13 +5,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.2.0** - par **bgR** - licence MIT
+Version **0.2.1** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.2.0)
+### Ce que fait l'addon (v0.2.1)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -54,7 +54,8 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | Valider, changer le type, supprimer | **Maj + clic gauche sur un cercle** (ou clic droit) |
 | Annuler / rétablir la dernière action | Dans les menus, `/os undo` / `/os redo`, ou un raccourci clavier |
 | **Pêcher en une touche** | Choisir la touche dans Options → **Pêche**, puis appuyer : équiper, appât, lancer, ramasser |
-| Panneau de pêche | Apparaît en pêchant, ou `/os panneau` |
+| Panneau de pêche | Apparaît en pêchant, ou `/os panneau`. La ligne **Banc** affiche le compteur "3 / ~6" |
+| **Détection automatique** | Pêcher dans un banc le crée / le valide tout seul (vert vif). Survoler un banc l'ajoute "à confirmer" |
 | Mode son "film" | Haut-parleur du panneau (molette = volume du plouf), ou `/os son` |
 | Voir les infos d'un spot | Passer la souris dessus |
 | Ouvrir une zone depuis le continent | Clic gauche sur un point |
@@ -92,7 +93,7 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre ongl
 
 ## English
 
-### What it does (v0.2.0)
+### What it does (v0.2.1)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.

@@ -62,6 +62,19 @@ function GetWeaponEnchantInfo() if lureOn then return true, 594000 end return fa
 function UnitChannelInfo() return channel end
 function InCombatLockdown() return false end
 UISpecialFrames = {}
+function strsplit(sep, str)
+    local out = {}
+    for part in (str .. sep):gmatch("(.-)" .. sep:gsub("%-", "%%-")) do table.insert(out, part) end
+    return unpack(out)
+end
+local lootGUID, lootItems = nil, {}
+function IsFishingLoot() return true end
+function GetNumLootItems() return #lootItems end
+function GetLootSourceInfo() return lootGUID, 1 end
+function GetLootSlotLink(i) return "|Hitem:" .. lootItems[i] .. ":::|h[x]|h" end
+function GetLootSlotInfo() return nil, nil, 1 end
+local facing = 0
+function GetPlayerFacing() return facing end
 C_FriendList = { IsFriend = function() return false end, GetFriendInfo = function(n) return n == "Bob" and {} or nil end }
 
 -- a database saved by version 0.1.0 (migration test)
@@ -77,7 +90,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Sound.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -227,6 +240,40 @@ check(has and left == 594, "lure time left")
 channel = "Pêche"
 check(F.NextAction() == "reel", "line in the water -> reel in")
 channel = nil
+
+-- automatic detection (v0.2b)
+local D = ns.Detection
+check(D.FamilyOfName("Banc de lutjans nagefeu") == "fish" and D.FamilyOfName("Débris flottants") == "debris"
+    and D.FamilyOfName("Nappe de pétrole") == "other" and D.FamilyOfName("Banc en bois") == nil, "pool names -> family")
+local p = D.ParseGUID("GameObject-0-4372-0-1-180582-0000ABCD")
+check(p and p.oid == 180582, "GUID parsed")
+local function Loot(guid, item)
+    lootGUID, lootItems = guid, { item }
+    for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_OPENED") end end
+end
+ns.db.poolTypes = { [180582] = { name = "Banc de lutjans nagefeu", fam = "fish" } }
+local before = Data.DetailedCounts().total
+facing = 0 -- facing north: the pool is 17 yards north of the player (0.5, 0.5)
+Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
+local cur = D.current
+local fspot = ns.db.spots[cur.spotId]
+check(Data.DetailedCounts().total == before + 1 and fspot.mine == "fished" and fspot.tname == "Banc de lutjans nagefeu",
+    "fishing in a new pool creates a bright green spot")
+check(math.abs(fspot.y - 0.483) < 0.001 and math.abs(fspot.x - 0.5) < 0.001, "pool placed 17 yards in front")
+Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
+Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
+check(D.current.catches == 3 and ns.Panel == nil, "counter 3 in the same pool")
+check(D.ExpectedCatches(180582) == 6, "~6 by default")
+Loot("GameObject-0-1-0-1-180582-BBBB", 6362) -- new pool (same place = respawn)
+check(D.current.catches == 1 and ns.db.poolStats[180582].samples[1] == 3, "previous pool counted (3 catches)")
+check(Data.DetailedCounts().total == before + 1, "same place -> same spot, no duplicate")
+ns.db.poolStats[180582].samples = { 4, 5, 5, 7 }
+check(D.ExpectedCatches(180582) == 5, "median learned (" .. D.ExpectedCatches(180582) .. ")")
+Loot("Creature-0-1-0-1-999-CCCC", 6362) -- open water / not a pool
+check(D.current == nil, "open water resets the counter")
+local last = ns.db.catches[#ns.db.catches]
+check(last.i == 6362 and last.po == nil, "catch logged")
+check(ns.db.catches[#ns.db.catches - 1].po == 180582 and ns.db.catches[#ns.db.catches - 1].f == "fish", "catch logged with its pool")
 
 -- movie sound mode
 local Snd = ns.Sound

@@ -276,6 +276,8 @@ local function LogCatch()
     if not (IsFishingLoot and IsFishingLoot()) then return end
     F.session.catches = F.session.catches + 1
     Touch()
+    -- which pool did this catch come from? (automatic detection, v0.2b)
+    local pool = ns.Detection and ns.Detection.OnFishingLoot()
     -- catch log, used by the loot statistics of v0.3
     local mapID, x, y = ns.Geo.PlayerPos()
     local rank, _, mod = F.Skill()
@@ -289,6 +291,7 @@ local function LogCatch()
             table.insert(ns.db.catches, {
                 t = time(), i = id, n = qty or 1, m = mapID, x = x, y = y,
                 sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
+                po = pool and pool.oid or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
             })
         end
     end

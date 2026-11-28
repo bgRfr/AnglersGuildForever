@@ -117,4 +117,5 @@ function Look.TooltipLines(tt, spot, compact)
         tt:AddLine(L.NEVER_SEEN, 0.7, 0.7, 0.7)
     end
     tt:AddLine(("%s  %.1f, %.1f"):format(ns.Data.ZoneName(spot.m), spot.x * 100, spot.y * 100), 0.5, 0.5, 0.5)
+    if spot.approx then tt:AddLine(L.APPROX, 1, 0.65, 0.2, true) end
 end

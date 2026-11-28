@@ -73,6 +73,13 @@ function Geo.Distance(mapID, x1, y1, x2, y2)
     return math.sqrt((a1 - a2) ^ 2 + (b1 - b2) ^ 2)
 end
 
+-- Moves a map point by (east, north) yards. Returns the new x, y.
+function Geo.Offset(mapID, x, y, east, north)
+    local b = GetBasis(mapID)
+    if not b then return x, y end
+    return x + east / b.ulen, y - north / b.vlen
+end
+
 -- Player position: mapID, x, y (nil inside instances / unknown places)
 function Geo.PlayerPos()
     local mapID = C_Map.GetBestMapForUnit("player")
@@ -259,18 +266,39 @@ function Data.Erase(spot)
     ns.Refresh()
 end
 
+-- Automatic observations (not in the undo history):
+-- moves the circle a little towards a precise observation (weighted average)
+function Data.Refine(spot, x, y)
+    local w = math.min(spot.obs or 1, 10)
+    spot.x = (spot.x * w + x) / (w + 1)
+    spot.y = (spot.y * w + y) / (w + 1)
+    spot.obs = (spot.obs or 1) + 1
+end
+
+-- a pool seen again: last type, name and time
+function Data.Observe(spot, fam, tname)
+    spot.seen = time()
+    if fam then
+        spot.fam = fam
+        spot.types = spot.types or {}
+        spot.types[fam] = (spot.types[fam] or 0) + 1
+    end
+    if tname then spot.tname = tname end
+end
+
 -- Only spots that come from me alone can be erased for good.
 function Data.CanErase(spot)
     return (spot.src or "me") == "me"
 end
 
 -- Adds a new spot, or validates the existing one when it is very close.
+-- how: "manual" | "fished" | "seen" (seen = added without my validation, "to confirm")
 function Data.Add(mapID, x, y, fam, how, tname)
     local spot = Data.FindNear(mapID, x, y)
     if spot then
         Touch(spot, fam)
         if tname then spot.tname = tname end
-        Data.Validate(spot, how)
+        if how ~= "seen" then Data.Validate(spot, how) else ns.Refresh() end
         return spot, false
     end
     local now = time()
@@ -288,7 +316,7 @@ function Data.Add(mapID, x, y, fam, how, tname)
     }
     while ns.db.spots[spot.id] do spot.id = NewId() end
     ns.db.spots[spot.id] = spot
-    Data.Validate(spot, how or "manual")
+    if how ~= "seen" then Data.Validate(spot, how or "manual") else ns.Refresh() end
     return spot, true
 end
 

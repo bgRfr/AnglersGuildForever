@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 (étape 0.2b) - 2026-11-28
+
+Détection automatique des bancs.
+
+- **En pêchant** : quand une prise vient d'un banc, le spot est créé (ou retrouvé) automatiquement
+  et passe en **vert vif**. Il est placé à environ 17 m devant le personnage, sa position s'affine
+  à chaque nouvelle pêche et il prend le **nom exact** du banc.
+- **Au survol / ciblage doux** : un banc survolé à la souris est ajouté "à confirmer" (couleur neutre,
+  position approximative), ou marqué comme vu s'il existe déjà. Option dans l'onglet Pêche.
+- **Compteur "3 / ~6"** dans la ligne **Banc** du panneau : prises dans ce banc / nombre moyen appris
+  par type de banc (médiane, 6 au départ). "eau libre" hors banc.
+- Chaque prise est rangée avec son banc et sa catégorie (pour les onglets Poisson / Débris / Autres de la 0.3).
+- `/os debug` affiche d'où vient chaque prise (pour le premier test).
+
 ## 0.2.0 (étape 0.2a) - 2026-11-28
 
 La pêche en une touche, le panneau et le mode son. La détection automatique arrive en 0.2b.

@@ -98,6 +98,12 @@ local enUS = {
     OPT_COL_deleted = "Deleted by me",
     OPT_RESET_COLORS = "Reset colours",
     OPT_VERSION = "Version %s - by bgR",
+    -- 0.2b detection
+    DETECT_NEW_FISHED = "New pool detected while fishing: %s (%s).",
+    DETECT_NEW_SEEN = "Pool spotted: %s (%s), to confirm.",
+    PANEL_OPEN_WATER = "open water",
+    APPROX = "Approximate position (spotted from a distance)",
+    OPT_DETECT_SEEN = "Add the pools I hover with the mouse (to confirm)",
     -- 0.2a fishing
     LURE_TITLE = "Choose a lure",
     LURE_NONE = "Fish without a lure",
@@ -290,6 +296,12 @@ local frFR = {
     OPT_COL_deleted = "Supprimé par moi",
     OPT_RESET_COLORS = "Couleurs par défaut",
     OPT_VERSION = "Version %s - par bgR",
+    -- 0.2b détection
+    DETECT_NEW_FISHED = "Nouveau banc détecté en pêchant : %s (%s).",
+    DETECT_NEW_SEEN = "Banc repéré : %s (%s), à confirmer.",
+    PANEL_OPEN_WATER = "eau libre",
+    APPROX = "Position approximative (repéré de loin)",
+    OPT_DETECT_SEEN = "Ajouter les bancs survolés à la souris (à confirmer)",
     -- 0.2a pêche
     LURE_TITLE = "Choisir un appât",
     LURE_NONE = "Pêcher sans appât",
