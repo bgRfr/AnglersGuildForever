@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0 (étape 0.2a) - 2026-11-28
+
+La pêche en une touche, le panneau et le mode son. La détection automatique arrive en 0.2b.
+
+- **Touche de pêche unique**, à choisir dans Options → onglet **Pêche** (clic puis appui sur la touche,
+  clic droit pour la retirer). À chaque appui : équiper la canne si besoin, poser un appât, lancer,
+  puis ramasser quand la ligne est à l'eau. Un appui = une action, rien d'automatique, rien en combat.
+- **Choix de l'appât** : plus d'appât sur la canne et le dernier utilisé est épuisé → une fenêtre montre
+  les appâts des sacs (icône, nom, bonus, durée, infobulle du jeu). Un clic le pose.
+  "Pêcher sans appât" possible.
+- **Panneau de pêche compact** : Compétence (total + détail), Appât (temps restant), Banc (bientôt),
+  Session (lancers, prises, %), Rythme (par heure, durée). Apparaît avec la touche ou en lançant,
+  se referme si le lancer échoue (pas d'eau), disparaît après 3 min sans pêcher, croix pour le fermer.
+  Déplaçable, verrouillable, taille / opacité / lignes réglables.
+- **Mode son "film"** (haut-parleur du panneau, menu du logo, `/os son`) : sons très bas, plouf fort,
+  son en arrière-plan. Molette = volume du plouf, clic droit = curseur. 2e clic = réglages d'origine,
+  restaurés aussi à la déconnexion ou après un plantage.
+- Les prises sont enregistrées (zone, compétence, appât) pour les statistiques de butin de la 0.3.
+- Menu du logo : Panneau de pêche, Mode son "film". "Effacer définitivement" en rouge foncé.
+- Nouvelles commandes : `/os panneau`, `/os son`.
+
 ## 0.1.2 - 2026-11-28
 
 Retours de la deuxième revue de test.

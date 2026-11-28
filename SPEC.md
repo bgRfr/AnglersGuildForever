@@ -110,15 +110,23 @@ Il n'existe pas de radar d'objets dans l'API. Un banc jamais survolé ni pêché
 ## 5. Compteur et panneau de pêche (v0.2)
 
 - **Compteur "3 / ~6"** : mes prises dans le banc / médiane apprise par type de banc (départ = 6).
-- **Touche de pêche unique** (raccourci configurable, par exemple la flèche droite) : un appui = une action.
-  - Pas d'appât : poser le dernier appât utilisé, ou en proposer un autre trouvé dans les sacs.
+- **Touche de pêche unique**, choisie dans les **options de l'addon** (onglet Pêche : clic puis appui sur la touche,
+  clic droit pour la retirer, case "touche active"). Un appui = une action.
+  Techniquement : la touche clique un bouton sécurisé ; pendant que la ligne est à l'eau, elle devient
+  "Interagir avec la cible" (ciblage doux réglé automatiquement : SoftTargetInteract, arc, portée,
+  restaurés à la déconnexion).
+  - Canne pas équipée : l'équiper depuis les sacs (option).
+  - Pas d'appât : poser le dernier appât utilisé, sinon **fenêtre de choix** (icône, nom, bonus, durée,
+    infobulle du jeu, un clic pour le poser, "Pêcher sans appât").
   - Pas de ligne : lancer.
   - Ligne à l'eau : ramasser (comme un clic droit sur le bouchon).
   - Pas d'automatisation de la morsure. Rien en combat (restriction du jeu).
 - **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail), Appât (temps restant),
   Banc (type + compteur), Session (lancers, prises, %), Rythme (par heure, temps de pêche).
   En-tête : bouton **Journal** + bouton **haut-parleur**. Pas d'infos de réapparition ni de % de butin dans ce panneau.
-  Il apparaît en pêchant et disparaît après un délai sans pêcher. Déplaçable, verrouillable,
+  Il apparaît en même temps que l'action de la touche (ou au lancer), se referme si le lancer échoue
+  faute d'eau (le jeu ne dit pas aux addons s'il y a de l'eau devant), disparaît après 3 min sans pêcher
+  (réglable), croix ✕ pour le fermer. Déplaçable, verrouillable,
   taille et transparence réglables, chaque ligne peut être activée ou désactivée.
 - **Haut-parleur ("mode film")** :
   - 1er clic : mémorise les réglages de son, met musique / ambiance / dialogues au minimum
@@ -190,7 +198,7 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 ## 11. Commandes
 
 `/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
-`/os search`, `/os undo`, `/os redo`, `/os stats`, `/os debug`, `/os help`.
+`/os search`, `/os undo`, `/os redo`, `/os panneau`, `/os son`, `/os stats`, `/os debug`, `/os help`.
 Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 ## 12. Plan des versions
@@ -200,7 +208,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1 | Cercles carte + minicarte, zoom, bouton, ajout manuel, valider / supprimer, options, `/os on/off`, docs, logo |
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
-| 0.2 | Détection auto (pêche + survol), compteur, touche unique, panneau compact, mode son |
+| 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.2b | Détection auto (pêche + survol), compteur "3 / ~6", ligne Banc du panneau |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |
 | 0.4 | Données pré-remplies |
 | 0.5 | Chronos, estimations apprises, couches |
@@ -215,7 +224,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [x] v0.1.1 : déplacement des boutons, fenêtre de recherche, halo / atténuation, onglets des options.
 - [ ] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, Maj + clic droit pour ajouter, Annuler / Rétablir.
 - [ ] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap) et sur une minicarte tournante.
-- [ ] v0.2 : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
+- [x] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, menu, Annuler.
+- [ ] v0.2a : la touche lance, pose l'appât, équipe la canne ; la fenêtre de choix d'appât.
+- [ ] v0.2a : la touche ramasse quand le bouchon bouge (ciblage doux) — point le plus incertain.
+- [ ] v0.2a : panneau (apparition, fermeture auto si pas d'eau, 3 min) et mode son (restauration).
+- [ ] v0.2b : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
 - [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)

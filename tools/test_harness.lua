@@ -44,6 +44,24 @@ C_Map = {
     GetBestMapForUnit = function() return 1446 end,
     GetPlayerMapPosition = function() return vec(0.5, 0.5) end,
 }
+-- fishing / sound fakes
+local cvars = { Sound_MasterVolume = "0.5", Sound_SFXVolume = "0.6", Sound_MusicVolume = "0.4", Sound_AmbienceVolume = "0.5",
+    Sound_DialogVolume = "0.7", Sound_EnableAllSound = "1", Sound_EnableSFX = "1", Sound_EnableMusic = "1",
+    Sound_EnableAmbience = "1", Sound_EnableDialog = "1", Sound_EnableSoundWhenGameIsInBackground = "0" }
+C_CVar = { GetCVar = function(n) return cvars[n] end, SetCVar = function(n, v) cvars[n] = tostring(v) end }
+C_Spell = { GetSpellName = function(id) return id == 7620 and "Pêche" or "Autre" end }
+local equipped, bag, lureOn, channel = nil, {}, false, nil
+function GetInventoryItemID() return equipped end
+C_Item = {
+    GetItemInfoInstant = function(id) if id == 6256 then return id, "", "", "", 1, 2, 20 end return id, "", "", "", 1, 0, 0 end,
+    GetItemCount = function(id) local n = 0 for _, b in ipairs(bag) do if b == id then n = n + 1 end end return n end,
+    GetItemNameByID = function(id) return "Item" .. id end,
+}
+C_Container = { GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end, GetContainerItemID = function(_, s) return bag[s] end }
+function GetWeaponEnchantInfo() if lureOn then return true, 594000 end return false end
+function UnitChannelInfo() return channel end
+function InCombatLockdown() return false end
+UISpecialFrames = {}
 C_FriendList = { IsFriend = function() return false end, GetFriendInfo = function(n) return n == "Bob" and {} or nil end }
 
 -- a database saved by version 0.1.0 (migration test)
@@ -59,7 +77,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Sound.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -180,6 +198,46 @@ for i = 1, 30 do Data.SetSeenType(ns.db.spots[u.id], i % 2 == 0 and "fish" or "d
 local n = 0; while H.CanUndo() do H.Undo(); n = n + 1 end
 check(n == 20, "history limited to 20 actions (" .. n .. ")")
 Data.Erase(ns.db.spots[u.id])
+
+-- one-key fishing: what does the next press do?
+local F = ns.Fishing
+check(F.FishingName() == "Pêche", "fishing spell name")
+check(F.NextAction() == "cast", "no pole anywhere -> cast (the game will complain)")
+bag = { 6256 }
+local a1, a2 = F.NextAction()
+check(a1 == "equip" and a2 == 6256, "pole in the bags -> equip it")
+equipped, bag = 6256, {}
+check(F.NextAction() == "cast", "pole equipped, no lure in bags -> cast")
+bag = { 6530, 6532 }
+check(F.NextAction() == "choose", "lures in bags, none used before -> choose")
+local lures = F.LuresInBags()
+check(#lures == 2 and lures[1].id == 6532 and lures[1].bonus == 75, "lures sorted by bonus")
+ns.db.settings.fishing.lastLure = 6530
+a1, a2 = F.NextAction()
+check(a1 == "lure" and a2 == 6530, "last lure available -> put it on")
+ns.db.settings.fishing.lastLure = 6529
+check(F.NextAction() == "choose", "last lure used up -> choose another")
+F.skipLure = true
+check(F.NextAction() == "cast", "'fish without a lure' -> cast")
+F.skipLure = false
+lureOn = true
+check(F.NextAction() == "cast", "lure already on -> cast")
+local has, left = F.LureState()
+check(has and left == 594, "lure time left")
+channel = "Pêche"
+check(F.NextAction() == "reel", "line in the water -> reel in")
+channel = nil
+
+-- movie sound mode
+local Snd = ns.Sound
+Snd.Enable()
+check(Snd.IsActive() and cvars.Sound_SFXVolume == "1.00" and cvars.Sound_MusicVolume == "0.03"
+    and cvars.Sound_EnableSoundWhenGameIsInBackground == "1" and cvars.Sound_MasterVolume == "1.0", "movie mode levels")
+Snd.SetFishVolume(0.6)
+check(cvars.Sound_SFXVolume == "0.60", "splash volume follows the wheel")
+Snd.Toggle()
+check(not Snd.IsActive() and cvars.Sound_SFXVolume == "0.6" and cvars.Sound_MusicVolume == "0.4"
+    and cvars.Sound_EnableSoundWhenGameIsInBackground == "0", "original sound restored")
 
 -- slash commands
 SlashCmdList.ONDURSSHOALS("add debris")

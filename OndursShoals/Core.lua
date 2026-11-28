@@ -108,6 +108,10 @@ local function SlashHandler(msg)
         ns.History.Undo()
     elseif cmd == "redo" or cmd == "retablir" or cmd == "rétablir" then
         ns.History.Redo()
+    elseif cmd == "panel" or cmd == "panneau" then
+        ns.Panel.Toggle()
+    elseif cmd == "sound" or cmd == "son" then
+        ns.Sound.Toggle()
     elseif cmd == "search" or cmd == "recherche" then
         ns.Search.Open()
     elseif cmd == "stats" then
@@ -158,6 +162,9 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         db.settings.colors = CopyDefaults(ns.DEFAULT_COLORS, db.settings.colors)
         db.spots = db.spots or {}
         db.sources = db.sources or {}
+        db.state = db.state or {}     -- temporary states (movie sound mode, interact settings)
+        db.catches = db.catches or {} -- fishing log (loot statistics, v0.3)
+        db.settings.panel.lines = CopyDefaults(ns.DEFAULTS.panel.lines, db.settings.panel.lines)
         ns.db = db
         ns.Migrate(db)
         ns.Fire("DB_READY")

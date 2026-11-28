@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.2"
+ns.VERSION = "0.2.0"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -53,4 +53,40 @@ ns.DEFAULTS = {
         minVotes = 5,
     },
     colors = nil, -- filled from DEFAULT_COLORS on load
+
+    -- 0.2a: one-key fishing, fishing panel, movie sound mode
+    fishing = {
+        keyActive = true,   -- the fishing key is bound
+        key = nil,          -- e.g. "RIGHT"; set in the options ("Fishing" tab)
+        equipPole = true,   -- first press equips the fishing pole from the bags
+        askLure = true,     -- no lure left: show the lure choice window
+        softInteract = true,-- adjusts the "interact" settings so the key can reel in the bobber
+        lastLure = nil,     -- item ID of the last lure used
+    },
+    panel = {
+        enabled = true,
+        autoHide = 3,       -- minutes without fishing before the panel hides
+        scale = 1.0,
+        alpha = 0.92,
+        locked = false,
+        point = nil,        -- saved position
+        lines = { skill = true, lure = true, pool = true, session = true, pace = true },
+    },
+    sound = {
+        fishVolume = 1.0,   -- volume of the bobber splash (sound effects) in movie mode
+        othersLevel = 0.03, -- music / ambience / dialogs in movie mode (very low, not muted)
+    },
 }
+
+-- Fishing lures of Classic (item ID -> skill bonus, duration in minutes).
+-- The real values are always shown by the game tooltip.
+ns.LURES = {
+    [6529] = { bonus = 25, min = 10 },  -- Shiny Bauble / Babiole brillante
+    [6530] = { bonus = 50, min = 10 },  -- Nightcrawlers / Vers de terre
+    [6811] = { bonus = 50, min = 10 },  -- Aquadynamic Fish Lens / Lentille aquadynamique
+    [6532] = { bonus = 75, min = 10 },  -- Bright Baubles / Babioles brillantes
+    [7307] = { bonus = 75, min = 10 },  -- Flesh Eating Worm / Ver mangeur de chair
+    [6533] = { bonus = 100, min = 5 },  -- Aquadynamic Fish Attractor / Attracteur de poissons
+}
+
+ns.FISHING_SPELL = 7620 -- "Fishing" (the highest known rank is cast by name)

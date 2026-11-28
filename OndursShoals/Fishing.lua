@@ -1,0 +1,337 @@
+-- Ondur's Shoals - one-key fishing, lures, fishing session statistics
+--
+-- One key press = one action, always triggered by the player (Blizzard rules):
+--   * fishing pole not equipped  -> equip it from the bags
+--   * no lure on the pole        -> put the last lure used (or show the lure choice)
+--   * no line in the water       -> cast Fishing
+--   * line in the water          -> "interact" = reel in the bobber
+-- Nothing is ever done automatically, and nothing can change during combat.
+local ADDON, ns = ...
+local L = ns.L
+
+local F = {}
+ns.Fishing = F
+
+local owner = CreateFrame("Frame")
+local button -- secure button clicked by the fishing key
+
+---------------------------------------------------------------------------
+-- Helpers
+---------------------------------------------------------------------------
+local function S() return ns.db.settings.fishing end
+
+function F.FishingName()
+    if F.name then return F.name end
+    local name
+    if C_Spell and C_Spell.GetSpellName then name = C_Spell.GetSpellName(ns.FISHING_SPELL) end
+    if not name and GetSpellInfo then name = GetSpellInfo(ns.FISHING_SPELL) end
+    F.name = name
+    return name or "Fishing"
+end
+
+local function SpellNameOf(spellID)
+    if not spellID then return nil end
+    if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(spellID) end
+    if GetSpellInfo then return (GetSpellInfo(spellID)) end
+end
+
+local function IsFishingSpell(spellID)
+    return spellID == ns.FISHING_SPELL or SpellNameOf(spellID) == F.FishingName()
+end
+
+function F.IsChanneling()
+    local name = UnitChannelInfo("player")
+    return name ~= nil and name == F.FishingName()
+end
+
+local function ItemInfoInstant(id)
+    if C_Item and C_Item.GetItemInfoInstant then return C_Item.GetItemInfoInstant(id) end
+    if GetItemInfoInstant then return GetItemInfoInstant(id) end
+end
+
+local function ItemCount(id)
+    if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(id) or 0 end
+    if GetItemCount then return GetItemCount(id) or 0 end
+    return 0
+end
+
+function F.ItemName(id)
+    if C_Item and C_Item.GetItemNameByID then
+        local n = C_Item.GetItemNameByID(id)
+        if n then return n end
+    end
+    if GetItemInfo then
+        local n = GetItemInfo(id)
+        if n then return n end
+    end
+    return "item:" .. id
+end
+
+function F.ItemIcon(id)
+    local _, _, _, _, icon = ItemInfoInstant(id)
+    return icon or 134400
+end
+
+local function IsPole(itemID)
+    if not itemID then return false end
+    local _, _, _, _, _, classID, subclassID = ItemInfoInstant(itemID)
+    return classID == 2 and subclassID == 20 -- weapon / fishing pole
+end
+
+function F.PoleEquipped()
+    return IsPole(GetInventoryItemID("player", 16))
+end
+
+-- Iterates every item in the bags: returns a list of item IDs
+local function BagItems()
+    local list = {}
+    local numSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+    local itemID = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
+    if not (numSlots and itemID) then return list end
+    for bag = 0, 4 do
+        for slot = 1, numSlots(bag) or 0 do
+            local id = itemID(bag, slot)
+            if id then table.insert(list, id) end
+        end
+    end
+    return list
+end
+
+function F.PoleInBags()
+    for _, id in ipairs(BagItems()) do
+        if IsPole(id) then return id end
+    end
+end
+
+-- Lures in the bags: { {id, count, bonus, min}, ... } sorted by bonus
+function F.LuresInBags()
+    local seen, list = {}, {}
+    for _, id in ipairs(BagItems()) do
+        local info = ns.LURES[id]
+        if info and not seen[id] then
+            seen[id] = true
+            table.insert(list, { id = id, count = ItemCount(id), bonus = info.bonus, min = info.min })
+        end
+    end
+    table.sort(list, function(a, b) return a.bonus > b.bonus end)
+    return list
+end
+
+-- Lure currently on the pole: hasLure, seconds left
+function F.LureState()
+    local has, expiration = GetWeaponEnchantInfo()
+    if has and expiration then return true, math.floor(expiration / 1000) end
+    return false, 0
+end
+
+-- Fishing skill: rank, max rank, bonus (pole + lure)
+function F.Skill()
+    local name = F.FishingName()
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i = 1, GetNumSkillLines() do
+            local skillName, isHeader, _, rank, _, modifier, maxRank = GetSkillLineInfo(i)
+            if not isHeader and skillName == name then
+                return rank or 0, maxRank or 0, modifier or 0
+            end
+        end
+    end
+    if GetProfessions and GetProfessionInfo then
+        local _, _, _, fishing = GetProfessions()
+        if fishing then
+            local _, _, rank, maxRank, _, _, _, modifier = GetProfessionInfo(fishing)
+            return rank or 0, maxRank or 0, modifier or 0
+        end
+    end
+    return nil
+end
+
+---------------------------------------------------------------------------
+-- Session statistics
+---------------------------------------------------------------------------
+F.session = { casts = 0, catches = 0, first = nil, last = nil }
+F.skipLure = false -- "fish without a lure" chosen in the lure window
+
+function F.NewSession()
+    F.session = { casts = 0, catches = 0, first = nil, last = nil }
+    ns.Fire("FISHING_UPDATE")
+end
+
+local function Touch()
+    local now = time()
+    F.session.first = F.session.first or now
+    F.session.last = now
+end
+
+---------------------------------------------------------------------------
+-- What should the next key press do? (computed out of combat, before the click)
+---------------------------------------------------------------------------
+function F.NextAction()
+    local s = S()
+    if F.IsChanneling() then return "reel" end
+    if not F.PoleEquipped() then
+        local pole = s.equipPole and F.PoleInBags()
+        if pole then return "equip", pole end
+        return "cast"
+    end
+    local hasLure = F.LureState()
+    if not hasLure and not F.skipLure then
+        if s.lastLure and ItemCount(s.lastLure) > 0 then return "lure", s.lastLure end
+        local lures = F.LuresInBags()
+        if #lures > 0 and s.askLure then return "choose" end
+    end
+    return "cast"
+end
+
+local function SetAction(action, itemID)
+    button:SetAttribute("type", nil)
+    button:SetAttribute("spell", nil)
+    button:SetAttribute("macrotext", nil)
+    if action == "cast" then
+        button:SetAttribute("type", "spell")
+        button:SetAttribute("spell", F.FishingName())
+    elseif action == "equip" then
+        button:SetAttribute("type", "macro")
+        button:SetAttribute("macrotext", "/equip item:" .. itemID)
+    elseif action == "lure" then
+        button:SetAttribute("type", "macro")
+        button:SetAttribute("macrotext", "/use item:" .. itemID .. "\n/use 16")
+    end
+    -- "choose" and "reel" do nothing here: the window opens / the key interacts
+end
+
+---------------------------------------------------------------------------
+-- Key binding: the key clicks our button, or "interacts" while the line is in the water
+---------------------------------------------------------------------------
+local INTERACT_CVARS = { SoftTargetInteract = "3", SoftTargetInteractArc = "2", SoftTargetInteractRange = "30" }
+
+local function CVarExists(name)
+    return C_CVar and C_CVar.GetCVar and C_CVar.GetCVar(name) ~= nil
+end
+
+local function ApplyInteractCVars()
+    if not S().softInteract then return end
+    ns.db.state.savedInteract = ns.db.state.savedInteract or {}
+    for name, value in pairs(INTERACT_CVARS) do
+        if CVarExists(name) then
+            if ns.db.state.savedInteract[name] == nil then
+                ns.db.state.savedInteract[name] = C_CVar.GetCVar(name)
+            end
+            C_CVar.SetCVar(name, value)
+        end
+    end
+end
+
+function F.RestoreInteractCVars()
+    local saved = ns.db.state.savedInteract
+    if not saved then return end
+    for name, value in pairs(saved) do
+        if CVarExists(name) then C_CVar.SetCVar(name, value) end
+    end
+    ns.db.state.savedInteract = nil
+end
+
+local pendingBinding = false
+function F.ApplyBinding()
+    if InCombatLockdown() then pendingBinding = true return end
+    pendingBinding = false
+    ClearOverrideBindings(owner)
+    local s = S()
+    if not (ns.IsEnabled() and s.keyActive and s.key and button) then return end
+    if F.IsChanneling() and s.softInteract then
+        SetOverrideBinding(owner, true, s.key, "INTERACTTARGET")
+    else
+        SetOverrideBindingClick(owner, true, s.key, button:GetName(), "LeftButton")
+    end
+end
+
+function F.SetKey(key)
+    S().key = key
+    F.ApplyBinding()
+    ns.Refresh()
+end
+
+---------------------------------------------------------------------------
+-- Secure button
+---------------------------------------------------------------------------
+local function CreateButton()
+    button = CreateFrame("Button", "OndursShoalsFishButton", UIParent, "SecureActionButtonTemplate")
+    button:SetSize(1, 1)
+    button:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -50, 50)
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    button:SetScript("PreClick", function(self, _, down)
+        if InCombatLockdown() then return end
+        local action, itemID = F.NextAction()
+        SetAction(action, itemID)
+        if down ~= false then
+            if ns.Panel then ns.Panel.ShowFromKey() end
+            if action == "choose" and ns.LureChoice then ns.LureChoice.Show() end
+        end
+    end)
+end
+
+---------------------------------------------------------------------------
+-- Events
+---------------------------------------------------------------------------
+local function LogCatch()
+    if not (IsFishingLoot and IsFishingLoot()) then return end
+    F.session.catches = F.session.catches + 1
+    Touch()
+    -- catch log, used by the loot statistics of v0.3
+    local mapID, x, y = ns.Geo.PlayerPos()
+    local rank, _, mod = F.Skill()
+    local _, lureLeft = F.LureState()
+    ns.db.catches = ns.db.catches or {}
+    for slot = 1, (GetNumLootItems and GetNumLootItems() or 0) do
+        local link = GetLootSlotLink and GetLootSlotLink(slot)
+        local id = link and tonumber(link:match("item:(%d+)"))
+        if id then
+            local _, _, qty = GetLootSlotInfo(slot)
+            table.insert(ns.db.catches, {
+                t = time(), i = id, n = qty or 1, m = mapID, x = x, y = y,
+                sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
+            })
+        end
+    end
+    while #ns.db.catches > 5000 do table.remove(ns.db.catches, 1) end
+    ns.Fire("FISHING_UPDATE")
+end
+
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("PLAYER_LOGIN")
+ev:RegisterEvent("PLAYER_LOGOUT")
+ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
+ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
+ev:RegisterEvent("UNIT_SPELLCAST_FAILED")
+ev:RegisterEvent("LOOT_OPENED")
+ev:RegisterEvent("UNIT_INVENTORY_CHANGED")
+ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
+    if event == "PLAYER_LOGIN" then
+        ns.db.state = ns.db.state or {}
+        F.RestoreInteractCVars() -- in case the game closed while fishing
+        CreateButton()
+        F.ApplyBinding()
+    elseif event == "PLAYER_LOGOUT" then
+        F.RestoreInteractCVars()
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        if pendingBinding then F.ApplyBinding() end
+    elseif event == "UNIT_SPELLCAST_CHANNEL_START" and unit == "player" and IsFishingSpell(spellID) then
+        F.session.casts = F.session.casts + 1
+        Touch()
+        ApplyInteractCVars()
+        F.ApplyBinding()
+        if ns.Panel then ns.Panel.Show() end
+        ns.Fire("FISHING_UPDATE")
+    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" and unit == "player" then
+        F.ApplyBinding()
+        ns.Fire("FISHING_UPDATE")
+    elseif event == "UNIT_SPELLCAST_FAILED" and unit == "player" and IsFishingSpell(spellID) then
+        if ns.Panel then ns.Panel.OnCastFailed() end
+    elseif event == "LOOT_OPENED" then
+        LogCatch()
+    elseif event == "UNIT_INVENTORY_CHANGED" and unit == "player" then
+        ns.Fire("FISHING_UPDATE")
+    end
+end)
+
+ns.On("REFRESH", function() if button then F.ApplyBinding() end end)

@@ -5,13 +5,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.1.2** - par **bgR** - licence MIT
+Version **0.2.0** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.1.2)
+### Ce que fait l'addon (v0.2.0)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -53,6 +53,9 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | Ajouter un banc là où vous êtes | Menu du logo, ou `/os add poisson` |
 | Valider, changer le type, supprimer | **Maj + clic gauche sur un cercle** (ou clic droit) |
 | Annuler / rétablir la dernière action | Dans les menus, `/os undo` / `/os redo`, ou un raccourci clavier |
+| **Pêcher en une touche** | Choisir la touche dans Options → **Pêche**, puis appuyer : équiper, appât, lancer, ramasser |
+| Panneau de pêche | Apparaît en pêchant, ou `/os panneau` |
+| Mode son "film" | Haut-parleur du panneau (molette = volume du plouf), ou `/os son` |
 | Voir les infos d'un spot | Passer la souris dessus |
 | Ouvrir une zone depuis le continent | Clic gauche sur un point |
 
@@ -65,6 +68,8 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | `/os add [poisson\|debris\|autre]` | Ajoute un banc à votre position |
 | `/os search` | Ouvre la recherche |
 | `/os undo` / `/os redo` | Annule / rétablit la dernière action |
+| `/os panneau` | Affiche / masque le panneau de pêche |
+| `/os son` | Active / désactive le mode son "film" |
 | `/os stats` | Nombre de spots connus |
 | `/os debug` | Messages de diagnostic (utile pour signaler un bug) |
 | `/os help` | Liste des commandes |
@@ -87,7 +92,7 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre ongl
 
 ## English
 
-### What it does (v0.1.2)
+### What it does (v0.2.0)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
@@ -110,6 +115,9 @@ Tick **"Load out of date AddOns"** if needed.
 - **Shift + right-click** on a zone map to add a pool there.
 - **Shift + left-click a circle** (or right-click) to validate, change the type, delete or restore it.
 - Undo / redo your last actions from the menus, with `/os undo`, `/os redo` or a key binding.
+- **One-key fishing**: choose the key in Options → Fishing. Each press equips the pole, puts a lure
+  (or shows the lure choice), casts, then reels in. Compact fishing panel and "movie" sound mode
+  (`/os panel`, `/os sound`).
 - Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os search`, `/os undo`, `/os redo`, `/os stats`, `/os debug`, `/os help`.
 
 ### Options

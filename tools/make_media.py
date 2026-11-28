@@ -136,6 +136,37 @@ def glow(size=64):
     save(img, size, "glow")
 
 
+def speaker(size=32, on=False):
+    """Speaker icon for the "movie mode" button (waves when active)."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    d.rectangle([4 * SS, 12 * SS, 10 * SS, 20 * SS], fill=W)
+    d.polygon([(10 * SS, 12 * SS), (17 * SS, 5 * SS), (17 * SS, 27 * SS), (10 * SS, 20 * SS)], fill=W)
+    if on:
+        for r in (6, 10):
+            box = [17 * SS - r * SS, 16 * SS - r * SS, 17 * SS + r * SS, 16 * SS + r * SS]
+            d.arc(box, start=-50, end=50, fill=W, width=2 * SS)
+    else:
+        d.line([21 * SS, 12 * SS, 29 * SS, 20 * SS], fill=W, width=2 * SS)
+        d.line([21 * SS, 20 * SS, 29 * SS, 12 * SS], fill=W, width=2 * SS)
+    save(img, size, "speaker_on" if on else "speaker_off")
+
+
+def book(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    w = 2 * SS
+    d.polygon([(3 * SS, 8 * SS), (15 * SS, 10 * SS), (15 * SS, 27 * SS), (3 * SS, 25 * SS)], outline=W, width=w)
+    d.polygon([(29 * SS, 8 * SS), (17 * SS, 10 * SS), (17 * SS, 27 * SS), (29 * SS, 25 * SS)], outline=W, width=w)
+    for i in range(3):
+        y = (14 + i * 4) * SS
+        d.line([6 * SS, y, 12 * SS, y + SS], fill=W, width=SS)
+        d.line([20 * SS, y + SS, 26 * SS, y], fill=W, width=SS)
+    save(img, size, "book")
+
+
 def logo(size=128):
     """Ondur's Shoals logo: a fish leaping from rippling water inside a gold ring."""
     s = size * SS
@@ -201,4 +232,7 @@ if __name__ == "__main__":
     glyph_debris()
     glyph_other()
     glow()
+    speaker(on=False)
+    speaker(on=True)
+    book()
     logo()

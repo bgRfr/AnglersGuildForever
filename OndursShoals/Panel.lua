@@ -1,0 +1,306 @@
+-- Ondur's Shoals - compact fishing panel
+-- Appears when fishing (key or cast), hides after a few minutes without fishing.
+local ADDON, ns = ...
+local L = ns.L
+local F = ns.Fishing
+
+local Panel = {}
+ns.Panel = Panel
+
+local frame, rows = nil, {}
+local lastActivity = 0
+local keyAt, shownBeforeKey = 0, false
+local ACCENT = { 0.35, 0.75, 1.0 }
+local LINES = { "skill", "lure", "pool", "session", "pace" }
+
+local function P() return ns.db.settings.panel end
+
+local function FormatClock(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    if seconds >= 3600 then
+        return ("%d:%02d:%02d"):format(seconds / 3600, (seconds % 3600) / 60, seconds % 60)
+    end
+    return ("%d:%02d"):format(seconds / 60, seconds % 60)
+end
+
+---------------------------------------------------------------------------
+-- Values of each line
+---------------------------------------------------------------------------
+local VALUES = {}
+
+function VALUES.skill()
+    local rank, maxRank, mod = F.Skill()
+    if not rank then return "|cff888888—|r" end
+    local total = rank + (mod or 0)
+    local detail = ("%d/%d"):format(rank, maxRank)
+    if mod and mod ~= 0 then detail = detail .. (" %+d"):format(mod) end
+    return ("|cffffffff%d|r  |cff9aa4ae(%s)|r"):format(total, detail)
+end
+
+function VALUES.lure()
+    local has, left = F.LureState()
+    if not has then return "|cff888888" .. L.PANEL_NO_LURE .. "|r" end
+    local color = left > 120 and "33ff55" or (left > 30 and "ffaa33" or "ff4433")
+    local name = ns.db.settings.fishing.lastLure and F.ItemName(ns.db.settings.fishing.lastLure) or ""
+    return ("|cff%s%s|r  |cff9aa4ae%s|r"):format(color, FormatClock(left), name)
+end
+
+function VALUES.pool()
+    -- filled by the automatic detection (v0.2b)
+    if Panel.poolText then return Panel.poolText end
+    return "|cff888888—|r"
+end
+
+function VALUES.session()
+    local s = F.session
+    local rate = s.casts > 0 and math.floor(s.catches / s.casts * 100 + 0.5) or 0
+    return L.PANEL_SESSION_FMT:format(
+        ns.Plural(s.casts, "N_CAST", "N_CASTS"), ns.Plural(s.catches, "N_CATCH", "N_CATCHES"), rate)
+end
+
+function VALUES.pace()
+    local s = F.session
+    if not s.first then return "|cff888888—|r" end
+    local elapsed = math.max(1, (s.last or time()) - s.first)
+    local perHour = math.floor(s.catches / (elapsed / 3600) + 0.5)
+    if elapsed < 60 then perHour = 0 end
+    return L.PANEL_PACE_FMT:format(perHour, FormatClock(elapsed))
+end
+
+---------------------------------------------------------------------------
+-- Speaker (movie sound mode) with its volume popup
+---------------------------------------------------------------------------
+local volPopup
+
+local function UpdateSpeaker()
+    if not frame then return end
+    local on = ns.Sound.IsActive()
+    frame.speaker.icon:SetTexture(ns.MEDIA .. (on and "speaker_on" or "speaker_off"))
+    if on then
+        frame.speaker.icon:SetVertexColor(0.3, 1, 0.45)
+    else
+        frame.speaker.icon:SetVertexColor(0.75, 0.78, 0.82)
+    end
+    if volPopup and volPopup:IsShown() then
+        volPopup.busy = true
+        volPopup.slider:SetValue(1 - ns.db.settings.sound.fishVolume)
+        volPopup.busy = false
+        volPopup.text:SetText(math.floor(ns.db.settings.sound.fishVolume * 100 + 0.5) .. " %")
+    end
+end
+
+local function BuildVolumePopup(anchor)
+    volPopup = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    volPopup:SetSize(44, 140)
+    volPopup:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 6, 0)
+    volPopup:SetFrameStrata("DIALOG")
+    volPopup:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    volPopup:SetBackdropColor(0.05, 0.06, 0.08, 0.95)
+    volPopup:SetBackdropBorderColor(0.25, 0.30, 0.36, 1)
+    local sl = CreateFrame("Slider", nil, volPopup, "BackdropTemplate")
+    sl:SetOrientation("VERTICAL")
+    sl:SetSize(16, 100)
+    sl:SetPoint("TOP", 0, -10)
+    sl:SetMinMaxValues(0, 1) -- top = 100 %
+    sl:SetValueStep(0.05)
+    sl:SetBackdrop({
+        bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
+        edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+        tile = true, tileSize = 8, edgeSize = 8,
+        insets = { left = 3, right = 3, top = 6, bottom = 6 },
+    })
+    sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Vertical")
+    sl:SetScript("OnValueChanged", function(_, v)
+        if volPopup.busy then return end
+        ns.Sound.SetFishVolume(1 - v)
+    end)
+    sl:EnableMouseWheel(true)
+    sl:SetScript("OnMouseWheel", function(_, d) ns.Sound.SetFishVolume(ns.db.settings.sound.fishVolume + d * 0.05) end)
+    volPopup.slider = sl
+    volPopup.text = volPopup:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    volPopup.text:SetPoint("BOTTOM", 0, 8)
+    volPopup:Hide()
+end
+
+---------------------------------------------------------------------------
+-- Frame
+---------------------------------------------------------------------------
+local function IconButton(parent, texture, size)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(size, size)
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetAllPoints()
+    b.icon:SetTexture(texture)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 1, 1, 0.12)
+    return b
+end
+
+local function SavePosition()
+    local point, _, relPoint, x, y = frame:GetPoint()
+    P().point = { point, relPoint, x, y }
+end
+
+local function Build()
+    frame = CreateFrame("Frame", "OndursShoalsPanel", UIParent, "BackdropTemplate")
+    frame:SetSize(250, 40)
+    frame:SetFrameStrata("MEDIUM")
+    frame:SetClampedToScreen(true)
+    frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    frame:SetBackdropColor(0.04, 0.05, 0.07, 0.88)
+    frame:SetBackdropBorderColor(0.22, 0.26, 0.31, 1)
+    frame:EnableMouse(true)
+    frame:SetMovable(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function(self) if not P().locked then self:StartMoving() end end)
+    frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); SavePosition() end)
+    frame:Hide()
+
+    local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 10, -8)
+    title:SetText("ONDUR'S SHOALS")
+    title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
+
+    local close = IconButton(frame, ns.MEDIA .. "cross", 12)
+    close:SetPoint("TOPRIGHT", -7, -8)
+    close.icon:SetVertexColor(0.7, 0.72, 0.76)
+    close:SetScript("OnClick", function() frame:Hide() end)
+
+    local speaker = IconButton(frame, ns.MEDIA .. "speaker_off", 18)
+    speaker:SetPoint("RIGHT", close, "LEFT", -10, 0)
+    speaker:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    speaker:SetScript("OnClick", function(self, btn)
+        if btn == "RightButton" then
+            if not volPopup then BuildVolumePopup(self) end
+            volPopup:SetShown(not volPopup:IsShown())
+            UpdateSpeaker()
+        else
+            ns.Sound.Toggle()
+        end
+    end)
+    speaker:EnableMouseWheel(true)
+    speaker:SetScript("OnMouseWheel", function(_, d)
+        ns.Sound.SetFishVolume(ns.db.settings.sound.fishVolume + d * 0.05)
+        if GameTooltip:IsOwned(speaker) then speaker:GetScript("OnEnter")(speaker) end
+    end)
+    speaker:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(ns.Sound.IsActive() and L.SOUND_TT_ON or L.SOUND_TT_OFF, 1, 1, 1)
+        GameTooltip:AddLine(L.SOUND_TT_VOLUME:format(math.floor(ns.db.settings.sound.fishVolume * 100 + 0.5)), 0.3, 1, 0.45)
+        GameTooltip:AddLine(L.SOUND_TT_HELP, 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    speaker:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    frame.speaker = speaker
+
+    local book = IconButton(frame, ns.MEDIA .. "book", 18)
+    book:SetPoint("RIGHT", speaker, "LEFT", -8, 0)
+    book.icon:SetVertexColor(0.5, 0.52, 0.56)
+    book:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.PANEL_JOURNAL, 1, 1, 1)
+        GameTooltip:AddLine(L.SOON, 1, 0.82, 0)
+        GameTooltip:Show()
+    end)
+    book:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    for i, key in ipairs(LINES) do
+        local r = {}
+        r.label = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        r.label:SetTextColor(0.6, 0.63, 0.67)
+        r.label:SetJustifyH("LEFT")
+        r.value = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        r.value:SetJustifyH("LEFT")
+        r.label:SetText(L["PANEL_" .. key:upper()])
+        rows[key] = r
+    end
+
+    local elapsed = 0
+    frame:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        if elapsed < 0.5 then return end
+        elapsed = 0
+        Panel.UpdateValues()
+        if not F.IsChanneling() and GetTime() - lastActivity > P().autoHide * 60 then
+            frame:Hide()
+        end
+    end)
+end
+
+-- Lays out the visible lines and applies scale / transparency / position
+function Panel.Layout()
+    if not frame then return end
+    local p = P()
+    local y = -30
+    for _, key in ipairs(LINES) do
+        local r = rows[key]
+        if p.lines[key] then
+            r.label:ClearAllPoints()
+            r.label:SetPoint("TOPLEFT", 10, y)
+            r.value:ClearAllPoints()
+            r.value:SetPoint("TOPLEFT", 84, y)
+            r.label:Show(); r.value:Show()
+            y = y - 16
+        else
+            r.label:Hide(); r.value:Hide()
+        end
+    end
+    frame:SetHeight(-y + 6)
+    frame:SetScale(p.scale)
+    frame:SetAlpha(p.alpha)
+    frame:ClearAllPoints()
+    if p.point then
+        frame:SetPoint(p.point[1], UIParent, p.point[2], p.point[3], p.point[4])
+    else
+        frame:SetPoint("CENTER", UIParent, "CENTER", 260, -120)
+    end
+end
+
+function Panel.UpdateValues()
+    if not (frame and frame:IsShown()) then return end
+    for _, key in ipairs(LINES) do
+        if P().lines[key] then rows[key].value:SetText(VALUES[key]()) end
+    end
+    UpdateSpeaker()
+end
+
+function Panel.Show()
+    if not (ns.IsEnabled() and P().enabled) then return end
+    if not frame then Build(); Panel.Layout() end
+    lastActivity = GetTime()
+    frame:Show()
+    Panel.UpdateValues()
+end
+
+function Panel.ShowFromKey()
+    shownBeforeKey = frame and frame:IsShown() or false
+    keyAt = GetTime()
+    Panel.Show()
+end
+
+-- No water in front of the player: the panel opened by this key press closes again
+function Panel.OnCastFailed()
+    if frame and not shownBeforeKey and GetTime() - keyAt < 2 then frame:Hide() end
+end
+
+function Panel.Toggle()
+    if frame and frame:IsShown() then frame:Hide() else Panel.Show() end
+end
+
+function Panel.ResetPosition()
+    P().point = nil
+    Panel.Layout()
+end
+
+ns.On("FISHING_UPDATE", function()
+    lastActivity = GetTime()
+    Panel.UpdateValues()
+end)
+ns.On("SOUND_UPDATE", UpdateSpeaker)
+ns.On("REFRESH", function()
+    if not frame then return end
+    Panel.Layout()
+    if not (ns.IsEnabled() and P().enabled) then frame:Hide() end
+    Panel.UpdateValues()
+end)

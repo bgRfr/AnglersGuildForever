@@ -280,6 +280,101 @@ local function BuildMinimap(p)
     Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.MinimapButton.ResetPosition() end)
 end
 
+-- Button that captures a key: click, then press the key (Escape = cancel, right-click = clear)
+local function KeyButton(parent, x, y)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(200, 26)
+    b:SetPoint("TOPLEFT", x + 2, y)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    local function paint()
+        local key = S().fishing.key
+        if b.listening then
+            b:SetText("|cffffd100" .. L.KEY_PRESS .. "|r")
+        else
+            b:SetText(key and (GetBindingText and GetBindingText(key) or key) or L.KEY_NONE)
+        end
+    end
+    local function stop()
+        b.listening = false
+        b:EnableKeyboard(false)
+        paint()
+    end
+    b:SetScript("OnClick", function(self, btn)
+        if InCombatLockdown() then return end
+        if btn == "RightButton" then
+            ns.Fishing.SetKey(nil)
+            stop()
+            return
+        end
+        self.listening = true
+        self:EnableKeyboard(true)
+        if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(false) end
+        paint()
+    end)
+    b:SetScript("OnKeyDown", function(self, key)
+        if not self.listening then return end
+        if key == "ESCAPE" then stop() return end
+        if key:find("SHIFT") or key:find("CTRL") or key:find("ALT") or key == "UNKNOWN" then return end
+        local combo = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "")
+            .. (IsShiftKeyDown() and "SHIFT-" or "") .. key
+        ns.Fishing.SetKey(combo)
+        stop()
+    end)
+    b:SetScript("OnHide", stop)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.KEY_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    table.insert(refreshers, paint)
+    return y - 34
+end
+
+local function BuildFishing(p)
+    local x, y = 0, 0
+    local f = function() return S().fishing end
+    y = Header(p, L.OPT_FISH_KEY, x, y)
+    y = KeyButton(p, x, y)
+    y = Check(p, L.OPT_FISH_KEY_ACTIVE, x, y, function() return f().keyActive end, function(v) f().keyActive = v end)
+    y = Check(p, L.OPT_FISH_EQUIP, x, y, function() return f().equipPole end, function(v) f().equipPole = v end)
+    y = Check(p, L.OPT_FISH_ASK_LURE, x, y, function() return f().askLure end, function(v) f().askLure = v end)
+    y = Check(p, L.OPT_FISH_INTERACT, x, y, function() return f().softInteract end, function(v)
+        f().softInteract = v
+        if not v then ns.Fishing.RestoreInteractCVars() end
+    end)
+    y = y - 10
+    y = Header(p, L.OPT_SOUND, x, y)
+    y = Slider(p, L.OPT_SOUND_FISH, x, y, 0, 1, 0.05,
+        function(v) return ("%d %%"):format(math.floor(v * 100 + 0.5)) end,
+        function() return S().sound.fishVolume end, function(v) ns.Sound.SetFishVolume(v) end)
+    y = Slider(p, L.OPT_SOUND_OTHERS, x, y, 0, 0.3, 0.01,
+        function(v) return ("%d %%"):format(math.floor(v * 100 + 0.5)) end,
+        function() return S().sound.othersLevel end, function(v) ns.Sound.SetOthersLevel(v) end)
+
+    x, y = COL2, 0
+    local pn = function() return S().panel end
+    y = Header(p, L.OPT_PANEL, x, y)
+    y = Check(p, L.OPT_PANEL_ENABLED, x, y, function() return pn().enabled end, function(v) pn().enabled = v end)
+    y = Check(p, L.OPT_PANEL_LOCK, x, y, function() return pn().locked end, function(v) pn().locked = v end)
+    y = Slider(p, L.OPT_PANEL_HIDE, x, y, 1, 15, 1, "%d min",
+        function() return pn().autoHide end, function(v) pn().autoHide = v end)
+    y = Slider(p, L.OPT_PANEL_SCALE, x, y, 0.6, 1.6, 0.05, "%.2f",
+        function() return pn().scale end, function(v) pn().scale = v end)
+    y = Slider(p, L.OPT_PANEL_ALPHA, x, y, 0.3, 1, 0.05, "%.2f",
+        function() return pn().alpha end, function(v) pn().alpha = v end)
+    local lines = Text(p, L.OPT_PANEL_LINES, x + 4, y, "GameFontNormal")
+    y = y - 20
+    for i, key in ipairs({ "skill", "lure", "pool", "session", "pace" }) do
+        local col = (i - 1) % 2
+        Check(p, L["PANEL_" .. key:upper()], x + col * 150, y,
+            function() return pn().lines[key] end, function(v) pn().lines[key] = v end)
+        if col == 1 or i == 5 then y = y - 28 end
+    end
+    y = Button(p, L.OPT_PANEL_SHOW, x, y - 4, 200, function() ns.Panel.Toggle() end)
+    Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.Panel.ResetPosition() end)
+end
+
 local function BuildData(p)
     local x, y = 0, 0
     y = Header(p, L.OPT_DATA, x, y)
@@ -374,6 +469,7 @@ local PAGES = {
     { key = "OPT_TAB_GENERAL", build = BuildGeneral },
     { key = "OPT_TAB_MAP", build = BuildWorldMap },
     { key = "OPT_TAB_MINIMAP", build = BuildMinimap },
+    { key = "OPT_TAB_FISHING", build = BuildFishing },
     { key = "OPT_TAB_DATA", build = BuildData },
 }
 
@@ -404,8 +500,8 @@ local function Build()
 
     for i, def in ipairs(PAGES) do
         local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        tab:SetSize(130, 24)
-        tab:SetPoint("TOPLEFT", 16 + (i - 1) * 136, -74)
+        tab:SetSize(112, 24)
+        tab:SetPoint("TOPLEFT", 16 + (i - 1) * 118, -74)
         tab:SetText(L[def.key])
         tab:SetScript("OnClick", function() SelectTab(i) end)
         tabs[i] = tab

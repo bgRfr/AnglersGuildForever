@@ -54,7 +54,7 @@ local function AddSpotActions(root, spot)
         root:CreateButton("|cffff5544" .. L.M_DELETE .. "|r", function() Data.Delete(spot) end)
     end
     if Data.CanErase(spot) then
-        root:CreateButton("|cff888888" .. L.M_ERASE .. "|r", function()
+        root:CreateButton("|cffc0392b" .. L.M_ERASE .. "|r", function()
             StaticPopup_Show("ONDURSSHOALS_ERASE", L.ERASE_CONFIRM, nil, spot)
         end)
     end
@@ -126,6 +126,9 @@ function Menus.ButtonMenu(owner)
         root:CreateCheckbox(L.M_SHOW_DELETED,
             function() return s.showDeleted end,
             function() s.showDeleted = not s.showDeleted; ns.Refresh() end)
+        root:CreateDivider()
+        root:CreateButton(L.M_PANEL, function() ns.Panel.Toggle() end)
+        root:CreateCheckbox(L.M_SOUND, function() return ns.Sound.IsActive() end, function() ns.Sound.Toggle() end)
         root:CreateDivider()
         local add = root:CreateButton(L.M_ADD_PLAYER)
         for _, fam in ipairs(ns.FAMILIES) do
