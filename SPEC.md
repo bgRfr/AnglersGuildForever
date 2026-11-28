@@ -116,6 +116,12 @@ Menu du cercle : "Déplacer ce cercle" (clic suivant sur la carte, annulable). L
 français et en anglais (banc de, débris, épave, nappe…) et l'identifiant d'objet appris en pêchant.
 Un spot repéré de loin est marqué "position approximative" jusqu'à la première pêche.
 
+**Plan B (0.2.3)** : sur Forever, le butin d'une prise vient du **flotteur** (objet 35591), jamais du banc.
+Le banc est donc repéré par le **survol** (ou ciblage doux) : il devient le banc "visé". Une prise dont
+le flotteur (17 m devant) tombe à moins de 30 m du banc visé (80 m s'il est approximatif), ou à moins de
+15 m d'un spot survolé récemment, compte pour ce banc. Le banc se termine si on pêche ailleurs ou après
+2 min sans prise. Statistique "prises par banc" par **nom** de banc. Panneau : "X pêchés · reste ~Y".
+
 ## 5. Compteur et panneau de pêche (v0.2)
 
 - **Compteur "3 / ~6"** : mes prises dans le banc / médiane apprise par type de banc (départ = 6).
@@ -224,6 +230,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.2.3 | Plan B : flotteur ignoré + nettoyage, banc repéré au survol, "X pêchés · reste ~Y" |
 | 0.2.2 | Prises avec ramassage auto, choix d'appât à chaque fois (+ "se souvenir"), session sauvegardée, ↺, +N |
 | 0.2b (0.2.1) | Détection auto (pêche + survol + ciblage doux), compteur "3 / ~6", ligne Banc du panneau |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |

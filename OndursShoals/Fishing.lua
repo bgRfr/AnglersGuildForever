@@ -336,7 +336,7 @@ local function LogCatch()
             table.insert(ns.db.catches, {
                 t = time(), i = id, n = qty or 1, m = mapID, x = x, y = y,
                 sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
-                po = pool and pool.oid or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
+                pn = pool and pool.name or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
             })
         end
     end

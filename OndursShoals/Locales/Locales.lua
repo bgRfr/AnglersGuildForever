@@ -101,6 +101,9 @@ local enUS = {
     -- 0.2.2
     LURE_REMEMBER = "Remember my choice (put the last lure again without asking)",
     OPT_SEEN_CREATE = "Also create new circles from a distance (approximate position)",
+    PANEL_LEFT = "~%d left",
+    N_FISHED = "%d fished", N_FISHED_N = "%d fished",
+    MSG_BOBBER_CLEAN = "%d circle(s) wrongly created from the bobber were cleaned up.",
     M_MOVE = "Move this circle",
     MSG_MOVE = "Click on the map where the circle must go (right-click: cancel).",
     MSG_MOVED = "Circle moved.",
@@ -314,6 +317,9 @@ local frFR = {
     -- 0.2.2
     LURE_REMEMBER = "Se souvenir de mon choix (remettre le dernier appât sans demander)",
     OPT_SEEN_CREATE = "Créer aussi de nouveaux cercles de loin (position approximative)",
+    PANEL_LEFT = "reste ~%d",
+    N_FISHED = "%d pêché", N_FISHED_N = "%d pêchés",
+    MSG_BOBBER_CLEAN = "%d cercle(s) créé(s) par erreur à partir du flotteur ont été nettoyés.",
     M_MOVE = "Déplacer ce cercle",
     MSG_MOVE = "Cliquez sur la carte à l'endroit où placer le cercle (clic droit : annuler).",
     MSG_MOVED = "Cercle déplacé.",

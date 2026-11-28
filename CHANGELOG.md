@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 - 2026-11-28
+
+Détection en pêchant corrigée ("plan B").
+
+- **Correction** : sur Forever, le jeu indique que la prise vient du **flotteur**, pas du banc.
+  Le flotteur était donc pris pour un banc ("Flotteur 1 / ~6", faux cercles "Flotteur").
+  Il est maintenant ignoré, et les faux cercles créés par le flotteur sont nettoyés automatiquement.
+- **Le banc est repéré au survol** : passez la souris sur le tourbillon. Ensuite, chaque prise dont
+  le flotteur tombe près de ce banc compte pour lui : cercle validé en vert vif et recalé.
+- **Ligne Banc du panneau** : "Banc de lutjans · 3 pêchés · reste ~2" (orange quand il ne reste rien).
+  Le banc se termine quand on pêche ailleurs ou après 2 min sans prise ; le "reste" s'apprend
+  par type de banc.
+
 ## 0.2.2 - 2026-11-28
 
 Retours du test de la 0.2a.

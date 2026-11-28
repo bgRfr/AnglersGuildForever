@@ -247,76 +247,89 @@ channel = "Pêche"
 check(F.NextAction() == "reel", "line in the water -> reel in")
 channel = nil
 
--- automatic detection (v0.2b)
+-- automatic detection, plan B (v0.2.3): the loot comes from the bobber, the pool is found by mouse-over
 local D = ns.Detection
-check(D.FamilyOfName("Banc de lutjans nagefeu") == "fish" and D.FamilyOfName("Débris flottants") == "debris"
-    and D.FamilyOfName("Nappe de pétrole") == "other" and D.FamilyOfName("Banc en bois") == nil, "pool names -> family")
-local p = D.ParseGUID("GameObject-0-4372-0-1-180582-0000ABCD")
-check(p and p.oid == 180582, "GUID parsed")
 local fishingLoot = true
 function IsFishingLoot() return fishingLoot end
-local function Loot(guid, item)
+check(D.FamilyOfName("Banc de lutjans nagefeu") == "fish" and D.FamilyOfName("Débris flottants") == "debris"
+    and D.FamilyOfName("Nappe de pétrole") == "other" and D.FamilyOfName("Banc en bois") == nil, "pool names -> family")
+check(D.FamilyOfName("Flotteur de pêche") == nil and D.IsBobberName("Flotteur"), "the bobber is never a pool")
+-- fake tooltip / screen
+local hook
+TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) hook = fn end }
+Enum = { TooltipDataType = { Object = 15 } }
+local ttText = ""
+GameTooltipTextLeft1 = { GetText = function() return ttText end }
+GameTooltip = { GetUnit = function() return nil end }
+local curX, curY = 960, 432 -- centre, 40% of the height
+function GetCursorPosition() return curX, curY end
+UIParent = { GetEffectiveScale = function() return 1 end, GetWidth = function() return 1920 end, GetHeight = function() return 1080 end }
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "PLAYER_LOGIN") end end
+check(hook ~= nil, "mouse-over hook installed")
+local function Hover(name) ttText = name; hook(GameTooltip) end
+local function Loot(item)
     clock = clock + 30
-    lootGUID, lootItems = guid, { item }
+    lootGUID, lootItems = "GameObject-0-1-0-1-35591-" .. clock, { item } -- always the bobber
     for _, ev in ipairs({ "LOOT_READY", "LOOT_OPENED" }) do -- both events: must count once
         for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, ev) end end
     end
 end
-ns.db.poolTypes = { [180582] = { name = "Banc de lutjans nagefeu", fam = "fish" } }
-local before = Data.DetailedCounts().total
-facing = 0 -- facing north: the pool is 17 yards north of the player (0.5, 0.5)
-Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
-local cur = D.current
-local fspot = ns.db.spots[cur.spotId]
-check(Data.DetailedCounts().total == before + 1 and fspot.mine == "fished" and fspot.tname == "Banc de lutjans nagefeu",
-    "fishing in a new pool creates a bright green spot")
-check(math.abs(fspot.y - 0.483) < 0.001 and math.abs(fspot.x - 0.5) < 0.001, "pool placed 17 yards in front")
-Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
-Loot("GameObject-0-1-0-1-180582-AAAA", 6362)
-check(D.current.catches == 3 and ns.Panel == nil, "counter 3 in the same pool")
-check(D.ExpectedCatches(180582) == 6, "~6 by default")
-Loot("GameObject-0-1-0-1-180582-BBBB", 6362) -- new pool (same place = respawn)
-check(D.current.catches == 1 and ns.db.poolStats[180582].samples[1] == 3, "previous pool counted (3 catches)")
-check(Data.DetailedCounts().total == before + 1, "same place -> same spot, no duplicate")
-ns.db.poolStats[180582].samples = { 4, 5, 5, 7 }
-check(D.ExpectedCatches(180582) == 5, "median learned (" .. D.ExpectedCatches(180582) .. ")")
-Loot("Creature-0-1-0-1-999-CCCC", 6362) -- open water / not a pool
-check(D.current == nil, "open water resets the counter")
+local catches0 = F.session.catches
+Hover("Flotteur")
+check(D.focus == nil, "hovering the bobber does nothing")
+local n0 = Data.DetailedCounts().total
+facing = 0
+Hover("Banc de lutjans nagefeu")
+local focused = ns.db.spots[D.focus.spotId]
+check(Data.DetailedCounts().total == n0 + 1 and focused.approx and Data.Status(focused) == "unverified", "hovered pool added 'to confirm'")
+check(math.abs(focused.y - (0.5 - 0.0475)) < 0.002, "distance from the cursor height (" .. focused.y .. ")")
+Loot(6362)
+check(D.current and D.current.spotId == focused.id and D.current.catches == 1, "catch near the hovered pool counts for it")
+check(Data.Status(focused) == "fished" and not focused.approx and math.abs(focused.y - 0.483) < 0.002, "pool validated and placed at the bobber")
+Loot(6362); Loot(6362)
+check(D.current.catches == 3 and F.session.catches == catches0 + 3, "3 catches in this pool, counted once each")
+check(D.ExpectedCatches("Banc de lutjans nagefeu") == 6, "~6 by default")
+local pmap = C_Map.GetPlayerMapPosition
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.2, 0.8 end } end
+Loot(6362)
+check(D.current == nil, "fishing far away = open water")
+check(ns.db.poolStats["Banc de lutjans nagefeu"].samples[1] == 3, "the pool counted 3 catches")
+C_Map.GetPlayerMapPosition = pmap
+ns.db.poolStats["Banc de lutjans nagefeu"].samples = { 4, 5, 5, 7 }
+check(D.ExpectedCatches("Banc de lutjans nagefeu") == 5, "median learned")
 local last = ns.db.catches[#ns.db.catches]
-check(last.i == 6362 and last.po == nil, "catch logged")
-check(ns.db.catches[#ns.db.catches - 1].po == 180582 and ns.db.catches[#ns.db.catches - 1].f == "fish", "catch logged with its pool")
-check(F.session.catches == 5, "catches counted once per loot (" .. F.session.catches .. ")")
+check(last.i == 6362 and last.pn == nil, "open water catch logged")
+check(ns.db.catches[#ns.db.catches - 1].pn == "Banc de lutjans nagefeu" and ns.db.catches[#ns.db.catches - 1].f == "fish", "catch logged with its pool")
 
 -- auto-loot too fast for the game API: a loot right after the line ends is still a catch
 fishingLoot = false
-Loot("Creature-0-1-0-1-999-DDDD", 6362)
-check(F.session.catches == 5, "loot without fishing is not a catch")
+local c1 = F.session.catches
+Loot(6362)
+check(F.session.catches == c1, "loot without fishing is not a catch")
 for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_STOP", "player", nil, 7620) end end
 clock = clock + 1
-lootGUID, lootItems = "GameObject-0-1-0-1-180582-EEEE", { 6362 }
+lootItems = { 6362 }
 for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_READY") end end
-check(F.session.catches == 6 and D.current and D.current.catches == 1, "fast auto-loot after the line is counted")
+check(F.session.catches == c1 + 1, "fast auto-loot after the line is counted")
 fishingLoot = true
 
--- a pool spotted from far away becomes the fished pool
-local far = Data.Add(1446, 0.70, 0.30, "debris", "seen", "Débris flottants")
-far.approx = true
-check(Data.Status(far) == "unverified", "spotted pool is 'to confirm'")
-local pmap = C_Map.GetPlayerMapPosition
-C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.70, 0.30 + 0.017 + 0.02 end } end
-Loot("GameObject-0-1-0-1-180001-FFFF", 6362)
-check(Data.Status(far) == "fished" and not far.approx, "fishing in a spotted pool turns it bright green")
+-- a duplicate spotted 60 yards away is merged when fishing in the real pool
+local dup = Data.Add(1446, 0.10, 0.10, "debris", "seen", "Débris flottants")
+dup.approx = true
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.10, 0.177 end } end
+Hover("Débris flottants")
+Loot(6362)
+local real = ns.db.spots[D.current.spotId]
+check(real and Data.Status(real) == "fished" and math.abs(real.y - 0.16) < 0.002, "fished spot at the real pool")
+local count = 0
+for _, s in Data.All() do if s.tname == "Débris flottants" then count = count + 1 end end
+check(count == 1, "only one circle left for this pool (" .. count .. ")")
 C_Map.GetPlayerMapPosition = pmap
 
--- a duplicate spotted 60 yards away from the real pool is merged when fishing there
-local dup = Data.Add(1446, 0.10, 0.10, "fish", "seen", "Banc de lutjans")
-dup.approx = true
-C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.10, 0.10 + 0.017 + 0.06 end } end
-Loot("GameObject-0-1-0-1-180002-GGGG", 6362)
-local real = ns.db.spots[D.current.spotId]
-check(real and not real.approx and Data.Status(real) == "fished", "fished spot placed at the real pool")
-check(real == dup or ns.db.spots[dup.id] == nil, "approximate duplicate merged (no double circle)")
-C_Map.GetPlayerMapPosition = pmap
+-- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
+local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")
+local good = Data.Add(1446, 0.9, 0.3, "debris", "fished", "Flotteur")
+check(D.CleanBobbers() >= 2 and ns.db.spots[bad.id] == nil and ns.db.spots[good.id] and good.tname == nil, "bobber circles cleaned")
 
 -- move a circle by hand (undoable)
 local mv = Data.Add(1446, 0.4, 0.4, "fish", "manual")

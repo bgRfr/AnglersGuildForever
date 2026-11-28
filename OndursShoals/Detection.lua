@@ -1,11 +1,13 @@
--- Ondur's Shoals - automatic detection of fishing pools (v0.2b)
+-- Ondur's Shoals - automatic detection of fishing pools (v0.2.3, "plan B")
 --
--- 1. Fishing in a pool: the loot window tells which game object the catch comes from
---    (GameObject GUID). The spot is created or validated as "fished" (bright green),
---    its position refined and its exact name stored.
--- 2. Mouse over a pool / soft target: the pool name is read and the spot is marked as seen
---    (or added as "seen, to confirm" when no known spot is close).
--- 3. Counter "3 / ~6": catches in the current pool / median learned per pool type.
+-- Test in game (0.2.2): on Forever the loot of a catch comes from the BOBBER, not from the pool.
+-- So the pool is found another way:
+-- 1. Mouse over a pool (or soft target): its name and an estimated position are known,
+--    the spot is created ("to confirm") or found, and it becomes the "focused" pool.
+-- 2. Each catch whose bobber lands near the focused pool counts for that pool:
+--    counter "X fished · ~Y left", spot validated bright green, position refined.
+-- 3. The pool is over when the player fishes elsewhere, or after 2 min without a catch.
+--    Its number of catches feeds the median per pool type ("~Y left").
 local ADDON, ns = ...
 local L = ns.L
 local Data, Geo = ns.Data, ns.Geo
@@ -14,13 +16,18 @@ local D = {}
 ns.Detection = D
 
 local CAST_YARDS = 17       -- distance of the bobber in front of the player
-local SNAP_FISHED = 15      -- a fishing observation closer than this belongs to a known spot
 local SNAP_SEEN = 35        -- a mouse-over observation (much less precise)
 local SNAP_APPROX = 80      -- a pool spotted from far away can be this far from the real one
-local DEFAULT_CATCHES = 6   -- "~6" until enough pools are measured
+local FOCUS_YARDS = 30      -- a bobber this close to the focused pool fishes in it
+local KNOWN_YARDS = 15      -- ... or this close to a known spot hovered recently
+local FOCUS_TIME = 10 * 60  -- the focus is forgotten after 10 min
+local POOL_GAP = 120        -- 2 min without a catch: the pool is over
+local DEFAULT_CATCHES = 6   -- until enough pools are measured
 local MIN_SAMPLES = 3
+local BOBBER_ID = 35591     -- "Fishing Bobber" game object
 
-D.current = nil -- { guid, oid, catches, t, fam, name, spotId }
+D.current = nil -- pool being fished: { spotId, name, fam, catches, t, last }
+D.focus = nil   -- last pool hovered: { spotId, t }
 
 ---------------------------------------------------------------------------
 -- Pool names -> family ("fish", "debris", "other"), French and English
@@ -30,9 +37,19 @@ local PATTERNS = {
     { "other",  { "nappe", "oil spill", "eau élémentaire", "elemental water", "eaux boueuses", "muddy", "remous" } },
     { "fish",   { "banc de", "school", "shoal", "swarm" } },
 }
+local BOBBER_WORDS = { "flotteur", "bobber", "bouchon" }
+
+function D.IsBobberName(name)
+    if not name then return false end
+    local n = name:lower()
+    for _, w in ipairs(BOBBER_WORDS) do
+        if n:find(w, 1, true) then return true end
+    end
+    return false
+end
 
 function D.FamilyOfName(name)
-    if not name then return nil end
+    if not name or D.IsBobberName(name) then return nil end
     local n = name:lower()
     for _, def in ipairs(PATTERNS) do
         for _, word in ipairs(def[2]) do
@@ -40,22 +57,6 @@ function D.FamilyOfName(name)
         end
     end
     return nil
-end
-
-local function KnownTypes()
-    ns.db.poolTypes = ns.db.poolTypes or {}
-    return ns.db.poolTypes
-end
-
--- Learns "this object ID is a pool called X"
-local function Learn(oid, name, fam)
-    if not oid then return end
-    local t = KnownTypes()
-    local entry = t[oid] or {}
-    if name then entry.name = name end
-    entry.fam = fam or entry.fam or D.FamilyOfName(name) or "fish"
-    t[oid] = entry
-    return entry
 end
 
 ---------------------------------------------------------------------------
@@ -69,16 +70,18 @@ function D.ParseGUID(guid)
 end
 
 ---------------------------------------------------------------------------
--- Catches per pool: median of the measured pools of the same type
+-- Catches per pool: median of the measured pools of the same type (by name)
 ---------------------------------------------------------------------------
-local function Stats(oid)
+local function StatKey(pool) return pool.name or pool.fam or "fish" end
+
+local function Stats(key)
     ns.db.poolStats = ns.db.poolStats or {}
-    ns.db.poolStats[oid] = ns.db.poolStats[oid] or { samples = {} }
-    return ns.db.poolStats[oid]
+    ns.db.poolStats[key] = ns.db.poolStats[key] or { samples = {} }
+    return ns.db.poolStats[key]
 end
 
-function D.ExpectedCatches(oid)
-    local st = oid and ns.db.poolStats and ns.db.poolStats[oid]
+function D.ExpectedCatches(key)
+    local st = key and ns.db.poolStats and ns.db.poolStats[key]
     if not st or #st.samples < MIN_SAMPLES then return DEFAULT_CATCHES end
     local s = {}
     for i, v in ipairs(st.samples) do s[i] = v end
@@ -88,22 +91,23 @@ function D.ExpectedCatches(oid)
     return math.floor((s[n / 2] + s[n / 2 + 1]) / 2 + 0.5)
 end
 
--- The previous pool is over (another source or open water): keep its catch count
+-- The pool is over: keep its number of catches
 local function Finish(pool)
-    if not pool or not pool.oid then return end
-    if pool.catches >= 2 and time() - pool.last < 300 then
-        local st = Stats(pool.oid)
+    if not pool then return end
+    if pool.catches >= 2 then
+        local st = Stats(StatKey(pool))
         table.insert(st.samples, pool.catches)
         while #st.samples > 50 do table.remove(st.samples, 1) end
-        ns.Debug("pool %d finished after %d catches (median now %d)", pool.oid, pool.catches, D.ExpectedCatches(pool.oid))
+        ns.Debug("pool %s over after %d catches (median now %d)", StatKey(pool), pool.catches,
+            D.ExpectedCatches(StatKey(pool)))
     end
 end
 
 ---------------------------------------------------------------------------
--- Where is the pool? Player position + facing * bobber distance
+-- Positions
 ---------------------------------------------------------------------------
 -- turn: extra angle (radians, positive = to the left of the character)
-local function EstimatePoolPosition(distance, turn)
+local function EstimatePosition(distance, turn)
     local mapID, x, y = Geo.PlayerPos()
     if not mapID then return nil end
     local facing = GetPlayerFacing and GetPlayerFacing()
@@ -125,10 +129,9 @@ local function CursorEstimate()
     if not (w and h and w > 0 and h > 0) then return 25, 0 end
     local nx = math.max(-1, math.min(1, (cx - w / 2) / (w / 2)))
     local ny = cy / h -- 0 = bottom, 1 = top
-    local turn = -math.atan(nx)             -- cursor on the left -> pool on the left
+    local turn = -math.atan(nx)
     local t = math.max(0, math.min(1, (ny - 0.2) / 0.4))
-    local distance = 10 + t * 75            -- low on the screen = close, near the horizon = far
-    return distance, turn
+    return 10 + t * 75, turn
 end
 
 -- After a precise observation, removes the "spotted from far away" duplicates around it
@@ -138,133 +141,69 @@ local function MergeApprox(keep)
             local d = Geo.Distance(s.m, s.x, s.y, keep.x, keep.y)
             if d and d <= SNAP_APPROX then
                 ns.db.spots[id] = nil
+                if D.focus and D.focus.spotId == id then D.focus.spotId = keep.id end
                 ns.Debug("approximate duplicate %s merged into %s", id, keep.id)
             end
         end
     end
 end
 
----------------------------------------------------------------------------
--- 1. Fishing loot
----------------------------------------------------------------------------
-local function LootSourceGUID()
-    if not GetLootSourceInfo then return nil end
-    for slot = 1, (GetNumLootItems and GetNumLootItems() or 0) do
-        local guid = GetLootSourceInfo(slot)
-        if guid then return guid end
-    end
-end
-
--- Called by Fishing.lua for every fishing loot. Returns the pool info (or nil = open water).
-function D.OnFishingLoot()
-    if not ns.IsEnabled() then return nil end
-    local guid = LootSourceGUID()
-    local src = D.ParseGUID(guid)
-    ns.Debug("fishing loot from %s", tostring(guid))
-
-    if not (src and src.oid) then
-        Finish(D.current)
-        D.current = nil
-        D.UpdatePanel(true)
-        return nil
-    end
-
-    local cur = D.current
-    if cur and cur.guid == guid then
-        cur.catches = cur.catches + 1
-        cur.last = time()
-    else
-        Finish(cur)
-        local known = KnownTypes()[src.oid]
-        local entry = Learn(src.oid, known and known.name, known and known.fam)
-        cur = { guid = guid, oid = src.oid, catches = 1, t = time(), last = time(),
-                fam = entry.fam, name = entry.name, zoneUID = src.zoneUID }
-        D.current = cur
-
-        -- first catch in this pool: create / validate the spot
-        local mapID, x, y = EstimatePoolPosition(CAST_YARDS)
-        if mapID then
-            local spot = Data.FindNear(mapID, x, y, SNAP_FISHED)
-            if not spot then
-                -- a pool spotted from a distance ("to confirm") is probably this one
-                local far = Data.FindNear(mapID, x, y, SNAP_APPROX)
-                if far and far.approx then
-                    spot = far
-                    spot.x, spot.y, spot.obs = x, y, 1
-                end
-            end
-            if spot then
-                Data.Refine(spot, x, y)
-                spot.approx = nil
-                Data.Observe(spot, cur.fam, cur.name)
-                if spot.mine ~= "fished" then Data.Validate(spot, "fished") else ns.Refresh() end
-            else
-                spot = Data.Add(mapID, x, y, cur.fam, "fished", cur.name)
-                spot.oid = src.oid
-                ns.Print(L.DETECT_NEW_FISHED:format(cur.name or L["FAM_" .. cur.fam .. "_LONG"], Data.ZoneName(mapID)))
-            end
-            spot.oid = spot.oid or src.oid
-            spot.approx = nil
-            MergeApprox(spot)
-            cur.spotId = spot.id
-        end
-    end
-    D.UpdatePanel()
-    return cur
+local function DistanceTo(spot, mapID, x, y)
+    if not spot or spot.m ~= mapID then return nil end
+    return Geo.Distance(mapID, spot.x, spot.y, x, y)
 end
 
 ---------------------------------------------------------------------------
--- 2. Seen without fishing: mouse-over tooltip, soft target
+-- 1. Seen: mouse-over tooltip or soft target
 ---------------------------------------------------------------------------
 local lastSeen = {}
 
 -- fromCursor: mouse-over (use the cursor position), else soft target (close, in front)
-local function Seen(name, oid, fromCursor)
+local function Seen(name, fromCursor)
     if not ns.IsEnabled() or not ns.db.settings.detectSeen then return end
-    local known = oid and KnownTypes()[oid]
-    local fam = (known and known.fam) or D.FamilyOfName(name)
-    if not fam then return end -- not a fishing pool
-    if oid then Learn(oid, name, fam) end
-    local key = (oid or name or "?")
-    if lastSeen[key] and GetTime() - lastSeen[key] < 15 then return end
-    lastSeen[key] = GetTime()
+    local fam = D.FamilyOfName(name)
+    if not fam then return end -- not a fishing pool (or the bobber)
 
     local distance, turn = 15, 0
     if fromCursor then distance, turn = CursorEstimate() end
-    local mapID, x, y = EstimatePoolPosition(distance, turn)
+    local mapID, x, y = EstimatePosition(distance, turn)
     if not mapID then return end
+
     local spot = Data.FindNear(mapID, x, y, SNAP_SEEN)
     if not spot then
         local far = Data.FindNear(mapID, x, y, SNAP_APPROX)
         if far and far.approx then spot = far end
     end
+
+    local key = name .. (spot and spot.id or "")
+    local recently = lastSeen[key] and GetTime() - lastSeen[key] < 15
+    lastSeen[key] = GetTime()
+
     if spot then
-        Data.Observe(spot, fam, name)
-        ns.Debug("seen %s -> known spot %s (%.0f yd)", tostring(name), spot.id, distance)
-        ns.Refresh()
-    elseif not ns.db.settings.seenCreate then
-        ns.Debug("seen %s: no known spot, not created (option)", tostring(name))
-    else
-        -- new spot "seen, to confirm": neutral colour, not validated
+        spot.hovered = time()
+        D.focus = { spotId = spot.id, t = time() }
+        if not recently then
+            Data.Observe(spot, fam, name)
+            ns.Debug("seen %s -> spot %s (%.0f yd)", name, spot.id, distance)
+            ns.Refresh()
+        end
+    elseif ns.db.settings.seenCreate and not recently then
+        -- new spot "seen, to confirm": neutral colour, dashed, approximate position
         spot = Data.Add(mapID, x, y, fam, "seen", name)
         spot.approx = true
-        spot.oid = oid
-        ns.Print(L.DETECT_NEW_SEEN:format(name or L["FAM_" .. fam .. "_LONG"], Data.ZoneName(mapID)))
+        spot.hovered = time()
+        D.focus = { spotId = spot.id, t = time() }
+        ns.Print(L.DETECT_NEW_SEEN:format(name, Data.ZoneName(mapID)))
     end
 end
 
 -- Mouse over a world object: its tooltip title is its name
-local function OnTooltip(tt, data)
+local function OnTooltip(tt)
     if tt ~= GameTooltip then return end
     if tt.GetUnit and tt:GetUnit() then return end
-    local oid
-    if data and data.guid then
-        local src = D.ParseGUID(data.guid)
-        oid = src and src.oid
-    end
     local line = _G.GameTooltipTextLeft1
     local name = line and line:GetText()
-    if name then Seen(name, oid, true) end
+    if name then Seen(name, true) end
 end
 
 local function HookTooltips()
@@ -279,20 +218,106 @@ local function HookTooltips()
 end
 
 ---------------------------------------------------------------------------
--- Panel line "Pool"
+-- 2. A catch: which pool (if any) did the bobber land in?
 ---------------------------------------------------------------------------
-function D.UpdatePanel(openWater)
+local function PoolOfCatch(mapID, bx, by)
+    -- the pool hovered just before
+    local f = D.focus
+    if f and time() - f.t < FOCUS_TIME then
+        local spot = Data.Get(f.spotId)
+        local d = DistanceTo(spot, mapID, bx, by)
+        local limit = (spot and spot.approx) and SNAP_APPROX or FOCUS_YARDS
+        if d and d <= limit then return spot end
+    end
+    -- a known spot right under the bobber, hovered recently
+    local spot = Data.FindNear(mapID, bx, by, KNOWN_YARDS)
+    if spot and spot.hovered and time() - spot.hovered < FOCUS_TIME then return spot end
+    return nil
+end
+
+-- Called by Fishing.lua for every catch. Returns the pool info (or nil = open water).
+function D.OnFishingLoot()
+    if not ns.IsEnabled() then return nil end
+    local mapID, bx, by = EstimatePosition(CAST_YARDS)
+    local cur = D.current
+    if cur and time() - cur.last > POOL_GAP then
+        Finish(cur)
+        cur, D.current = nil, nil
+    end
+    local spot = mapID and PoolOfCatch(mapID, bx, by)
+    ns.Debug("catch: %s", spot and ("pool " .. (spot.tname or spot.fam) .. " (" .. spot.id .. ")") or "open water")
+
+    if not spot then
+        Finish(cur)
+        D.current = nil
+        D.UpdatePanel()
+        return nil
+    end
+
+    if cur and cur.spotId == spot.id then
+        cur.catches = cur.catches + 1
+        cur.last = time()
+    else
+        Finish(cur)
+        cur = { spotId = spot.id, name = spot.tname, fam = spot.fam or "fish", catches = 1, t = time(), last = time() }
+        D.current = cur
+        -- first catch in this pool: precise position, bright green
+        if spot.approx then
+            spot.x, spot.y, spot.obs = bx, by, 1
+            spot.approx = nil
+        else
+            Data.Refine(spot, bx, by)
+        end
+        MergeApprox(spot)
+        if spot.mine ~= "fished" then Data.Validate(spot, "fished") else ns.Refresh() end
+    end
+    if D.focus then D.focus.t = time() end
+    D.UpdatePanel()
+    return cur
+end
+
+---------------------------------------------------------------------------
+-- Panel line "Pool": "Banc de lutjans · 3 fished · ~2 left"
+---------------------------------------------------------------------------
+function D.UpdatePanel()
     if not ns.Panel then return end
     local cur = D.current
-    if openWater or not cur then
+    if not cur then
         ns.Panel.poolText = "|cff9aa4ae" .. L.PANEL_OPEN_WATER .. "|r"
     else
         local name = cur.name or L["FAM_" .. (cur.fam or "fish") .. "_LONG"]
-        local expected = D.ExpectedCatches(cur.oid)
-        local color = cur.catches >= expected and "ff8844" or "ffffff"
-        ns.Panel.poolText = ("%s  |cff%s%d|r|cff9aa4ae / ~%d|r"):format(name, color, cur.catches, expected)
+        local left = math.max(0, D.ExpectedCatches(StatKey(cur)) - cur.catches)
+        local leftText = L.PANEL_LEFT:format(left)
+        if left == 0 then leftText = "|cffff8844" .. leftText .. "|r" end
+        ns.Panel.poolText = ("%s · |cffffffff%s|r · %s"):format(name, ns.Plural(cur.catches, "N_FISHED", "N_FISHED_N"), leftText)
     end
     ns.Fire("FISHING_UPDATE")
+end
+
+---------------------------------------------------------------------------
+-- Clean-up of the 0.2.1 / 0.2.2 mistake: the bobber was taken for a pool
+---------------------------------------------------------------------------
+function D.CleanBobbers()
+    local fixed = 0
+    local bogus = {}
+    for oid, t in pairs(ns.db.poolTypes or {}) do
+        if oid == BOBBER_ID or not t.name or D.IsBobberName(t.name) then bogus[oid] = true end
+    end
+    ns.db.poolTypes = nil -- no longer used
+    for id, spot in pairs(ns.db.spots) do
+        local wrong = D.IsBobberName(spot.tname) or (spot.oid and bogus[spot.oid])
+        if wrong then
+            fixed = fixed + 1
+            spot.oid = nil
+            if D.IsBobberName(spot.tname) then spot.tname = nil end
+            -- created only from the bobber position (one "fish" observation, never hovered):
+            -- it may be open water, remove it. Spots seen another way are kept.
+            local t = spot.types or {}
+            local onlyBobber = (t.fish or 0) <= 1 and not t.debris and not t.other
+            if onlyBobber and spot.mine == "fished" then ns.db.spots[id] = nil end
+        end
+    end
+    return fixed
 end
 
 ---------------------------------------------------------------------------
@@ -304,12 +329,17 @@ ev:RegisterEvent("PLAYER_SOFT_INTERACT_CHANGED")
 ev:SetScript("OnEvent", function(_, event, _, newTarget)
     if event == "PLAYER_LOGIN" then
         HookTooltips()
+        if not ns.db.state.bobberCleaned then
+            local n = D.CleanBobbers()
+            ns.db.state.bobberCleaned = true
+            if n > 0 then ns.Print(L.MSG_BOBBER_CLEAN:format(n)) end
+        end
     elseif event == "PLAYER_SOFT_INTERACT_CHANGED" then
         local src = D.ParseGUID(newTarget)
-        if src and src.oid then
+        if src and src.oid and src.oid ~= BOBBER_ID then
             local name = UnitName and UnitName("softinteract")
             ns.Debug("soft target %s (%s)", tostring(newTarget), tostring(name))
-            Seen(name, src.oid)
+            Seen(name, false)
         end
     end
 end)

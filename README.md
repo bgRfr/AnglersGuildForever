@@ -5,7 +5,7 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.2.1** - par **bgR** - licence MIT
+Version **0.2.3** - par **bgR** - licence MIT
 
 ---
 
@@ -55,7 +55,7 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | Annuler / rétablir la dernière action | Dans les menus, `/os undo` / `/os redo`, ou un raccourci clavier |
 | **Pêcher en une touche** | Choisir la touche dans Options → **Pêche**, puis appuyer : équiper, appât, lancer, ramasser |
 | Panneau de pêche | Apparaît en pêchant, ou `/os panneau`. La ligne **Banc** affiche le compteur "3 / ~6" |
-| **Détection automatique** | Pêcher dans un banc le crée / le valide tout seul (vert vif). Survoler un banc l'ajoute "à confirmer" |
+| **Détection automatique** | Survoler un banc (le tourbillon) l'ajoute ou le repère, puis pêcher dedans le valide tout seul (vert vif) et compte les prises |
 | Mode son "film" | Haut-parleur du panneau (molette = volume du plouf), ou `/os son` |
 | Voir les infos d'un spot | Passer la souris dessus |
 | Ouvrir une zone depuis le continent | Clic gauche sur un point |
