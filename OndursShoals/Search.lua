@@ -178,7 +178,7 @@ RefreshResults = function()
         local row = rows[i] or CreateRow(i)
         row.index = i
         row.name:SetText(g.name)
-        row.count:SetText(L.SEARCH_SPOTS:format(g.count))
+        row.count:SetText(ns.Plural(g.count, "N_SPOT", "N_SPOTS"))
         row:Show()
         total = total + g.count
     end
@@ -186,7 +186,8 @@ RefreshResults = function()
     win.list:SetHeight(math.max(1, #results * 22))
     win.scroll:SetVerticalScroll(0)
     win.empty:SetShown(#results == 0)
-    win.status:SetText(L.SEARCH_FOUND:format(total, #results))
+    win.status:SetText(L[total == 1 and "SEARCH_FOUND_1" or "SEARCH_FOUND_N"]:format(
+        ns.Plural(total, "N_SPOT", "N_SPOTS"), ns.Plural(#results, "N_ZONE", "N_ZONES")))
     SetRowState()
     local zoneName = crit.zone and Data.ZoneName(crit.zone) or L.SEARCH_ALL_ZONES
     win.zoneBtn:SetText(zoneName)
@@ -194,7 +195,7 @@ end
 
 local function BuildWindow()
     win = CreateFrame("Frame", "OndursShoalsSearchFrame", UIParent, "BackdropTemplate")
-    win:SetSize(440, 470)
+    win:SetSize(470, 470)
     win:SetPoint("CENTER", 0, 40)
     win:SetFrameStrata("DIALOG")
     win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -211,7 +212,8 @@ local function BuildWindow()
     local logo = win:CreateTexture(nil, "ARTWORK")
     logo:SetSize(22, 22)
     logo:SetPoint("TOPLEFT", 12, -10)
-    logo:SetTexture(ns.MEDIA .. "logo")
+    logo:SetTexture("Interface\\Icons\\Trade_Fishing")
+    logo:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     local title = Label(win, "ONDUR'S SHOALS  |cff9aa4ae" .. L.SEARCH_TITLE .. "|r", "GameFontNormalLarge")
     title:SetPoint("LEFT", logo, "RIGHT", 8, 0)
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])

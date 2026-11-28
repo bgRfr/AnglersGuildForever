@@ -5,13 +5,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.1.1** - par **bgR** - licence MIT
+Version **0.1.2** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.1.1)
+### Ce que fait l'addon (v0.1.2)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -48,10 +48,11 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | Afficher / masquer les cercles | Clic gauche sur le **logo** de la carte ou de la minicarte |
 | Menu rapide | Clic droit sur le logo |
 | Déplacer un logo | Le faire glisser (clic gauche maintenu) |
-| Rechercher des spots | Menu du logo → **Rechercher...**, ou `/os search` |
-| Ajouter un banc à un endroit précis | **Maj + clic** sur la carte d'une zone |
+| Rechercher un butin ou des spots | Menu du logo → **Rechercher un butin ou un spot...**, ou `/os search` |
+| Ajouter un banc à un endroit précis | **Maj + clic droit** sur la carte d'une zone |
 | Ajouter un banc là où vous êtes | Menu du logo, ou `/os add poisson` |
-| Valider, changer le type, supprimer | **Clic droit sur un cercle** |
+| Valider, changer le type, supprimer | **Maj + clic gauche sur un cercle** (ou clic droit) |
+| Annuler / rétablir la dernière action | Dans les menus, `/os undo` / `/os redo`, ou un raccourci clavier |
 | Voir les infos d'un spot | Passer la souris dessus |
 | Ouvrir une zone depuis le continent | Clic gauche sur un point |
 
@@ -63,6 +64,7 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | `/os on` / `/os off` | Active / désactive **tout** l'addon (réglage mémorisé) |
 | `/os add [poisson\|debris\|autre]` | Ajoute un banc à votre position |
 | `/os search` | Ouvre la recherche |
+| `/os undo` / `/os redo` | Annule / rétablit la dernière action |
 | `/os stats` | Nombre de spots connus |
 | `/os debug` | Messages de diagnostic (utile pour signaler un bug) |
 | `/os help` | Liste des commandes |
@@ -85,7 +87,7 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre ongl
 
 ## English
 
-### What it does (v0.1.1)
+### What it does (v0.1.2)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
@@ -105,9 +107,10 @@ Tick **"Load out of date AddOns"** if needed.
 
 - Left-click the **logo** on the world map or the minimap to show / hide circles, right-click it for the menu,
   drag it to move it. Menu → **Search...** (or `/os search`) to find and highlight spots.
-- **Shift + click** on a zone map to add a pool there.
-- **Right-click a circle** to validate, change the type, delete or restore it.
-- Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os search`, `/os stats`, `/os debug`, `/os help`.
+- **Shift + right-click** on a zone map to add a pool there.
+- **Shift + left-click a circle** (or right-click) to validate, change the type, delete or restore it.
+- Undo / redo your last actions from the menus, with `/os undo`, `/os redo` or a key binding.
+- Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os search`, `/os undo`, `/os redo`, `/os stats`, `/os debug`, `/os help`.
 
 ### Options
 

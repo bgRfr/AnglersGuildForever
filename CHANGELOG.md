@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 - 2026-11-28
+
+Retours de la deuxième revue de test.
+
+- **Correction** : le clic droit sur un cercle dézoomait la carte au lieu d'ouvrir le menu.
+  Le menu d'un cercle s'ouvre maintenant avec **Maj + clic gauche** (et le clic droit simple quand le jeu le permet).
+- **Ajouter un banc** : uniquement **Maj + clic droit** sur la carte.
+- L'infobulle des cercles rappelle les raccourcis.
+- **Annuler / Rétablir** : historique des 20 dernières actions (ajout, validation, suppression, type, effacement…),
+  dans les menus du cercle, de la carte et du logo, avec `/os undo`, `/os redo`, et des raccourcis clavier
+  à régler dans Options → Raccourcis → Ondur's Shoals. Effacer un spot devient annulable.
+- **Recherche plus claire** : bloc "Trouver un butin ou un spot de pêche" centré dans l'onglet Carte
+  (icônes, explication, gros bouton). Fenêtre renommée "Recherche de butin et de spots",
+  menu "Rechercher un butin ou un spot...". Raccourci clavier possible pour ouvrir la recherche.
+- **Pluriels corrigés** : "1 spot", "1 joueur", "1 zone"…
+
 ## 0.1.1 - 2026-11-28
 
 Corrections et ajouts suite à la première revue de test.

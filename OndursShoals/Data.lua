@@ -356,9 +356,11 @@ function Data.ValidatorsText(spot)
     end
     if #names == 0 then
         if others == 0 then return nil end
+        if others == 1 then return L.VALIDATED_BY_N_1 end
         return L.VALIDATED_BY_N:format(others)
     end
     local list = table.concat(names, ", ")
+    if others == 1 then return L.VALIDATED_BY_MORE_1:format(list) end
     if others > 0 then return L.VALIDATED_BY_MORE:format(list, others) end
     return L.VALIDATED_BY:format(list)
 end

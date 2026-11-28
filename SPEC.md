@@ -19,7 +19,7 @@ Il est mis à jour à chaque changement de fonctionnement. À relire avant toute
     Par défaut en bas à gauche. Pas de rangement automatique : les boutons des autres addons n'ont pas de standard commun.
 - **Bouton logo sur le bord de la minicarte** (ronde ou carrée), déplaçable autour du bord, masquable.
   Clic gauche : afficher / masquer tous les cercles. Clic droit : même menu que le bouton de la carte.
-- **Menu du logo** : Rechercher..., "Recherche active : X ✕" (quand une recherche est en cours),
+- **Menu du logo** : Rechercher un butin ou un spot..., "Recherche active : X ✕" (quand une recherche est en cours),
   afficher cercles carte / minicarte / supprimés, ajouter un banc à ma position, options.
 - Style **zone de quête** : contour coloré, intérieur transparent avec un **voile léger** de la même couleur
   (dégradé plus fort près du bord). Une petite icône du type au centre (poisson / caisse / étoile).
@@ -44,7 +44,9 @@ Les noms n'apparaissent que dans l'infobulle.
 
 ## 1 bis. Recherche (fenêtre)
 
-- Ouverte depuis le menu du logo, le bouton des options ou `/os search`.
+- Titre : "Recherche de butin et de spots". Ouverte depuis le menu du logo, le bloc centré
+  "Trouver un butin ou un spot de pêche" de l'onglet Carte (icônes pêche et coffre, explication, gros bouton),
+  `/os search` ou un raccourci clavier.
 - Champ texte (type de banc, zone), cases Poisson / Débris / Autres, choix de la zone,
   "seulement validés par moi".
 - Résultats regroupés par zone, avec nombre de spots et cases à cocher pour sélectionner plusieurs zones.
@@ -74,9 +76,20 @@ Les noms n'apparaissent que dans l'infobulle.
 
 ## 3. Actions
 
-- **Clic droit sur un cercle** : valider (vu), valider (pêché), retirer ma validation,
-  type vu maintenant, supprimer (masquer pour moi), restaurer, effacer définitivement (seulement mes propres spots).
-- **Maj + clic sur la carte** : ajouter un banc à cet endroit (choix de la famille).
+| Où | Commande | Action |
+|---|---|---|
+| Sur un cercle | **Maj + clic gauche** (ou clic droit si le jeu le permet) | Menu du cercle |
+| Sur la carte | **Maj + clic droit** | Ajouter un banc ici (+ Annuler / Rétablir) |
+| Sur un point (continent) | Clic gauche | Ouvrir la zone |
+| Sur la carte | Clic droit simple | Dézoom normal du jeu |
+
+- **Menu du cercle** : valider (vu), valider (pêché), retirer ma validation,
+  type vu maintenant, supprimer (masquer pour moi), restaurer, effacer définitivement (seulement mes propres spots),
+  Annuler / Rétablir.
+- **Annuler / Rétablir** : historique des 20 dernières actions de la session (ajout, validation, suppression,
+  type, effacement). Une nouvelle action vide la liste "à rétablir". `/os undo`, `/os redo`,
+  raccourcis clavier (Options → Raccourcis → Ondur's Shoals).
+- L'infobulle des cercles rappelle les raccourcis.
 - **Menu du bouton** : affichages, ajouter un banc à ma position, options.
 - **Fusion** : un ajout à moins de 6 mètres d'un spot existant le valide au lieu de créer un doublon.
 - **Repositionnement collectif (v0.6)** : la position devient la moyenne des observations.
@@ -177,13 +190,15 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 ## 11. Commandes
 
 `/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
-`/os search`, `/os stats`, `/os debug`, `/os help`.
+`/os search`, `/os undo`, `/os redo`, `/os stats`, `/os debug`, `/os help`.
+Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 ## 12. Plan des versions
 
 | Version | Contenu |
 |---|---|
 | 0.1 | Cercles carte + minicarte, zoom, bouton, ajout manuel, valider / supprimer, options, `/os on/off`, docs, logo |
+| 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2 | Détection auto (pêche + survol), compteur, touche unique, panneau compact, mode son |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |
@@ -197,7 +212,8 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 - [ ] v0.1 : affichage des cercles avec l'addon **OpenMap** installé.
 - [ ] v0.1 : Maj + clic sur la carte (gauche et droit) ouvre bien le menu d'ajout.
 - [x] v0.1 : l'addon se charge, `/os` et les options fonctionnent, les cercles s'affichent sur la carte et la minicarte.
-- [ ] v0.1.1 : déplacement des boutons, fenêtre de recherche, halo / atténuation, onglets des options.
+- [x] v0.1.1 : déplacement des boutons, fenêtre de recherche, halo / atténuation, onglets des options.
+- [ ] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, Maj + clic droit pour ajouter, Annuler / Rétablir.
 - [ ] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap) et sur une minicarte tournante.
 - [ ] v0.2 : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
 - [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?

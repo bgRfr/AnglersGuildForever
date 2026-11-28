@@ -68,9 +68,22 @@ function Pin:OnLoad()
     Look.Build(self)
 end
 
+-- The map lets right-clicks go "through" pins so they zoom out the map.
+-- Our circles keep their clicks for themselves (menu on Shift + left / right-click).
+function Pin:CheckMouseButtonPassthrough() end
+
+local function KeepClicks(pin)
+    if pin.SetPassThroughButtons and not InCombatLockdown() then
+        pcall(pin.SetPassThroughButtons, pin)
+    end
+    if pin.SetMouseClickEnabled then pcall(pin.SetMouseClickEnabled, pin, true) end
+    if pin.SetPropagateMouseClicks then pcall(pin.SetPropagateMouseClicks, pin, false) end
+end
+
 function Pin:OnAcquired(spot, x, y, mode)
     self.spot = spot
     self.mode = mode
+    KeepClicks(self)
     local w = ns.db.settings.worldmap
     if self.SetScalingLimits then
         if mode == "dot" then
@@ -114,6 +127,7 @@ function Pin:OnMouseEnter()
         GameTooltip:AddLine(L.HINT_LEFT_DOT, 0.4, 0.8, 1)
     end
     GameTooltip:AddLine(L.HINT_RIGHT, 0.4, 0.8, 1)
+    GameTooltip:AddLine(L.HINT_ADD, 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end
 
@@ -129,11 +143,18 @@ function Pin:HandleClick(button)
     if now - lastClick < 0.05 then return end
     lastClick = now
     if not self.spot then return end
-    if button == "RightButton" then
+    local wantsMenu = (button == "LeftButton" and IsShiftKeyDown())
+        or (button == "RightButton" and not IsShiftKeyDown())
+    if wantsMenu then
         local spots = {}
         for _, p in ipairs(PinsUnderMouse(self:GetMap())) do table.insert(spots, p.spot) end
         if #spots == 0 then spots = { self.spot } end
         ns.Menus.SpotMenu(self, spots)
+    elseif button == "RightButton" then
+        -- Shift + right-click on a circle: same as on the map (add a pool here)
+        local map = self:GetMap()
+        local x, y = map:GetNormalizedCursorPosition()
+        if x then ns.Menus.AddHereMenu(map, map:GetMapID(), x, y) end
     elseif button == "LeftButton" and self.mode == "dot" then
         self:GetMap():SetMapID(self.spot.m)
     end
@@ -195,11 +216,11 @@ function Provider:RefreshAllData()
 end
 
 ---------------------------------------------------------------------------
--- Shift + click on the map: add a pool there
+-- Shift + right-click on the map: add a pool there
 ---------------------------------------------------------------------------
 local function CanvasClick(map, button)
     if not (IsShiftKeyDown() and ns.IsEnabled()) then return false end
-    if button ~= "RightButton" and button ~= "LeftButton" then return false end
+    if button ~= "RightButton" then return false end
     local x, y = map:GetNormalizedCursorPosition()
     if not (x and y) then return false end
     ns.Menus.AddHereMenu(map, map:GetMapID(), x, y)

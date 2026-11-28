@@ -78,10 +78,14 @@ function Menus.SpotMenu(owner, spots)
                 AddSpotActions(sub, spot)
             end
         end
+        if ns.History.CanUndo() or ns.History.CanRedo() then
+            root:CreateDivider()
+            ns.History.AddMenuLines(root)
+        end
     end)
 end
 
--- Shift + click on the map
+-- Shift + right-click on the map
 function Menus.AddHereMenu(map, mapID, x, y)
     local zoneID, zx, zy = ns.WorldMap.ToZone(mapID, x, y)
     if not zoneID then
@@ -97,6 +101,7 @@ function Menus.AddHereMenu(map, mapID, x, y)
             end)
         end
         root:CreateDivider()
+        if ns.History.AddMenuLines(root) then root:CreateDivider() end
         root:CreateButton(L.M_CANCEL, function() end)
     end)
 end
@@ -127,6 +132,7 @@ function Menus.ButtonMenu(owner)
             add:CreateButton(L["FAM_" .. fam .. "_LONG"], function() ns.AddSpotAtPlayer(fam) end)
         end
         root:CreateDivider()
+        if ns.History.AddMenuLines(root) then root:CreateDivider() end
         root:CreateButton(L.M_OPTIONS, function() ns.OpenOptions() end)
     end)
 end

@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="ONDURSSHOALS_UNDO" header="ONDURSSHOALS" category="ADDONS">OndursShoals.History.Undo()</Binding>
+    <Binding name="ONDURSSHOALS_REDO" category="ADDONS">OndursShoals.History.Redo()</Binding>
+    <Binding name="ONDURSSHOALS_SEARCH" category="ADDONS">OndursShoals.Search.Toggle()</Binding>
+</Bindings>

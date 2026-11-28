@@ -42,6 +42,11 @@ function ns.FormatAge(seconds)
     return L.T_DAY:format(math.floor(seconds / 86400))
 end
 
+-- "1 spot" / "3 spots": picks the singular or plural text
+function ns.Plural(n, one, many)
+    return L[n == 1 and one or many]:format(n)
+end
+
 function ns.PlayerName()
     local name = UnitName("player")
     return name or "?"
@@ -99,6 +104,10 @@ local function SlashHandler(msg)
         ns.SetEnabled(false)
     elseif cmd == "add" then
         ns.AddSpotAtPlayer(FAMILY_WORDS[arg] or "fish")
+    elseif cmd == "undo" or cmd == "annuler" then
+        ns.History.Undo()
+    elseif cmd == "redo" or cmd == "retablir" or cmd == "rétablir" then
+        ns.History.Redo()
     elseif cmd == "search" or cmd == "recherche" then
         ns.Search.Open()
     elseif cmd == "stats" then

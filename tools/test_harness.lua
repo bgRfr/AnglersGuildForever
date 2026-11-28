@@ -59,7 +59,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "Look.lua", "Search.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -108,6 +108,9 @@ a.val["Bob"] = { t = 1, how = "manual" }
 for i = 1, 34 do a.val["P" .. i] = { t = 1, how = "manual" } end
 local txt = Data.ValidatorsText(a)
 check(txt == "Validé par Teth Ondur, Bob et 34 autres", "validators text: " .. txt)
+local tmp = { val = { ["Teth Ondur"] = {}, Zed = {} } }
+check(Data.ValidatorsText(tmp) == "Validé par Teth Ondur et 1 autre", "singular: " .. Data.ValidatorsText(tmp))
+check(ns.Plural(1, "N_SPOT", "N_SPOTS") == "1 spot" and ns.Plural(3, "N_SPOT", "N_SPOTS") == "3 spots", "plurals")
 
 local total, mine, del = Data.Counts()
 check(total == 2 and mine == 1 and del == 0, "counts")
@@ -153,6 +156,30 @@ local tt = { AddLine = function(_, t) table.insert(lines, t) end, AddDoubleLine 
 ns.Look.TooltipLines(tt, a, false)
 ns.Look.TooltipLines(tt, c, true)
 check(#lines >= 5, "tooltip: " .. table.concat(lines, " | "))
+
+-- undo / redo
+local H = ns.History
+local u = Data.Add(1446, 0.3, 0.3, "fish", "manual")
+check(ns.db.spots[u.id] and H.CanUndo() and H.UndoLabel():find("Ajout"), "add recorded: " .. H.UndoLabel())
+Data.Delete(u)
+check(Data.Status(u) == "deleted", "delete before undo")
+H.Undo()
+check(Data.Status(ns.db.spots[u.id]) == "manual", "undo delete")
+H.Undo()
+check(ns.db.spots[u.id] == nil, "undo add removes the spot")
+H.Redo()
+check(ns.db.spots[u.id] and Data.Status(ns.db.spots[u.id]) == "manual", "redo add")
+local again = ns.db.spots[u.id]
+Data.Erase(again)
+check(ns.db.spots[u.id] == nil, "erase")
+H.Undo()
+check(ns.db.spots[u.id] ~= nil, "erase can be undone")
+Data.SetSeenType(ns.db.spots[u.id], "other")
+check(not H.CanRedo(), "new action clears redo")
+for i = 1, 30 do Data.SetSeenType(ns.db.spots[u.id], i % 2 == 0 and "fish" or "debris") end
+local n = 0; while H.CanUndo() do H.Undo(); n = n + 1 end
+check(n == 20, "history limited to 20 actions (" .. n .. ")")
+Data.Erase(ns.db.spots[u.id])
 
 -- slash commands
 SlashCmdList.ONDURSSHOALS("add debris")

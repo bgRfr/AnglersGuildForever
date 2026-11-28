@@ -222,12 +222,41 @@ local function BuildWorldMap(p)
     local help = Text(p, L.OPT_MAP_BUTTON_HELP, x + 4, y, "GameFontHighlightSmall")
     help:SetWidth(310)
     y = y - 40
-    y = Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.MapButton.ResetPosition() end)
-    y = y - 12
-    y = Header(p, L.OPT_SEARCH, x, y)
-    y = Slider(p, L.OPT_DIM, x, y, 0, 1, 0.05, "%.2f",
+    Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.MapButton.ResetPosition() end)
+
+    -- Search: a centred block across the whole page
+    local box = CreateFrame("Frame", nil, p, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    box:SetSize(560, 170)
+    box:SetPoint("TOP", p, "TOP", 0, -268)
+    if box.SetBackdrop then
+        box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        box:SetBackdropColor(0.05, 0.08, 0.10, 0.6)
+        box:SetBackdropBorderColor(0.2, 0.8, 0.67, 0.5)
+    end
+    local title = box:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOP", 18, -14)
+    title:SetText(L.OPT_SEARCH)
+    local icon1 = box:CreateTexture(nil, "ARTWORK")
+    icon1:SetSize(26, 26)
+    icon1:SetPoint("RIGHT", title, "LEFT", -34, 0)
+    icon1:SetTexture("Interface\\Icons\\Trade_Fishing")
+    icon1:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local icon2 = box:CreateTexture(nil, "ARTWORK")
+    icon2:SetSize(24, 24)
+    icon2:SetPoint("LEFT", icon1, "RIGHT", 4, 0)
+    icon2:SetTexture(ns.MEDIA .. "glyph_debris")
+    icon2:SetVertexColor(1, 0.82, 0.3)
+    local desc = box:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    desc:SetPoint("TOP", 0, -44)
+    desc:SetWidth(500)
+    desc:SetText(L.OPT_SEARCH_DESC)
+    local open = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
+    open:SetSize(240, 28)
+    open:SetPoint("TOP", 0, -86)
+    open:SetText(L.OPT_SEARCH_OPEN)
+    open:SetScript("OnClick", function() ns.Search.Open() end)
+    local _, dim = Slider(box, L.OPT_DIM, 160, -124, 0, 1, 0.05, "%.2f",
         function() return S().search.dimAlpha end, function(v) S().search.dimAlpha = v end)
-    Button(p, L.M_SEARCH, x, y, 200, function() ns.Search.Open() end)
 end
 
 local function BuildMinimap(p)
@@ -258,7 +287,8 @@ local function BuildData(p)
     local detail = Text(p, "", x + 4, y - 26, "GameFontHighlight")
     table.insert(refreshers, function()
         local c = Data.DetailedCounts()
-        count:SetText(L.DATA_COUNT:format(c.total, c.players))
+        count:SetText(L[c.total == 1 and "DATA_COUNT_1" or "DATA_COUNT_N"]:format(
+            ns.Plural(c.total, "N_SPOT", "N_SPOTS"), ns.Plural(c.players, "N_PLAYER", "N_PLAYERS")))
         detail:SetText(L.DATA_DETAIL:format(c.created, c.imported, c.mine, c.deleted))
     end)
     y = y - 60
