@@ -1,0 +1,180 @@
+# Ondur's Shoals - Cahier des charges
+
+Ce document est la **mémoire du projet** : tout ce qui a été décidé avec bgR (Teth Ondur).
+Il est mis à jour à chaque changement de fonctionnement. À relire avant toute modification.
+
+- **Jeu** : World of Warcraft **Forever** (client 1.60.1, interface `16001`), sorti le 4 novembre 2026.
+  Client Classic moderne, avec les mêmes restrictions d'addons que Retail (Midnight) : pas d'automatisation,
+  et pas de messages entre addons en instance.
+- **Dossier d'installation** : `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\OndursShoals`
+- **Auteur affiché** : bgR. **Licence** : MIT. **Langues** : français et anglais (selon le client).
+- **Règle d'or** : l'addon affiche, mémorise et partage. Il n'agit jamais à la place du joueur :
+  chaque action en jeu demande un appui du joueur.
+
+## 1. Les cercles sur les cartes
+
+- Intégrés à la **carte du monde de Blizzard**, avec un **bouton logo** sur la carte.
+  - Clic gauche : afficher ou masquer les cercles. Clic droit : menu.
+  - Le coin où se place le bouton est réglable.
+- Style **zone de quête** : contour coloré, intérieur transparent avec un **voile léger** de la même couleur
+  (dégradé plus fort près du bord). Une petite icône du type au centre (poisson / caisse / étoile).
+- **Taille adaptée au zoom** : petits cercles quand la carte de zone est dézoomée, plus grands en zoomant.
+  Sur les cartes de continent, de **petits points**. Clic sur un point = ouverture de la zone.
+  Rien n'est affiché sur la carte du monde entier.
+- **Minicarte** : mêmes cercles et mêmes couleurs, en plus petit, avec une option pour les afficher.
+  Gère la minicarte tournante, ronde ou carrée, et les intérieurs.
+
+### Couleurs (du point de vue du joueur qui regarde)
+
+| Couleur | Signification |
+|---|---|
+| Vert vif | J'ai pêché dedans (preuve concrète) |
+| Vert foncé | Je l'ai validé à la main |
+| Neutre (blanc bleuté) + % | Connu par la communauté, pas encore vu par moi |
+| Rouge + % | Note communautaire faible (à partir de la v0.6) |
+| Croix rouge | Supprimé par moi. Masqué par défaut, option pour l'afficher |
+
+Les validations de bgR n'ont **aucune couleur spéciale** chez les autres joueurs.
+Les noms n'apparaissent que dans l'infobulle.
+
+## 2. Infobulle (survol)
+
+- Type = **dernier type vu sur place**, et "Vu il y a X min".
+- Statut pour moi.
+- **"Validé par Teth Ondur, Bob et 34 autres"** : moi d'abord, puis mes amis, puis un nombre.
+- Zone et coordonnées.
+- Si plusieurs cercles se chevauchent : liste de tous les cercles sous la souris.
+
+## 3. Actions
+
+- **Clic droit sur un cercle** : valider (vu), valider (pêché), retirer ma validation,
+  type vu maintenant, supprimer (masquer pour moi), restaurer, effacer définitivement (seulement mes propres spots).
+- **Maj + clic sur la carte** : ajouter un banc à cet endroit (choix de la famille).
+- **Menu du bouton** : affichages, ajouter un banc à ma position, options.
+- **Fusion** : un ajout à moins de 6 mètres d'un spot existant le valide au lieu de créer un doublon.
+- **Repositionnement collectif (v0.6)** : la position devient la moyenne des observations.
+  Les pêches pèsent plus que les survols. Le cercle glisse doucement pour tout le monde.
+
+## 4. Détection automatique (v0.2)
+
+1. **En pêchant** : le butin indique de quel banc il vient. Sinon : position + direction + portée du lancer,
+   puis aimantation sur le spot connu le plus proche. Validation "pêché" automatique.
+2. **Au survol** : l'infobulle d'un banc à l'écran est lue et le spot est ajouté comme "vu, à confirmer".
+3. **Ciblage doux** (soft target) : à tester en jeu.
+4. **Ajout manuel** (déjà en v0.1).
+
+Il n'existe pas de radar d'objets dans l'API. Un banc jamais survolé ni pêché ne peut pas être détecté.
+
+## 5. Compteur et panneau de pêche (v0.2)
+
+- **Compteur "3 / ~6"** : mes prises dans le banc / médiane apprise par type de banc (départ = 6).
+- **Touche de pêche unique** (raccourci configurable, par exemple la flèche droite) : un appui = une action.
+  - Pas d'appât : poser le dernier appât utilisé, ou en proposer un autre trouvé dans les sacs.
+  - Pas de ligne : lancer.
+  - Ligne à l'eau : ramasser (comme un clic droit sur le bouchon).
+  - Pas d'automatisation de la morsure. Rien en combat (restriction du jeu).
+- **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail), Appât (temps restant),
+  Banc (type + compteur), Session (lancers, prises, %), Rythme (par heure, temps de pêche).
+  En-tête : bouton **Journal** + bouton **haut-parleur**. Pas d'infos de réapparition ni de % de butin dans ce panneau.
+  Il apparaît en pêchant et disparaît après un délai sans pêcher. Déplaçable, verrouillable,
+  taille et transparence réglables, chaque ligne peut être activée ou désactivée.
+- **Haut-parleur ("mode film")** :
+  - 1er clic : mémorise les réglages de son, met musique / ambiance / dialogues au minimum
+    (sans les couper), pousse les effets sonores, et active **le son en arrière-plan**.
+  - 2e clic : restaure tout. Restauration automatique à la reconnexion après un crash.
+  - **Volume du plouf** : molette sur le haut-parleur, clic droit = petit curseur vertical, aussi dans les options.
+- **Bouton "MODE PÊCHE : ON/OFF"** pour activer ou couper la touche unique.
+
+## 6. Fiche d'un spot (v0.3, clic gauche)
+
+- Fiche épinglée. Onglets **[Poisson] [Débris] [Autres]**, avec sous chacun le **% d'apparition** sur ce spot.
+  Les onglets sont toujours visibles et grisés à 0 %.
+- Butin affiché directement (sans "+"), **uniquement celui pêché quand le spot était de cette catégorie**.
+  Icônes réelles et couleur de qualité, barres de %, infobulle du jeu, Maj + clic pour lier dans le chat.
+- Badge **"exclusif"** pour un objet jamais obtenu dans une autre catégorie.
+  Filtre par type précis à l'intérieur d'un onglet.
+- **Filtres à cocher** : tranches de compétence effective et appât oui / non.
+  "Aucun filtre" (tout décoché) = tout le butin. Interrupteur **"Vue simple"** = juste les objets possibles.
+- Vue "Ce spot" ou "Tous les bancs de ce type". Les % calculés sur peu de prises sont affichés grisés.
+- Compétence, canne et appât sont enregistrés automatiquement à chaque prise.
+
+## 7. Journal (v0.3)
+
+Fenêtre avec un menu à gauche : **Cette session** (cases Lancers / Prises / Taux / Par heure,
+"Ce que tu as pêché", "Prises récentes", bouton Nouvelle session), **Depuis toujours**,
+**Zones** (clic = carte), **Meilleurs spots** (construit à partir de nos données, clic = carte), **Paramètres**.
+On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre addon.
+
+## 8. Réapparition et couches (v0.5)
+
+- Pas de timer officiel. Valeurs de départ tirées des guides, toujours affichées comme "estimées" :
+  environ 1 h pour un même spot, plus court par zone, 3 à 6 prises par banc,
+  30 à 50 % des emplacements actifs en même temps.
+- **Chrono perso** : "vidé il y a 4 min (couche 3)", sur le spot et par zone.
+- **Estimation apprise** : temps entre "vidé" et "nouveau banc vu dans la zone". Médiane, et le biais
+  "on le voit en retard" est corrigé avec le nombre de mesures.
+- **Partage des durées** (et non des états en direct) : ça fonctionne malgré les couches.
+- **Couches** : détection de la couche (identifiant lu sur les PNJ), observations rattachées à leur couche,
+  et changement d'affichage quand le joueur change de couche (Layer-swap).
+  Les identifiants changent après une maintenance.
+- **"Pas là en ce moment"** n'agit que sur la réapparition, jamais sur le % d'existence.
+
+## 9. Communauté (v0.6)
+
+- **% d'existence** = part des votes "existe" (validations, pêches) contre "spot faux".
+  Les votes récents pèsent un peu plus. Une voix par joueur et par spot, poids plus fort pour amis et guilde,
+  possibilité d'ignorer un joueur.
+- **Synchronisation** : canal caché, échange des différences à la connexion, en direct, puis tick régulier à faible débit,
+  plus un bouton "Synchroniser". La base partagée est incluse dans chaque mise à jour.
+  Propagation de joueur en joueur. Gestion des différences de versions du protocole.
+- **Export / import** en texte. Chaque import devient une **source** (nom, date, auteur)
+  qu'on peut cocher, décocher ou supprimer. Mes données ne sont jamais écrasées.
+- **Confidentialité** : partage anonyme possible, et synchronisation désactivable.
+- Purge des vieilles données.
+
+## 10. Données pré-remplies (v0.4)
+
+- Bases de données Vanilla open source (positions et nombre max actif par zone) : vérifier la licence avant usage.
+- Wowhead : consultation seulement (leurs conditions interdisent l'aspiration).
+- Ne rien copier de GatherMate2 / GatherMate2_Data (licence ARR). Lecture possible de sa base en direct si installé.
+- Hyjal et Riverglades : données à construire (détection et communauté).
+- Spots pré-remplis = "non vérifiés" jusqu'à validation.
+
+## 11. Commandes
+
+`/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
+`/os stats`, `/os debug`, `/os help`.
+
+## 12. Plan des versions
+
+| Version | Contenu |
+|---|---|
+| 0.1 | Cercles carte + minicarte, zoom, bouton, ajout manuel, valider / supprimer, options, `/os on/off`, docs, logo |
+| 0.2 | Détection auto (pêche + survol), compteur, touche unique, panneau compact, mode son |
+| 0.3 | Fiche des spots, butin, filtres, journal complet |
+| 0.4 | Données pré-remplies |
+| 0.5 | Chronos, estimations apprises, couches |
+| 0.6 | Synchronisation, % communautaire, export / import, anonymat |
+| 1.0 | Finitions, tournée suggérée, publication CurseForge |
+
+## 13. Tests en jeu à faire (inconnues techniques)
+
+- [ ] v0.1 : affichage des cercles avec l'addon **OpenMap** installé.
+- [ ] v0.1 : Maj + clic sur la carte (gauche et droit) ouvre bien le menu d'ajout.
+- [ ] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap) et sur une minicarte tournante.
+- [ ] v0.2 : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
+- [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?
+
+## 14. Structure des données (SavedVariables `OndursShoalsDB`)
+
+```
+spots[id] = {
+  id, m (uiMapID), x, y (0..1),
+  fam ("fish"|"debris"|"other"), tname (nom exact affiché par le jeu),
+  seen, created, creator,
+  types = { [fam] = nombre d'observations },
+  val   = { [joueur] = { t = time, how = "manual"|"fished" } },
+  mine  = nil | "manual" | "fished" | "deleted",   -- mon état
+  src   = "me" | id de source importée,
+}
+```

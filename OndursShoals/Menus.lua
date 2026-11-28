@@ -1,0 +1,126 @@
+-- Ondur's Shoals - right-click menus
+local ADDON, ns = ...
+local L = ns.L
+local Data, Look = ns.Data, ns.Look
+
+local Menus = {}
+ns.Menus = Menus
+
+StaticPopupDialogs["ONDURSSHOALS_ERASE"] = {
+    text = "Ondur's Shoals\n\n%s",
+    button1 = YES or "Yes",
+    button2 = NO or "No",
+    OnAccept = function(self, spot)
+        spot = spot or self.data
+        if spot then Data.Erase(spot) end
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+local function Open(owner, builder)
+    if MenuUtil and MenuUtil.CreateContextMenu then
+        MenuUtil.CreateContextMenu(owner, builder)
+    else
+        ns.Print(L.MSG_MENU_MISSING)
+    end
+end
+
+local function FamName(fam) return L["FAM_" .. fam] end
+
+-- Actions for one spot, added to a menu (or a sub-menu)
+local function AddSpotActions(root, spot)
+    local status = Data.Status(spot)
+    if status == "deleted" then
+        root:CreateButton(L.M_RESTORE, function() Data.Restore(spot) end)
+    else
+        if status ~= "manual" and status ~= "fished" then
+            root:CreateButton(L.M_VALIDATE, function() Data.Validate(spot, "manual") end)
+        end
+        if status ~= "fished" then
+            root:CreateButton(L.M_VALIDATE_FISHED, function() Data.Validate(spot, "fished") end)
+        end
+        if status == "manual" or status == "fished" then
+            root:CreateButton(L.M_UNVALIDATE, function() Data.Unvalidate(spot) end)
+        end
+        local sub = root:CreateButton(L.M_CHANGE_TYPE)
+        for _, fam in ipairs(ns.FAMILIES) do
+            sub:CreateRadio(FamName(fam),
+                function() return spot.fam == fam end,
+                function() Data.SetSeenType(spot, fam) end)
+        end
+        root:CreateButton("|cffff5544" .. L.M_DELETE .. "|r", function() Data.Delete(spot) end)
+    end
+    if Data.CanErase(spot) then
+        root:CreateButton("|cff888888" .. L.M_ERASE .. "|r", function()
+            StaticPopup_Show("ONDURSSHOALS_ERASE", L.ERASE_CONFIRM, nil, spot)
+        end)
+    end
+end
+
+local function SpotTitle(spot)
+    local status = Data.Status(spot)
+    return Look.ColorHex(status) .. (spot.tname or L["FAM_" .. (spot.fam or "other") .. "_LONG"]) .. "|r"
+end
+
+-- Right-click on one or several overlapping circles
+function Menus.SpotMenu(owner, spots)
+    Open(owner, function(_, root)
+        if #spots == 1 then
+            root:CreateTitle(SpotTitle(spots[1]))
+            AddSpotActions(root, spots[1])
+        else
+            root:CreateTitle(L.SEVERAL_SPOTS:format(#spots))
+            for _, spot in ipairs(spots) do
+                local sub = root:CreateButton(SpotTitle(spot))
+                AddSpotActions(sub, spot)
+            end
+        end
+    end)
+end
+
+-- Shift + click on the map
+function Menus.AddHereMenu(map, mapID, x, y)
+    local zoneID, zx, zy = ns.WorldMap.ToZone(mapID, x, y)
+    if not zoneID then
+        ns.Print(L.MSG_NO_ZONE)
+        return
+    end
+    Open(map, function(_, root)
+        root:CreateTitle(L.M_ADD_HERE)
+        for _, fam in ipairs(ns.FAMILIES) do
+            root:CreateButton(L["FAM_" .. fam .. "_LONG"], function()
+                Data.Add(zoneID, zx, zy, fam, "manual")
+                ns.Print(L.MSG_ADDED, FamName(fam), Data.ZoneName(zoneID))
+            end)
+        end
+        root:CreateDivider()
+        root:CreateButton(L.M_CANCEL, function() end)
+    end)
+end
+
+-- Right-click on the map button
+function Menus.ButtonMenu(owner)
+    local s = ns.db.settings
+    Open(owner, function(_, root)
+        root:CreateTitle(L.ADDON_NAME)
+        root:CreateCheckbox(L.M_SHOW_MAP,
+            function() return s.worldmap.show end,
+            function() s.worldmap.show = not s.worldmap.show; ns.Refresh() end)
+        root:CreateCheckbox(L.M_SHOW_MINIMAP,
+            function() return s.minimap.show end,
+            function() s.minimap.show = not s.minimap.show; ns.Refresh() end)
+        root:CreateCheckbox(L.M_SHOW_DELETED,
+            function() return s.showDeleted end,
+            function() s.showDeleted = not s.showDeleted; ns.Refresh() end)
+        root:CreateDivider()
+        local add = root:CreateButton(L.M_ADD_PLAYER)
+        for _, fam in ipairs(ns.FAMILIES) do
+            add:CreateButton(L["FAM_" .. fam .. "_LONG"], function() ns.AddSpotAtPlayer(fam) end)
+        end
+        root:CreateDivider()
+        root:CreateButton(L.M_OPTIONS, function() ns.OpenOptions() end)
+    end)
+end

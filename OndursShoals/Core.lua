@@ -1,0 +1,140 @@
+-- Ondur's Shoals - core: saved variables, events, slash commands, on/off
+local ADDON, ns = ...
+local L = ns.L
+
+OndursShoals = ns -- global handle, handy for /dump and other addons
+
+---------------------------------------------------------------------------
+-- Utilities
+---------------------------------------------------------------------------
+local PREFIX = "|cff33ccaaOndur's Shoals|r: "
+
+function ns.Print(fmt, ...)
+    local msg = select("#", ...) > 0 and fmt:format(...) or fmt
+    DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
+end
+
+function ns.Debug(fmt, ...)
+    if ns.db and ns.db.settings.debug then
+        local msg = select("#", ...) > 0 and fmt:format(...) or tostring(fmt)
+        DEFAULT_CHAT_FRAME:AddMessage("|cff888888[OS debug]|r " .. msg)
+    end
+end
+
+local function CopyDefaults(src, dst)
+    if type(dst) ~= "table" then dst = {} end
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            dst[k] = CopyDefaults(v, dst[k])
+        elseif dst[k] == nil then
+            dst[k] = v
+        end
+    end
+    return dst
+end
+ns.CopyDefaults = CopyDefaults
+
+function ns.FormatAge(seconds)
+    seconds = math.max(0, seconds or 0)
+    if seconds < 60 then return L.T_SEC:format(seconds) end
+    if seconds < 3600 then return L.T_MIN:format(math.floor(seconds / 60)) end
+    if seconds < 86400 then return L.T_HOUR:format(math.floor(seconds / 3600)) end
+    return L.T_DAY:format(math.floor(seconds / 86400))
+end
+
+function ns.PlayerName()
+    local name = UnitName("player")
+    return name or "?"
+end
+
+---------------------------------------------------------------------------
+-- Tiny callback system so modules can react to data / setting changes
+---------------------------------------------------------------------------
+local callbacks = {}
+function ns.On(event, fn)
+    callbacks[event] = callbacks[event] or {}
+    table.insert(callbacks[event], fn)
+end
+function ns.Fire(event, ...)
+    local list = callbacks[event]
+    if not list then return end
+    for _, fn in ipairs(list) do
+        local ok, err = pcall(fn, ...)
+        if not ok then geterrorhandler()(err) end
+    end
+end
+
+-- Call whenever a setting or a spot changes: every display refreshes.
+function ns.Refresh()
+    ns.Fire("REFRESH")
+end
+
+---------------------------------------------------------------------------
+-- Enable / disable everything (/os on, /os off)
+---------------------------------------------------------------------------
+function ns.IsEnabled()
+    return ns.db and ns.db.settings.enabled
+end
+
+function ns.SetEnabled(on)
+    ns.db.settings.enabled = on and true or false
+    ns.Print(on and L.MSG_ON or L.MSG_OFF)
+    ns.Refresh()
+end
+
+---------------------------------------------------------------------------
+-- Slash commands
+---------------------------------------------------------------------------
+local FAMILY_WORDS = {
+    fish = "fish", poisson = "fish",
+    debris = "debris", ["débris"] = "debris", wreckage = "debris", epave = "debris",
+    other = "other", autre = "other",
+}
+
+local function SlashHandler(msg)
+    local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+    if cmd == "on" then
+        ns.SetEnabled(true)
+    elseif cmd == "off" then
+        ns.SetEnabled(false)
+    elseif cmd == "add" then
+        ns.AddSpotAtPlayer(FAMILY_WORDS[arg] or "fish")
+    elseif cmd == "stats" then
+        local total, mine, deleted = ns.Data.Counts()
+        ns.Print(L.MSG_STATS, total, mine, deleted)
+    elseif cmd == "debug" then
+        ns.db.settings.debug = not ns.db.settings.debug
+        ns.Print(L.MSG_DEBUG, ns.db.settings.debug and "ON" or "OFF")
+    elseif cmd == "help" or cmd == "?" then
+        for _, line in ipairs(L.HELP) do ns.Print(line) end
+    else
+        ns.OpenOptions()
+    end
+end
+
+SLASH_ONDURSSHOALS1 = "/os"
+SLASH_ONDURSSHOALS2 = "/ondursshoals"
+SlashCmdList.ONDURSSHOALS = SlashHandler
+
+---------------------------------------------------------------------------
+-- Startup
+---------------------------------------------------------------------------
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
+frame:RegisterEvent("PLAYER_LOGIN")
+frame:SetScript("OnEvent", function(_, event, arg1)
+    if event == "ADDON_LOADED" and arg1 == ADDON then
+        OndursShoalsDB = OndursShoalsDB or {}
+        local db = OndursShoalsDB
+        db.dbVersion = db.dbVersion or 1
+        db.settings = CopyDefaults(ns.DEFAULTS, db.settings)
+        db.settings.colors = CopyDefaults(ns.DEFAULT_COLORS, db.settings.colors)
+        db.spots = db.spots or {}
+        ns.db = db
+        ns.Fire("DB_READY")
+    elseif event == "PLAYER_LOGIN" then
+        ns.Fire("LOGIN")
+        ns.Print(L.MSG_LOADED, ns.VERSION)
+        if not ns.IsEnabled() then ns.Print(L.MSG_OFF) end
+    end
+end)

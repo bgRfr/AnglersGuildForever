@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Generates the textures used by Ondur's Shoals (TGA, 32-bit, power-of-two).
+
+Every texture is drawn at 4x then downsampled for clean anti-aliasing.
+Most are white so the addon can tint them with SetVertexColor().
+
+Usage:  python3 tools/make_media.py
+"""
+import math
+import os
+
+from PIL import Image, ImageDraw, ImageFilter
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "OndursShoals", "Media")
+SS = 4  # supersampling factor
+
+
+def canvas(size):
+    return Image.new("RGBA", (size * SS, size * SS), (0, 0, 0, 0))
+
+
+def save(img, size, name):
+    img = img.resize((size, size), Image.LANCZOS)
+    path = os.path.join(OUT, name + ".tga")
+    img.save(path)
+    print("wrote", os.path.relpath(path))
+
+
+def ring(size=64, thickness=5):
+    """Coloured outline of the circle (tinted in game)."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    s = size * SS
+    m = 2 * SS
+    t = thickness * SS
+    d.ellipse([m, m, s - m, s - m], fill=(255, 255, 255, 255))
+    d.ellipse([m + t, m + t, s - m - t, s - m - t], fill=(0, 0, 0, 0))
+    # soft inner fade just inside the ring ("dégradé")
+    fade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fade)
+    steps = 4 * SS
+    for i in range(steps):
+        a = int(110 * (1 - i / steps))
+        r = m + t + i
+        fd.ellipse([r, r, s - r, s - r], outline=(255, 255, 255, a), width=1)
+    img = Image.alpha_composite(fade, img)
+    save(img, size, "ring")
+
+
+def fill(size=64):
+    """Translucent radial veil inside the circle (stronger near the edge)."""
+    img = canvas(size)
+    px = img.load()
+    s = size * SS
+    c = (s - 1) / 2
+    rmax = c - 2 * SS
+    for y in range(s):
+        for x in range(s):
+            r = math.hypot(x - c, y - c) / rmax
+            if r <= 1:
+                a = 0.25 + 0.75 * (r ** 2)  # 25% in the centre -> 100% at the edge
+                px[x, y] = (255, 255, 255, int(255 * a))
+    save(img, size, "fill")
+
+
+def dot(size=32):
+    """Small dot used when the map is zoomed out (continent view)."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    s = size * SS
+    m = 2 * SS
+    d.ellipse([m, m, s - m, s - m], fill=(20, 20, 20, 190))
+    b = m + 3 * SS
+    d.ellipse([b, b, s - b, s - b], fill=(255, 255, 255, 255))
+    save(img, size, "dot")
+
+
+def cross(size=64):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    s = size * SS
+    m = 14 * SS
+    w = 7 * SS
+    d.line([m, m, s - m, s - m], fill=(255, 255, 255, 255), width=w)
+    d.line([m, s - m, s - m, m], fill=(255, 255, 255, 255), width=w)
+    save(img, size, "cross")
+
+
+def glyph_fish(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    s = size * SS
+    W = (255, 255, 255, 255)
+    d.ellipse([3 * SS, 9 * SS, 23 * SS, 23 * SS], fill=W)                       # body
+    d.polygon([(20 * SS, 16 * SS), (30 * SS, 8 * SS), (30 * SS, 24 * SS)], fill=W)  # tail
+    d.ellipse([7 * SS, 13 * SS, 10 * SS, 16 * SS], fill=(0, 0, 0, 0))          # eye
+    save(img, size, "glyph_fish")
+
+
+def glyph_debris(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    w = 3 * SS
+    d.rectangle([5 * SS, 7 * SS, 27 * SS, 25 * SS], outline=W, width=w)
+    d.line([5 * SS, 16 * SS, 27 * SS, 16 * SS], fill=W, width=w)
+    d.line([7 * SS, 9 * SS, 25 * SS, 23 * SS], fill=W, width=w)
+    save(img, size, "glyph_debris")
+
+
+def glyph_other(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    c = 16 * SS
+    pts = []
+    for i in range(8):
+        ang = math.pi / 4 * i - math.pi / 2
+        r = (14 if i % 2 == 0 else 5) * SS
+        pts.append((c + r * math.cos(ang), c + r * math.sin(ang)))
+    d.polygon(pts, fill=(255, 255, 255, 255))
+    save(img, size, "glyph_other")
+
+
+def logo(size=128):
+    """Ondur's Shoals logo: a fish leaping from rippling water inside a gold ring."""
+    s = size * SS
+    c = s / 2
+    img = canvas(size)
+    # background: deep water radial gradient
+    bg = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    px = bg.load()
+    R = c - 4 * SS
+    for y in range(s):
+        for x in range(s):
+            r = math.hypot(x - c, y - c)
+            if r <= R:
+                t = r / R
+                vy = y / s
+                col = (
+                    int(14 + 20 * (1 - t)),
+                    int(60 + 70 * (1 - t) - 30 * vy),
+                    int(95 + 80 * (1 - t) - 30 * vy),
+                    255,
+                )
+                px[x, y] = col
+    img = Image.alpha_composite(img, bg)
+    d = ImageDraw.Draw(img)
+    # ripples (the "shoal" circles)
+    for i, (rw, rh) in enumerate([(40, 12), (28, 8), (15, 4)]):
+        a = 200 - i * 30
+        box = [c - rw * SS, c + 24 * SS - rh * SS, c + rw * SS, c + 24 * SS + rh * SS]
+        d.ellipse(box, outline=(120, 220, 200, a), width=3 * SS)
+    # leaping fish (arched body)
+    fish = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fish)
+    body = [c - 30 * SS, c - 34 * SS, c + 30 * SS, c - 4 * SS]
+    fd.ellipse(body, fill=(245, 248, 250, 255))
+    fd.polygon([(c + 24 * SS, c - 19 * SS), (c + 44 * SS, c - 34 * SS), (c + 42 * SS, c - 4 * SS)],
+               fill=(245, 248, 250, 255))
+    fd.polygon([(c - 6 * SS, c - 33 * SS), (c + 8 * SS, c - 46 * SS), (c + 12 * SS, c - 31 * SS)],
+               fill=(225, 235, 240, 255))  # dorsal fin
+    fd.ellipse([c - 22 * SS, c - 24 * SS, c - 15 * SS, c - 17 * SS], fill=(20, 50, 70, 255))  # eye
+    fish = fish.rotate(18, center=(c, c - 18 * SS), resample=Image.BICUBIC)
+    shadow = fish.split()[3].filter(ImageFilter.GaussianBlur(3 * SS))
+    sh = Image.new("RGBA", (s, s), (0, 20, 30, 0))
+    sh.putalpha(shadow.point(lambda v: int(v * 0.6)))
+    img = Image.alpha_composite(img, sh)
+    img = Image.alpha_composite(img, fish)
+    d = ImageDraw.Draw(img)
+    # gold ring border
+    m = 4 * SS
+    d.ellipse([m, m, s - m, s - m], outline=(212, 170, 70, 255), width=7 * SS)
+    d.ellipse([m + 7 * SS, m + 7 * SS, s - m - 7 * SS, s - m - 7 * SS], outline=(120, 90, 30, 255), width=2 * SS)
+    # green accent ring (the colour of a validated spot)
+    d.ellipse([m - 1 * SS, m - 1 * SS, s - m + 1 * SS, s - m + 1 * SS], outline=(40, 25, 5, 255), width=2 * SS)
+    save(img, size, "logo")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    ring()
+    fill()
+    dot()
+    cross()
+    glyph_fish()
+    glyph_debris()
+    glyph_other()
+    logo()
