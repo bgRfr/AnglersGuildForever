@@ -33,6 +33,9 @@ local function FamName(fam) return L["FAM_" .. fam] end
 -- Actions for one spot, added to a menu (or a sub-menu)
 local function AddSpotActions(root, spot)
     local status = Data.Status(spot)
+    -- loot of this spot: the spot sheet arrives in v0.3
+    local loot = root:CreateButton("|cff888888" .. L.M_LOOT .. "|r", function() end)
+    if loot and loot.SetEnabled then pcall(loot.SetEnabled, loot, false) end
     if status == "deleted" then
         root:CreateButton(L.M_RESTORE, function() Data.Restore(spot) end)
     else
@@ -69,14 +72,16 @@ end
 -- Right-click on one or several overlapping circles
 function Menus.SpotMenu(owner, spots)
     Open(owner, function(_, root)
-        if #spots == 1 then
-            root:CreateTitle(SpotTitle(spots[1]))
-            AddSpotActions(root, spots[1])
-        else
-            root:CreateTitle(L.SEVERAL_SPOTS:format(#spots))
-            for _, spot in ipairs(spots) do
-                local sub = root:CreateButton(SpotTitle(spot))
-                AddSpotActions(sub, spot)
+        -- the clicked circle: its menu directly
+        root:CreateTitle(SpotTitle(spots[1]))
+        AddSpotActions(root, spots[1])
+        -- other circles under the mouse, if any
+        if #spots > 1 then
+            root:CreateDivider()
+            local others = root:CreateButton(L.M_OTHERS:format(#spots - 1))
+            for i = 2, #spots do
+                local sub = others:CreateButton(SpotTitle(spots[i]))
+                AddSpotActions(sub, spots[i])
             end
         end
         if ns.History.CanUndo() or ns.History.CanRedo() then

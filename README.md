@@ -5,7 +5,7 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.2.3** - par **bgR** - licence MIT
+Version **0.2.4** - par **bgR** - licence MIT
 
 ---
 

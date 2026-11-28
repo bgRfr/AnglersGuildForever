@@ -148,6 +148,63 @@ local function MergeApprox(keep)
     end
 end
 
+-- Same pool name, same family, within `radius` yards: the nearest one
+local function FindSameName(mapID, x, y, name, radius)
+    local best, bestD
+    for _, s in Data.All() do
+        if s.m == mapID and s.mine ~= "deleted" and s.tname == name then
+            local d = Geo.Distance(mapID, s.x, s.y, x, y)
+            if d and d <= radius and (not bestD or d < bestD) then best, bestD = s, d end
+        end
+    end
+    return best
+end
+
+local RANK = { fished = 3, manual = 2 }
+-- Merges circles of the same pool (same name, closer than `radius` yards) into one
+function D.MergeDuplicates(radius, onlyAround)
+    radius = radius or 25
+    local merged = 0
+    local list = {}
+    for _, s in Data.All() do
+        if s.tname and s.mine ~= "deleted" and (not onlyAround or s.m == onlyAround.m) then table.insert(list, s) end
+    end
+    for i = 1, #list do
+        local a = list[i]
+        if ns.db.spots[a.id] then
+            for j = i + 1, #list do
+                local b = list[j]
+                if ns.db.spots[b.id] and a.m == b.m and a.tname == b.tname then
+                    local d = Geo.Distance(a.m, a.x, a.y, b.x, b.y)
+                    if d and d <= radius then
+                        -- keep the best one (fished > seen by hand > to confirm, then the most observed)
+                        local keep, drop = a, b
+                        local ra, rb = RANK[a.mine] or (a.approx and 0 or 1), RANK[b.mine] or (b.approx and 0 or 1)
+                        if rb > ra or (rb == ra and (b.obs or 1) > (a.obs or 1)) then keep, drop = b, a end
+                        for fam, n in pairs(drop.types or {}) do
+                            keep.types = keep.types or {}
+                            keep.types[fam] = (keep.types[fam] or 0) + n
+                        end
+                        for name, v in pairs(drop.val or {}) do
+                            keep.val = keep.val or {}
+                            keep.val[name] = keep.val[name] or v
+                        end
+                        keep.seen = math.max(keep.seen or 0, drop.seen or 0)
+                        keep.hovered = math.max(keep.hovered or 0, drop.hovered or 0)
+                        ns.db.spots[drop.id] = nil
+                        if D.focus and D.focus.spotId == drop.id then D.focus.spotId = keep.id end
+                        if D.current and D.current.spotId == drop.id then D.current.spotId = keep.id end
+                        merged = merged + 1
+                        if keep == b then a = b end
+                    end
+                end
+            end
+        end
+    end
+    if merged > 0 then ns.Debug("%d duplicate circle(s) merged", merged) end
+    return merged
+end
+
 local function DistanceTo(spot, mapID, x, y)
     if not spot or spot.m ~= mapID then return nil end
     return Geo.Distance(mapID, spot.x, spot.y, x, y)
@@ -169,7 +226,10 @@ local function Seen(name, fromCursor)
     local mapID, x, y = EstimatePosition(distance, turn)
     if not mapID then return end
 
-    local spot = Data.FindNear(mapID, x, y, SNAP_SEEN)
+    -- 1. a circle with the same name nearby (the estimate from the cursor varies a lot)
+    local spot = FindSameName(mapID, x, y, name, SNAP_APPROX)
+    -- 2. any circle very close, or an approximate one
+    if not spot then spot = Data.FindNear(mapID, x, y, SNAP_SEEN) end
     if not spot then
         local far = Data.FindNear(mapID, x, y, SNAP_APPROX)
         if far and far.approx then spot = far end
@@ -221,6 +281,13 @@ end
 -- 2. A catch: which pool (if any) did the bobber land in?
 ---------------------------------------------------------------------------
 local function PoolOfCatch(mapID, bx, by)
+    -- still the pool being fished: keep it (no restart of the counter)
+    local cur = D.current
+    if cur then
+        local spot = Data.Get(cur.spotId)
+        local d = DistanceTo(spot, mapID, bx, by)
+        if d and d <= FOCUS_YARDS then return spot end
+    end
     -- the pool hovered just before
     local f = D.focus
     if f and time() - f.t < FOCUS_TIME then
@@ -269,7 +336,10 @@ function D.OnFishingLoot()
             Data.Refine(spot, bx, by)
         end
         MergeApprox(spot)
+        D.MergeDuplicates(25, spot)
+        spot = Data.Get(cur.spotId) or spot
         if spot.mine ~= "fished" then Data.Validate(spot, "fished") else ns.Refresh() end
+        if ns.Panel and ns.Panel.OnPoolChanged then ns.Panel.OnPoolChanged() end
     end
     if D.focus then D.focus.t = time() end
     D.UpdatePanel()
@@ -333,6 +403,12 @@ ev:SetScript("OnEvent", function(_, event, _, newTarget)
             local n = D.CleanBobbers()
             ns.db.state.bobberCleaned = true
             if n > 0 then ns.Print(L.MSG_BOBBER_CLEAN:format(n)) end
+        end
+        if not ns.db.state.duplicatesMerged then
+            -- 0.2.3 could create several circles for one pool: merge them once
+            local n = D.MergeDuplicates(40)
+            ns.db.state.duplicatesMerged = true
+            if n > 0 then ns.Print(L.MSG_DUP_MERGED:format(n)) end
         end
     elseif event == "PLAYER_SOFT_INTERACT_CHANGED" then
         local src = D.ParseGUID(newTarget)

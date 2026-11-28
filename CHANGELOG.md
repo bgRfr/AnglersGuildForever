@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.4 - 2026-11-28
+
+Retours du test de la 0.2.3.
+
+- **Correction** : la fenêtre de choix d'appât se fermait au relâchement de la touche. Elle reste ouverte
+  (croix pour la fermer). Même règle pour les boutons d'appât.
+- **Correction** : plusieurs cercles pour un même banc, et compteur qui repartait à "1 pêché".
+  Un survol retrouve le cercle du même nom à moins de 80 m, le compteur reste sur le banc en cours,
+  et les doublons existants sont fusionnés automatiquement.
+- **Clic droit sur un cercle** : directement le menu de ce cercle, avec "Voir le butin de ce spot"
+  (arrive en 0.3) ; les autres cercles superposés dans "Autres cercles ici".
+- **Panneau** : nouvelle ligne **Prise** (icône + nom de la dernière prise, infobulle de l'objet),
+  textes longs sur deux lignes, "+N lvl", flèche ↺ **rouge** quand un nouveau banc commence.
+- **Session** : nouvelle à la connexion ou en changeant de zone, conservée au `/reload`.
+
 ## 0.2.3 - 2026-11-28
 
 Détection en pêchant corrigée ("plan B").

@@ -153,6 +153,19 @@ F.session = { casts = 0, catches = 0, first = nil, last = nil }
 F.skipLure = false -- "fish without a lure" chosen in the lure window
 local SESSION_KEEP = 30 * 60 -- a session older than 30 min without fishing starts again at login
 
+-- Zone of the player (the "zone" level of the map, not a sub-zone or a city district)
+function F.CurrentZone()
+    local mapID = C_Map.GetBestMapForUnit("player")
+    local T = Enum and Enum.UIMapType
+    while mapID and T do
+        local info = C_Map.GetMapInfo(mapID)
+        if not info then return nil end
+        if info.mapType == T.Zone or (info.mapType or 0) <= T.Continent then return mapID end
+        mapID = info.parentMapID
+    end
+    return mapID
+end
+
 function F.NewSession(silent)
     F.session = { casts = 0, catches = 0, first = nil, last = nil }
     F.session.startRank = F.Skill()
@@ -180,6 +193,7 @@ end
 
 local function Touch()
     local now = time()
+    F.session.zone = F.session.zone or F.CurrentZone()
     if ns.db.state.session ~= F.session then ns.db.state.session = F.session end
     F.session.first = F.session.first or now
     F.session.last = now
@@ -285,17 +299,27 @@ local function CreateButton()
     button:SetSize(1, 1)
     button:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -50, 50)
     button:RegisterForClicks("AnyUp", "AnyDown")
+    -- The key sends a "down" and an "up" click; the game acts on only one of them
+    -- (option "act on key down"). Everything here happens on that one only:
+    -- before, the "up" of the key closed the lure window that the "down" had opened.
+    local function ActingEdge(down) -- also used by the lure window (F.ActingEdge)
+        if down == nil then return true end
+        local useDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
+        if useDown == nil then useDown = true end
+        return (down and useDown) or (not down and not useDown)
+    end
+    F.ActingEdge = ActingEdge
     button:SetScript("PreClick", function(self, _, down)
         if InCombatLockdown() then return end
+        if not ActingEdge(down) then self.lureItem = nil return end
         local action, itemID = F.NextAction()
         SetAction(action, itemID)
         self.lureItem = (action == "lure") and itemID or nil
-        if down ~= false then
-            if ns.Panel then ns.Panel.ShowFromKey() end
-            if action == "choose" and ns.LureChoice then ns.LureChoice.Show() end
-        end
+        if ns.Panel then ns.Panel.ShowFromKey() end
+        if action == "choose" and ns.LureChoice then ns.LureChoice.Show() end
     end)
-    button:SetScript("PostClick", function(self)
+    button:SetScript("PostClick", function(self, _, down)
+        if not ActingEdge(down) then return end
         if self.lureItem and not InCombatLockdown() then
             S().lastLure = self.lureItem
             F.skipLure = false
@@ -328,10 +352,12 @@ local function LogCatch()
     local rank, _, mod = F.Skill()
     local _, lureLeft = F.LureState()
     ns.db.catches = ns.db.catches or {}
+    local first = true
     for slot = 1, (GetNumLootItems and GetNumLootItems() or 0) do
         local link = GetLootSlotLink and GetLootSlotLink(slot)
         local id = link and tonumber(link:match("item:(%d+)"))
         if id then
+            if first then F.session.lastItem = id; first = false end -- "Catch" line of the panel
             local _, _, qty = GetLootSlotInfo(slot)
             table.insert(ns.db.catches, {
                 t = time(), i = id, n = qty or 1, m = mapID, x = x, y = y,
@@ -346,6 +372,8 @@ end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
+ev:RegisterEvent("PLAYER_ENTERING_WORLD")
+ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ev:RegisterEvent("PLAYER_LOGOUT")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED")
 ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
@@ -361,6 +389,16 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
         CreateButton()
         LoadSession()
         F.ApplyBinding()
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        -- unit = isInitialLogin: a new connection starts a new session (a /reload keeps it)
+        if unit == true then F.NewSession(true) end
+    elseif event == "ZONE_CHANGED_NEW_AREA" then
+        -- another zone: new session (only if the session had started)
+        local zone = F.CurrentZone()
+        if F.session.first and F.session.zone and zone and zone ~= F.session.zone then
+            F.NewSession()
+            F.session.zone = zone
+        end
     elseif event == "PLAYER_LOGOUT" then
         F.RestoreInteractCVars()
     elseif event == "PLAYER_REGEN_ENABLED" then

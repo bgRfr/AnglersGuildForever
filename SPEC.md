@@ -78,7 +78,7 @@ Les noms n'apparaissent que dans l'infobulle.
 
 | Où | Commande | Action |
 |---|---|---|
-| Sur un cercle | **Maj + clic gauche** (ou clic droit si le jeu le permet) | Menu du cercle |
+| Sur un cercle | **Clic droit** ou **Maj + clic gauche** | Menu du cercle cliqué (+ "Autres cercles ici ▸" si superposés) |
 | Sur la carte | **Maj + clic droit** | Ajouter un banc ici (+ Annuler / Rétablir) |
 | Sur un point (continent) | Clic gauche | Ouvrir la zone |
 | Sur la carte | Clic droit simple | Dézoom normal du jeu |
@@ -139,8 +139,11 @@ le flotteur (17 m devant) tombe à moins de 30 m du banc visé (80 m s'il est ap
   - Pas de ligne : lancer.
   - Ligne à l'eau : ramasser (comme un clic droit sur le bouchon).
   - Pas d'automatisation de la morsure. Rien en combat (restriction du jeu).
-- **Session** : sauvegardée (survit au /reload), nouvelle après 30 min sans pêcher, bouton ↺, et la croix ✕
-  du panneau termine la session.
+- **Session** : nouvelle à la **connexion** ou au **changement de zone**, conservée au /reload, bouton ↺
+  (devient **rouge** quand un nouveau banc commence : c'est le joueur qui décide), la croix ✕ du panneau
+  termine la session.
+- Ligne **Prise** du panneau : icône + nom de la dernière prise (couleur de qualité, infobulle).
+  Les textes longs passent sur deux lignes (largeur fixe 300, le panneau grandit en hauteur).
 - **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail du bonus réel canne + appât
   + **"+N" vert = points gagnés pendant la session**), Appât (temps restant, icône pour changer d'appât),
   Banc (type + compteur), Session (lancers, prises, %), Rythme (par heure, temps de pêche).
@@ -230,6 +233,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.2.4 | Fenêtre d'appâts qui reste ouverte, doublons fusionnés, menu direct, ligne Prise, +N lvl, ↺ rouge, session par zone |
 | 0.2.3 | Plan B : flotteur ignoré + nettoyage, banc repéré au survol, "X pêchés · reste ~Y" |
 | 0.2.2 | Prises avec ramassage auto, choix d'appât à chaque fois (+ "se souvenir"), session sauvegardée, ↺, +N |
 | 0.2b (0.2.1) | Détection auto (pêche + survol + ciblage doux), compteur "3 / ~6", ligne Banc du panneau |

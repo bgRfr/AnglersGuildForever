@@ -159,9 +159,11 @@ function Pin:HandleClick(button)
     local wantsMenu = (button == "LeftButton" and IsShiftKeyDown())
         or (button == "RightButton" and not IsShiftKeyDown())
     if wantsMenu then
-        local spots = {}
-        for _, p in ipairs(PinsUnderMouse(self:GetMap())) do table.insert(spots, p.spot) end
-        if #spots == 0 then spots = { self.spot } end
+        -- the circle that was clicked first, then the other circles under the mouse
+        local spots = { self.spot }
+        for _, p in ipairs(PinsUnderMouse(self:GetMap())) do
+            if p.spot ~= self.spot then table.insert(spots, p.spot) end
+        end
         ns.Menus.SpotMenu(self, spots)
     elseif button == "RightButton" then
         -- Shift + right-click on a circle: same as on the map (add a pool here)

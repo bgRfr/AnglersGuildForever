@@ -367,11 +367,11 @@ local function BuildFishing(p)
         function() return pn().alpha end, function(v) pn().alpha = v end)
     local lines = Text(p, L.OPT_PANEL_LINES, x + 4, y, "GameFontNormal")
     y = y - 20
-    for i, key in ipairs({ "skill", "lure", "pool", "session", "pace" }) do
+    for i, key in ipairs({ "skill", "lure", "pool", "catch", "session", "pace" }) do
         local col = (i - 1) % 2
         Check(p, L["PANEL_" .. key:upper()], x + col * 150, y,
             function() return pn().lines[key] end, function(v) pn().lines[key] = v end)
-        if col == 1 or i == 5 then y = y - 28 end
+        if col == 1 then y = y - 28 end
     end
     y = Button(p, L.OPT_PANEL_SHOW, x, y - 4, 200, function() ns.Panel.Toggle() end)
     Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.Panel.ResetPosition() end)

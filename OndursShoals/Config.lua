@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.2.3"
+ns.VERSION = "0.2.4"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -72,7 +72,7 @@ ns.DEFAULTS = {
         alpha = 0.92,
         locked = false,
         point = nil,        -- saved position
-        lines = { skill = true, lure = true, pool = true, session = true, pace = true },
+        lines = { skill = true, lure = true, pool = true, catch = true, session = true, pace = true },
     },
     sound = {
         fishVolume = 1.0,   -- volume of the bobber splash (sound effects) in movie mode

@@ -11,7 +11,11 @@ local frame, rows = nil, {}
 local lastActivity = 0
 local keyAt, shownBeforeKey = 0, false
 local ACCENT = { 0.35, 0.75, 1.0 }
-local LINES = { "skill", "lure", "pool", "session", "pace" }
+local LINES = { "skill", "lure", "pool", "catch", "session", "pace" }
+local WIDTH = 300
+local VALUE_X = 84
+local VALUE_W = WIDTH - VALUE_X - 26 -- long texts wrap on two lines (the panel grows in height)
+local resetRed = false
 
 local function P() return ns.db.settings.panel end
 
@@ -36,7 +40,7 @@ function VALUES.skill()
     if mod and mod ~= 0 then detail = detail .. (" %+d"):format(mod) end -- real bonus: pole + lure
     local text = ("|cffffffff%d|r  |cff9aa4ae(%s)|r"):format(total, detail)
     local gain = F.SessionGain()                                          -- points gained this session
-    if gain > 0 then text = text .. ("  |cff33ff55+%d|r"):format(gain) end
+    if gain > 0 then text = text .. "  |cff33ff55" .. L.PANEL_LVL:format(gain) .. "|r" end
     return text
 end
 
@@ -52,6 +56,17 @@ function VALUES.pool()
     -- filled by the automatic detection (v0.2b)
     if Panel.poolText then return Panel.poolText end
     return "|cff888888—|r"
+end
+
+-- last catch: icon + name in its quality colour
+function VALUES.catch()
+    local id = F.session.lastItem
+    if not id then return "|cff888888—|r" end
+    local name = F.ItemName(id)
+    local quality = C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(id)
+    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    if color and color.hex then name = color.hex .. name .. "|r" end
+    return ("|T%s:14:14:0:0|t %s"):format(F.ItemIcon(id), name)
 end
 
 function VALUES.session()
@@ -147,7 +162,7 @@ end
 
 local function Build()
     frame = CreateFrame("Frame", "OndursShoalsPanel", UIParent, "BackdropTemplate")
-    frame:SetSize(270, 40)
+    frame:SetSize(WIDTH, 40)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -188,8 +203,20 @@ local function Build()
     local reset = IconButton(frame, ns.MEDIA .. "reset", 16)
     reset:SetPoint("RIGHT", close, "LEFT", -9, 0)
     reset.icon:SetVertexColor(0.75, 0.78, 0.82)
-    reset:SetScript("OnClick", function() F.NewSession() end)
-    Tip(reset, L.PANEL_RESET, L.PANEL_RESET_HELP)
+    reset:SetScript("OnClick", function()
+        F.NewSession()
+        resetRed = false
+        Panel.UpdateReset()
+    end)
+    reset:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.PANEL_RESET, 1, 1, 1)
+        if resetRed then GameTooltip:AddLine(L.PANEL_RESET_RED, 1, 0.4, 0.3, true) end
+        GameTooltip:AddLine(L.PANEL_RESET_HELP, 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    frame.reset = reset
 
     local speaker = IconButton(frame, ns.MEDIA .. "speaker_off", 18)
     speaker:SetPoint("RIGHT", reset, "LEFT", -8, 0)
@@ -236,6 +263,8 @@ local function Build()
         r.label:SetJustifyH("LEFT")
         r.value = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         r.value:SetJustifyH("LEFT")
+        r.value:SetWidth(VALUE_W)
+        if r.value.SetWordWrap then r.value:SetWordWrap(true) end
         r.label:SetText(L["PANEL_" .. key:upper()])
         rows[key] = r
     end
@@ -246,6 +275,18 @@ local function Build()
     swap:SetScript("OnClick", function() if ns.LureChoice then ns.LureChoice.Show() end end)
     Tip(swap, L.PANEL_CHANGE_LURE)
     rows.lure.swap = swap
+
+    -- mouse over the last catch: the game tooltip of the item
+    local catchHover = CreateFrame("Frame", nil, frame)
+    catchHover:SetScript("OnEnter", function(self)
+        local id = F.session.lastItem
+        if not id then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetItemByID(id)
+        GameTooltip:Show()
+    end)
+    catchHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    rows.catch.hover = catchHover
 
     local elapsed = 0
     frame:SetScript("OnUpdate", function(_, dt)
@@ -259,8 +300,8 @@ local function Build()
     end)
 end
 
--- Lays out the visible lines and applies scale / transparency / position
-function Panel.Layout()
+-- Places the visible lines (a long value takes two lines, the panel grows in height)
+function Panel.Arrange()
     if not frame then return end
     local p = P()
     local y = -30
@@ -270,20 +311,35 @@ function Panel.Layout()
             r.label:ClearAllPoints()
             r.label:SetPoint("TOPLEFT", 10, y)
             r.value:ClearAllPoints()
-            r.value:SetPoint("TOPLEFT", 84, y)
+            r.value:SetPoint("TOPLEFT", VALUE_X, y)
             r.label:Show(); r.value:Show()
+            local h = math.max(14, math.ceil(r.value:GetStringHeight() or 14))
             if r.swap then
                 r.swap:ClearAllPoints()
                 r.swap:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, y + 1)
                 r.swap:Show()
             end
-            y = y - 16
+            if r.hover then
+                r.hover:ClearAllPoints()
+                r.hover:SetPoint("TOPLEFT", VALUE_X, y)
+                r.hover:SetSize(VALUE_W, h)
+                r.hover:Show()
+            end
+            y = y - h - 2
         else
             r.label:Hide(); r.value:Hide()
             if r.swap then r.swap:Hide() end
+            if r.hover then r.hover:Hide() end
         end
     end
     frame:SetHeight(-y + 6)
+end
+
+-- Applies scale / transparency / position
+function Panel.Layout()
+    if not frame then return end
+    local p = P()
+    Panel.Arrange()
     frame:SetScale(p.scale)
     frame:SetAlpha(p.alpha)
     frame:ClearAllPoints()
@@ -299,7 +355,23 @@ function Panel.UpdateValues()
     for _, key in ipairs(LINES) do
         if P().lines[key] then rows[key].value:SetText(VALUES[key]()) end
     end
+    Panel.Arrange()
     UpdateSpeaker()
+end
+
+-- The ↺ arrow turns red when a new pool starts (the player decides to start a new session or not)
+function Panel.UpdateReset()
+    if not (frame and frame.reset) then return end
+    if resetRed then
+        frame.reset.icon:SetVertexColor(1, 0.25, 0.2)
+    else
+        frame.reset.icon:SetVertexColor(0.75, 0.78, 0.82)
+    end
+end
+
+function Panel.OnPoolChanged()
+    if F.session.catches > 1 then resetRed = true end
+    Panel.UpdateReset()
 end
 
 function Panel.Show()

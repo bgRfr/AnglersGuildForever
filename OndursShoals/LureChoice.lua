@@ -58,7 +58,8 @@ local function Build()
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        b:SetScript("PostClick", function(self)
+        b:SetScript("PostClick", function(self, _, down)
+            if F.ActingEdge and not F.ActingEdge(down) then return end
             ns.db.settings.fishing.lastLure = self.itemID
             F.skipLure = false
             if not InCombatLockdown() then win:Hide() end

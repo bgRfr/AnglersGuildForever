@@ -326,6 +326,34 @@ for _, s in Data.All() do if s.tname == "Débris flottants" then count = count +
 check(count == 1, "only one circle left for this pool (" .. count .. ")")
 C_Map.GetPlayerMapPosition = pmap
 
+-- 0.2.4: hovering the same pool again (different estimate) never creates a second circle
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.30, 0.70 end } end
+Hover("Banc de bouches-noires huileux")
+local first = D.focus.spotId
+curY = 600 -- cursor higher: estimated much farther
+Hover("Banc de bouches-noires huileux")
+check(D.focus.spotId == first, "same name nearby: same circle")
+curY = 432
+Loot(6362); Loot(6362)
+Hover("Banc de bouches-noires huileux") -- hover again while fishing
+Loot(6362)
+check(D.current.catches == 3, "counter keeps going while fishing the same pool (" .. D.current.catches .. ")")
+check(F.session.lastItem == 6362, "last catch remembered for the panel")
+local nb = 0
+for _, sp in Data.All() do if sp.tname == "Banc de bouches-noires huileux" then nb = nb + 1 end end
+check(nb == 1, "one circle for this pool (" .. nb .. ")")
+-- old duplicates (0.2.3) are merged
+local d1 = Data.Add(1446, 0.60, 0.60, "fish", "fished", "Banc de saumons")
+local d2 = Data.Add(1446, 0.615, 0.60, "fish", "seen", "Banc de saumons")
+check(D.MergeDuplicates(40) >= 1 and ns.db.spots[d1.id] and not ns.db.spots[d2.id], "duplicates merged, the validated one kept")
+C_Map.GetPlayerMapPosition = pmap
+
+-- the key acts on one edge only (the lure window stayed closed on key release)
+function GetCVarBool() return true end
+check(F.ActingEdge(true) and not F.ActingEdge(false), "act on key down")
+function GetCVarBool() return false end
+check(F.ActingEdge(false) and not F.ActingEdge(true), "act on key up")
+
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")
 local good = Data.Add(1446, 0.9, 0.3, "debris", "fished", "Flotteur")
