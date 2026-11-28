@@ -111,13 +111,76 @@ function Data.All()
     return pairs(ns.db.spots)
 end
 
+---------------------------------------------------------------------------
+-- Community reliability (prepared for v0.6: votes come with the sharing)
+-- Returns score (0..1) and number of votes, or nil when there are no votes.
+---------------------------------------------------------------------------
+function Data.Reliability(spot)
+    if not spot.votes then return nil end
+    local yes, no = spot.votes.yes or 0, spot.votes.no or 0
+    local n = yes + no
+    if n == 0 then return nil end
+    return yes / n, n
+end
+
+-- A spot is true by default; it is "doubtful" only under the threshold WITH enough votes.
+function Data.IsDoubtful(spot)
+    local score, n = Data.Reliability(spot)
+    if not score then return false end
+    local r = ns.db.settings.reliability
+    return n >= r.minVotes and score < r.threshold
+end
+
 -- Status from the point of view of the current player.
 function Data.Status(spot)
     if spot.mine == "deleted" then return "deleted" end
     if spot.mine == "fished" then return "fished" end
     if spot.mine == "manual" then return "manual" end
-    -- "low" (red) will be decided by the community score in v0.6
+    if Data.IsDoubtful(spot) then return "low" end
     return "unverified"
+end
+
+---------------------------------------------------------------------------
+-- Sources: "me" (my own spots) or an imported source (v0.6 import)
+--   db.sources[id] = { id, name, author, date, count, enabled }
+-- A spot I validated myself is always visible, even if its source is unticked.
+---------------------------------------------------------------------------
+function Data.SourceEnabled(src)
+    if src == nil or src == "me" then return true end
+    local s = ns.db.sources[src]
+    return s and s.enabled ~= false
+end
+
+function Data.IsVisible(spot)
+    if spot.mine == "manual" or spot.mine == "fished" then return true end
+    return Data.SourceEnabled(spot.src)
+end
+
+function Data.Sources()
+    local list = {}
+    for _, s in pairs(ns.db.sources) do table.insert(list, s) end
+    table.sort(list, function(a, b) return (a.date or 0) > (b.date or 0) end)
+    return list
+end
+
+function Data.SetSourceEnabled(id, on)
+    local s = ns.db.sources[id]
+    if s then s.enabled = on and true or false; ns.Refresh() end
+end
+
+-- Removes an imported source. My own spots and the spots I validated are kept.
+function Data.DeleteSource(id)
+    for sid, spot in pairs(ns.db.spots) do
+        if spot.src == id then
+            if spot.mine == "manual" or spot.mine == "fished" then
+                spot.src = "me"
+            else
+                ns.db.spots[sid] = nil
+            end
+        end
+    end
+    ns.db.sources[id] = nil
+    ns.Refresh()
 end
 
 function Data.FindNear(mapID, x, y, yards)
@@ -229,17 +292,49 @@ function Data.Add(mapID, x, y, fam, how, tname)
     return spot, true
 end
 
+-- total, validated by me, deleted by me (kept for /os stats)
 function Data.Counts()
-    local total, mine, deleted = 0, 0, 0
+    local c = Data.DetailedCounts()
+    return c.total, c.mine, c.deleted
+end
+
+-- Everything the "Data" tab shows.
+function Data.DetailedCounts()
+    local c = { total = 0, mine = 0, created = 0, imported = 0, deleted = 0, players = 0 }
+    local players = {}
     for _, s in pairs(ns.db.spots) do
-        total = total + 1
+        c.total = c.total + 1
         if s.mine == "deleted" then
-            deleted = deleted + 1
+            c.deleted = c.deleted + 1
         elseif s.mine then
-            mine = mine + 1
+            c.mine = c.mine + 1
+        end
+        if (s.src or "me") == "me" then
+            c.created = c.created + 1
+        else
+            c.imported = c.imported + 1
+        end
+        if s.creator then players[s.creator] = true end
+        if s.val then for name in pairs(s.val) do players[name] = true end end
+    end
+    for _ in pairs(players) do c.players = c.players + 1 end
+    return c
+end
+
+-- Zones that contain at least one visible spot: { {mapID, name, count}, ... } sorted by name
+function Data.Zones()
+    local byMap = {}
+    for _, s in pairs(ns.db.spots) do
+        if Data.IsVisible(s) and s.mine ~= "deleted" then
+            byMap[s.m] = (byMap[s.m] or 0) + 1
         end
     end
-    return total, mine, deleted
+    local list = {}
+    for m, n in pairs(byMap) do
+        table.insert(list, { mapID = m, name = Data.ZoneName(m), count = n })
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    return list
 end
 
 -- "Validated by Teth Ondur and 34 others": me first, then friends, then a count.

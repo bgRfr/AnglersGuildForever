@@ -46,13 +46,20 @@ C_Map = {
 }
 C_FriendList = { IsFriend = function() return false end, GetFriendInfo = function(n) return n == "Bob" and {} or nil end }
 
+-- a database saved by version 0.1.0 (migration test)
+OndursShoalsDB = {
+    dbVersion = 1,
+    settings = { worldmap = { buttonCorner = "BOTTOMLEFT", size = 30 } },
+    spots = { old1 = { id = "old1", m = 1446, x = 0.2, y = 0.2, fam = "fish", mine = "manual", creator = "Teth Ondur" } },
+}
+
 -- ---------------------------------------------------------------- load
 local ns = {}
 local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "Look.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "Look.lua", "Search.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -65,7 +72,12 @@ local function check(cond, msg)
 end
 
 local Data, Geo = ns.Data, ns.Geo
-check(ns.db and ns.db.settings.worldmap.size == 22, "defaults loaded")
+check(ns.db and ns.db.settings.worldmap.size == 30, "0.1.0 settings kept")
+check(ns.db.dbVersion == 2 and ns.db.settings.worldmap.buttonCorner == nil, "migrated to db v2")
+local old = ns.db.spots.old1
+check(old.src == "me" and old.val and old.types.fish == 1, "0.1.0 spot migrated and kept")
+ns.db.spots.old1 = nil
+check(ns.db.settings.minimap.button == true and ns.db.settings.reliability.threshold == 0.3, "new defaults added")
 
 -- geometry: 0.01 of this map = 10 yards
 local d = Geo.Distance(1446, 0.5, 0.5, 0.51, 0.5)
@@ -99,6 +111,41 @@ check(txt == "Validé par Teth Ondur, Bob et 34 autres", "validators text: " .. 
 
 local total, mine, del = Data.Counts()
 check(total == 2 and mine == 1 and del == 0, "counts")
+local dc = Data.DetailedCounts()
+check(dc.players == 36 and dc.created == 2 and dc.imported == 0, "detailed counts: " .. dc.players .. " players")
+
+-- reliability: true by default, doubtful only with enough votes
+c.votes = { yes = 1, no = 3 }
+check(Data.Status(c) == "unverified", "few votes -> still considered true")
+c.votes = { yes = 1, no = 9 }
+check(Data.Status(c) == "low", "many bad votes -> doubtful")
+c.votes = nil
+
+-- imported sources
+ns.db.sources.bob = { id = "bob", name = "Base de Bob", author = "Bob", date = 1, count = 2, enabled = true }
+local s1 = Data.Add(1446, 0.8, 0.8, "debris", "manual"); s1.src = "bob"
+local s2 = Data.Add(1446, 0.9, 0.9, "fish", "manual"); s2.src = "bob"; s2.mine = nil
+Data.SetSourceEnabled("bob", false)
+check(not Data.IsVisible(s2) and Data.IsVisible(s1), "unticked source hidden, my validated spot kept visible")
+Data.SetSourceEnabled("bob", true)
+check(Data.IsVisible(s2), "ticked source visible")
+Data.DeleteSource("bob")
+check(ns.db.spots[s1.id] and s1.src == "me" and not ns.db.spots[s2.id] and not ns.db.sources.bob, "delete source keeps my validated spots")
+
+-- search
+local S = ns.Search
+local res = S.Run({ query = "", fams = { fish = true, debris = true, other = true } })
+check(#res == 1 and res[1].count == 3, "search all: " .. (res[1] and res[1].count or 0) .. " spots")
+res = S.Run({ query = "débris", fams = { fish = true, debris = true, other = true } })
+check(#res == 1 and res[1].count == 2, "search by type text")
+res = S.Run({ query = "", fams = { fish = true, debris = false, other = false } })
+check(res[1].count == 1, "search by family checkbox")
+res = S.Run({ query = "tanaris", fams = { fish = true, debris = true, other = true }, mineOnly = true })
+check(res[1].count == 2, "search by zone name, mine only")
+S.Apply("test", res[1].ids)
+check(S.Role(a) == "hit" and S.Role(c) == "dim", "search highlight / dim")
+S.Clear()
+check(S.Role(a) == nil, "search cleared")
 
 -- tooltip lines do not error
 local lines = {}

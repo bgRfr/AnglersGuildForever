@@ -5,13 +5,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.1.0** - par **bgR** - licence MIT
+Version **0.1.1** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.1)
+### Ce que fait l'addon (v0.1.1)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -45,8 +45,10 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 
 | Action | Comment |
 |---|---|
-| Afficher / masquer les cercles | Clic gauche sur le **logo** dans le coin de la carte |
+| Afficher / masquer les cercles | Clic gauche sur le **logo** de la carte ou de la minicarte |
 | Menu rapide | Clic droit sur le logo |
+| Déplacer un logo | Le faire glisser (clic gauche maintenu) |
+| Rechercher des spots | Menu du logo → **Rechercher...**, ou `/os search` |
 | Ajouter un banc à un endroit précis | **Maj + clic** sur la carte d'une zone |
 | Ajouter un banc là où vous êtes | Menu du logo, ou `/os add poisson` |
 | Valider, changer le type, supprimer | **Clic droit sur un cercle** |
@@ -60,18 +62,19 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 | `/os` | Ouvre les options |
 | `/os on` / `/os off` | Active / désactive **tout** l'addon (réglage mémorisé) |
 | `/os add [poisson\|debris\|autre]` | Ajoute un banc à votre position |
+| `/os search` | Ouvre la recherche |
 | `/os stats` | Nombre de spots connus |
 | `/os debug` | Messages de diagnostic (utile pour signaler un bug) |
 | `/os help` | Liste des commandes |
 
 ### Options
 
-Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os` :
-- Activer / désactiver l'addon, afficher les spots supprimés
-- Carte du monde : affichage, icône du type, points sur les continents, taille des cercles,
-  opacité du voile intérieur, coin du bouton
-- Minicarte : affichage, taille des cercles
-- Couleurs : chaque couleur est modifiable, avec un bouton de retour aux couleurs par défaut
+Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre onglets :
+- **Général** : activer / désactiver l'addon, spots supprimés, fiabilité communautaire (bientôt), couleurs
+- **Carte** : affichage, icône du type, points sur les continents, taille, voile intérieur,
+  position du bouton, opacité des spots hors recherche
+- **Minicarte** : affichage, taille, voile, bouton de la minicarte
+- **Données** : nombre de spots et de joueurs, import / export et sources importées (bientôt)
 
 ### En cas de problème
 
@@ -82,7 +85,7 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os` :
 
 ## English
 
-### What it does (v0.1)
+### What it does (v0.1.1)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
@@ -100,16 +103,16 @@ Tick **"Load out of date AddOns"** if needed.
 
 ### Usage
 
-- Left-click the **logo** on the world map to show / hide circles, right-click it for the menu.
+- Left-click the **logo** on the world map or the minimap to show / hide circles, right-click it for the menu,
+  drag it to move it. Menu → **Search...** (or `/os search`) to find and highlight spots.
 - **Shift + click** on a zone map to add a pool there.
 - **Right-click a circle** to validate, change the type, delete or restore it.
-- Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os stats`, `/os debug`, `/os help`.
+- Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os search`, `/os stats`, `/os debug`, `/os help`.
 
 ### Options
 
-Game Menu → Options → AddOns → **Ondur's Shoals** (or `/os`): enable / disable, deleted spots,
-world map display, type icon, continent dots, circle size, inner veil opacity, button corner,
-minimap display and size, and every colour.
+Game Menu → Options → AddOns → **Ondur's Shoals** (or `/os`), with four tabs:
+General (enable, deleted spots, colours), Map, Minimap and Data (spot counter, import / export soon).
 
 ---
 

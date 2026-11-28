@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1 - 2026-11-28
+
+Corrections et ajouts suite à la première revue de test.
+
+- **Bouton de la carte déplaçable** : faites-le glisser où vous voulez sur la carte (position mémorisée).
+  Le choix des 4 coins est remplacé par "Remettre la position par défaut".
+- **Nouveau bouton sur la minicarte**, déplaçable autour du bord (minicarte ronde ou carrée), masquable.
+- **Fenêtre de recherche** (menu du logo → Rechercher..., ou `/os search`) : par type de banc, zone,
+  "seulement validés par moi". Résultats par zone, à cocher. "Montrer sur la carte" met les résultats
+  en évidence (halo) et atténue les autres spots. "Recherche active : X" dans le menu pour l'effacer.
+  Recherche par butin, compétence et fiabilité : préparées (bientôt).
+- **Options en onglets** : Général, Carte, Minicarte, Données.
+- **Onglet Données** : "X spots référencés par Y joueurs" et détail. Interface Importer / Exporter
+  et liste des sources importées (cocher, supprimer) préparée pour une prochaine version.
+- Préparation de la fiabilité communautaire (spot vrai par défaut, douteux sous un seuil avec assez de votes).
+- Vos spots de la 0.1.0 sont conservés et convertis automatiquement.
+
 ## 0.1.0 - 2026-11-28
 
 Première version de test.

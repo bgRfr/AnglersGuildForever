@@ -121,6 +121,21 @@ def glyph_other(size=32):
     save(img, size, "glyph_other")
 
 
+def glow(size=64):
+    """Soft halo drawn behind the circles matching a search."""
+    img = canvas(size)
+    px = img.load()
+    s = size * SS
+    c = (s - 1) / 2
+    for y in range(s):
+        for x in range(s):
+            r = math.hypot(x - c, y - c) / c
+            if r <= 1:
+                a = max(0.0, 1 - abs(r - 0.62) / 0.38)  # bright ring at ~60% radius, fading both ways
+                px[x, y] = (255, 255, 255, int(255 * a ** 1.6))
+    save(img, size, "glow")
+
+
 def logo(size=128):
     """Ondur's Shoals logo: a fish leaping from rippling water inside a gold ring."""
     s = size * SS
@@ -185,4 +200,5 @@ if __name__ == "__main__":
     glyph_fish()
     glyph_debris()
     glyph_other()
+    glow()
     logo()

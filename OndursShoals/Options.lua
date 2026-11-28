@@ -1,6 +1,8 @@
--- Ondur's Shoals - options panel (Game Menu > Options > AddOns > Ondur's Shoals, or /os)
+-- Ondur's Shoals - options panel with tabs
+-- (Game Menu > Options > AddOns > Ondur's Shoals, or /os)
 local ADDON, ns = ...
 local L = ns.L
+local Data = ns.Data
 
 local panel = CreateFrame("Frame", "OndursShoalsOptionsPanel")
 panel.name = "Ondur's Shoals"
@@ -9,10 +11,23 @@ local refreshers = {}
 local category
 
 local function S() return ns.db.settings end
+local function RunRefreshers() for _, fn in ipairs(refreshers) do fn() end end
 
 ---------------------------------------------------------------------------
 -- Small widget helpers (built by hand to work on every client version)
 ---------------------------------------------------------------------------
+local function SoonTooltip(frame, text)
+    frame.soonText = text
+    if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
+    frame:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.SOON, 1, 0.82, 0)
+        if self.soonText then GameTooltip:AddLine(self.soonText, 1, 1, 1, true) end
+        GameTooltip:Show()
+    end)
+    frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
 local function Header(parent, text, x, y)
     local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     fs:SetPoint("TOPLEFT", x, y)
@@ -24,6 +39,14 @@ local function Header(parent, text, x, y)
     return y - 30
 end
 
+local function Text(parent, text, x, y, template)
+    local fs = parent:CreateFontString(nil, "ARTWORK", template or "GameFontHighlight")
+    fs:SetPoint("TOPLEFT", x, y)
+    fs:SetJustifyH("LEFT")
+    fs:SetText(text or "")
+    return fs
+end
+
 local function Check(parent, text, x, y, get, set)
     local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
     cb:SetSize(24, 24)
@@ -31,14 +54,14 @@ local function Check(parent, text, x, y, get, set)
     local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     fs:SetPoint("LEFT", cb, "RIGHT", 4, 0)
     fs:SetText(text)
-    fs:SetWidth(280)
+    fs:SetWidth(290)
     fs:SetJustifyH("LEFT")
     cb:SetScript("OnClick", function(self)
         set(self:GetChecked() and true or false)
         ns.Refresh()
     end)
     table.insert(refreshers, function() cb:SetChecked(get()) end)
-    return y - 28
+    return y - 28, cb
 end
 
 local function Slider(parent, text, x, y, minV, maxV, step, fmt, get, set)
@@ -62,12 +85,14 @@ local function Slider(parent, text, x, y, minV, maxV, step, fmt, get, set)
     sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
     sl:EnableMouseWheel(true)
     sl:SetScript("OnMouseWheel", function(self, delta)
-        self:SetValue(self:GetValue() + delta * step)
+        if self:IsEnabled() then self:SetValue(self:GetValue() + delta * step) end
     end)
     local busy = false
+    local function fmtv(v) return type(fmt) == "function" and fmt(v) or fmt:format(v) end
+    local function paint(v) label:SetText(text .. " : |cffffffff" .. fmtv(v) .. "|r") end
     sl:SetScript("OnValueChanged", function(self, v)
         v = math.floor(v / step + 0.5) * step
-        label:SetText(text .. " : |cffffffff" .. fmt:format(v) .. "|r")
+        paint(v)
         if busy then return end
         set(v)
         ns.Refresh()
@@ -75,10 +100,20 @@ local function Slider(parent, text, x, y, minV, maxV, step, fmt, get, set)
     table.insert(refreshers, function()
         busy = true
         sl:SetValue(get())
-        label:SetText(text .. " : |cffffffff" .. fmt:format(get()) .. "|r")
+        paint(get())
         busy = false
     end)
-    return y - 48
+    sl.label = label
+    return y - 48, sl
+end
+
+local function Button(parent, text, x, y, width, onClick)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(width or 160, 22)
+    b:SetPoint("TOPLEFT", x + 2, y)
+    b:SetText(text)
+    if onClick then b:SetScript("OnClick", onClick) end
+    return y - 30, b
 end
 
 local function OpenColorPicker(c, onChange)
@@ -93,11 +128,7 @@ local function OpenColorPicker(c, onChange)
         onChange()
     end
     if ColorPickerFrame.SetupColorPickerAndShow then
-        ColorPickerFrame:SetupColorPickerAndShow({
-            r = c.r, g = c.g, b = c.b,
-            swatchFunc = apply,
-            cancelFunc = cancel,
-        })
+        ColorPickerFrame:SetupColorPickerAndShow({ r = c.r, g = c.g, b = c.b, swatchFunc = apply, cancelFunc = cancel })
     else
         ColorPickerFrame.func = apply
         ColorPickerFrame.cancelFunc = cancel
@@ -132,31 +163,199 @@ local function ColorSwatch(parent, key, x, y)
     return y - 28
 end
 
-local CORNERS = { "TOPRIGHT", "TOPLEFT", "BOTTOMLEFT", "BOTTOMRIGHT" }
+---------------------------------------------------------------------------
+-- Pages
+---------------------------------------------------------------------------
+local pages, tabs = {}, {}
+local currentTab = 1
+local COL2 = 360
 
-local function CornerButton(parent, x, y)
-    local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    fs:SetPoint("TOPLEFT", x + 4, y - 4)
-    fs:SetText(L.OPT_BUTTON_CORNER .. " :")
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(120, 22)
-    b:SetPoint("LEFT", fs, "RIGHT", 8, 0)
-    local function paint() b:SetText(L["CORNER_" .. (S().worldmap.buttonCorner or "TOPRIGHT")]) end
-    b:SetScript("OnClick", function()
-        local cur = S().worldmap.buttonCorner
-        local idx = 1
-        for i, c in ipairs(CORNERS) do if c == cur then idx = i end end
-        S().worldmap.buttonCorner = CORNERS[idx % #CORNERS + 1]
-        paint()
+local function BuildGeneral(p)
+    local x, y = 0, 0
+    y = Header(p, L.OPT_GENERAL, x, y)
+    y = Check(p, L.OPT_ENABLED, x, y,
+        function() return S().enabled end,
+        function(v) S().enabled = v; ns.Print(v and L.MSG_ON or L.MSG_OFF) end)
+    y = Check(p, L.OPT_SHOW_DELETED, x, y,
+        function() return S().showDeleted end, function(v) S().showDeleted = v end)
+    y = y - 12
+    y = Header(p, L.OPT_RELIABILITY, x, y)
+    local note = Text(p, L.OPT_RELIABILITY_NOTE, x + 4, y, "GameFontHighlightSmall")
+    note:SetWidth(310)
+    y = y - 44
+    local sl
+    y, sl = Slider(p, L.OPT_RELIABILITY_THRESHOLD, x, y, 0.05, 0.8, 0.05,
+        function(v) return ("%d %%"):format(math.floor(v * 100 + 0.5)) end,
+        function() return S().reliability.threshold end, function(v) S().reliability.threshold = v end)
+    sl:Disable()
+    sl.label:SetFontObject("GameFontDisable")
+    SoonTooltip(sl, L.SOON_RELIABLE)
+
+    x, y = COL2, 0
+    y = Header(p, L.OPT_COLORS, x, y)
+    for _, key in ipairs({ "fished", "manual", "unverified", "low", "deleted", "highlight" }) do
+        y = ColorSwatch(p, key, x, y)
+    end
+    Button(p, L.OPT_RESET_COLORS, x, y - 4, 170, function()
+        S().colors = ns.CopyDefaults(ns.DEFAULT_COLORS, {})
+        RunRefreshers()
         ns.Refresh()
     end)
-    table.insert(refreshers, paint)
-    return y - 32
 end
 
----------------------------------------------------------------------------
--- Layout
----------------------------------------------------------------------------
+local function BuildWorldMap(p)
+    local x, y = 0, 0
+    local w = function() return S().worldmap end
+    y = Header(p, L.OPT_WORLDMAP, x, y)
+    y = Check(p, L.OPT_MAP_SHOW, x, y, function() return w().show end, function(v) w().show = v end)
+    y = Check(p, L.OPT_MAP_ICON, x, y, function() return w().showIcon end, function(v) w().showIcon = v end)
+    y = Check(p, L.OPT_MAP_CONTINENT, x, y,
+        function() return w().continentDots end, function(v) w().continentDots = v end)
+    y = y - 6
+    y = Slider(p, L.OPT_MAP_SIZE, x, y, 10, 48, 1, "%d px",
+        function() return w().size end, function(v) w().size = v end)
+    y = Slider(p, L.OPT_MAP_FILL, x, y, 0, 0.8, 0.02, "%.2f",
+        function() return w().fillAlpha end, function(v) w().fillAlpha = v end)
+
+    x, y = COL2, 0
+    y = Header(p, L.OPT_MAP_BUTTON, x, y)
+    local help = Text(p, L.OPT_MAP_BUTTON_HELP, x + 4, y, "GameFontHighlightSmall")
+    help:SetWidth(310)
+    y = y - 40
+    y = Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.MapButton.ResetPosition() end)
+    y = y - 12
+    y = Header(p, L.OPT_SEARCH, x, y)
+    y = Slider(p, L.OPT_DIM, x, y, 0, 1, 0.05, "%.2f",
+        function() return S().search.dimAlpha end, function(v) S().search.dimAlpha = v end)
+    Button(p, L.M_SEARCH, x, y, 200, function() ns.Search.Open() end)
+end
+
+local function BuildMinimap(p)
+    local x, y = 0, 0
+    y = Header(p, L.OPT_MINIMAP, x, y)
+    y = Check(p, L.OPT_MINI_SHOW, x, y,
+        function() return S().minimap.show end, function(v) S().minimap.show = v end)
+    y = y - 6
+    y = Slider(p, L.OPT_MINI_SIZE, x, y, 8, 32, 1, "%d px",
+        function() return S().minimap.size end, function(v) S().minimap.size = v end)
+    y = Slider(p, L.OPT_MAP_FILL, x, y, 0, 0.8, 0.02, "%.2f",
+        function() return S().minimap.fillAlpha end, function(v) S().minimap.fillAlpha = v end)
+
+    x, y = COL2, 0
+    y = Header(p, L.OPT_MINI_BUTTON, x, y)
+    y = Check(p, L.OPT_MINI_BUTTON_SHOW, x, y,
+        function() return S().minimap.button end, function(v) S().minimap.button = v end)
+    local help = Text(p, L.OPT_MINI_BUTTON_HELP, x + 4, y - 4, "GameFontHighlightSmall")
+    help:SetWidth(310)
+    y = y - 44
+    Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.MinimapButton.ResetPosition() end)
+end
+
+local function BuildData(p)
+    local x, y = 0, 0
+    y = Header(p, L.OPT_DATA, x, y)
+    local count = Text(p, "", x + 4, y, "GameFontNormalLarge")
+    local detail = Text(p, "", x + 4, y - 26, "GameFontHighlight")
+    table.insert(refreshers, function()
+        local c = Data.DetailedCounts()
+        count:SetText(L.DATA_COUNT:format(c.total, c.players))
+        detail:SetText(L.DATA_DETAIL:format(c.created, c.imported, c.mine, c.deleted))
+    end)
+    y = y - 60
+
+    local _, imp = Button(p, L.DATA_IMPORT, x, y, 150)
+    imp:Disable()
+    SoonTooltip(imp, L.SOON_IMPORT)
+    local _, exp = Button(p, L.DATA_EXPORT, x + 160, y, 150)
+    exp:Disable()
+    SoonTooltip(exp, L.SOON_IMPORT)
+    y = y - 40
+
+    y = Header(p, L.DATA_SOURCES, x, y)
+    local cols = {
+        { L.DATA_COL_NAME, 30 }, { L.DATA_COL_AUTHOR, 250 }, { L.DATA_COL_DATE, 390 }, { L.DATA_COL_SPOTS, 470 },
+    }
+    for _, c in ipairs(cols) do Text(p, c[1], x + c[2], y, "GameFontNormalSmall") end
+    y = y - 18
+    local listTop = y
+    local empty = Text(p, L.DATA_NO_SOURCE, x + 30, y - 6, "GameFontDisable")
+    local rows = {}
+
+    local function Row(i)
+        local r = rows[i]
+        if r then return r end
+        r = CreateFrame("Frame", nil, p)
+        r:SetSize(600, 24)
+        r:SetPoint("TOPLEFT", x, listTop - (i - 1) * 24)
+        r.check = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
+        r.check:SetSize(22, 22)
+        r.check:SetPoint("LEFT", 2, 0)
+        r.name = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        r.name:SetPoint("LEFT", 30, 0)
+        r.name:SetWidth(210)
+        r.name:SetJustifyH("LEFT")
+        r.author = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        r.author:SetPoint("LEFT", 250, 0)
+        r.date = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        r.date:SetPoint("LEFT", 390, 0)
+        r.spots = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        r.spots:SetPoint("LEFT", 470, 0)
+        r.del = CreateFrame("Button", nil, r)
+        r.del:SetSize(16, 16)
+        r.del:SetPoint("LEFT", 540, 0)
+        local t = r.del:CreateTexture(nil, "ARTWORK")
+        t:SetAllPoints()
+        t:SetTexture(ns.MEDIA .. "cross")
+        t:SetVertexColor(1, 0.25, 0.2)
+        r.del:SetHighlightTexture(ns.MEDIA .. "glow")
+        rows[i] = r
+        return r
+    end
+
+    table.insert(refreshers, function()
+        local list = Data.Sources()
+        empty:SetShown(#list == 0)
+        for i, src in ipairs(list) do
+            local r = Row(i)
+            r.name:SetText(src.name or "?")
+            r.author:SetText(src.author or "?")
+            r.date:SetText(src.date and date("%d/%m/%y", src.date) or "")
+            r.spots:SetText(src.count or 0)
+            r.check:SetChecked(src.enabled ~= false)
+            r.check:SetScript("OnClick", function(self) Data.SetSourceEnabled(src.id, self:GetChecked()) end)
+            r.del:SetScript("OnClick", function()
+                StaticPopup_Show("ONDURSSHOALS_DELETE_SOURCE", src.name or "?", nil, src.id)
+            end)
+            r:Show()
+        end
+        for i = #list + 1, #rows do rows[i]:Hide() end
+    end)
+end
+
+StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"] = {
+    text = "Ondur's Shoals\n\n" .. L.DATA_DELETE_CONFIRM,
+    button1 = YES or "Yes",
+    button2 = NO or "No",
+    OnAccept = function(self, id) Data.DeleteSource(id or self.data) end,
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+local PAGES = {
+    { key = "OPT_TAB_GENERAL", build = BuildGeneral },
+    { key = "OPT_TAB_MAP", build = BuildWorldMap },
+    { key = "OPT_TAB_MINIMAP", build = BuildMinimap },
+    { key = "OPT_TAB_DATA", build = BuildData },
+}
+
+local function SelectTab(i)
+    currentTab = i
+    for j, pg in ipairs(pages) do
+        pg:SetShown(j == i)
+        if j == i then tabs[j]:LockHighlight() else tabs[j]:UnlockHighlight() end
+        tabs[j]:SetAlpha(j == i and 1 or 0.75)
+    end
+end
+
 local built = false
 local function Build()
     if built then return end
@@ -173,55 +372,26 @@ local function Build()
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     sub:SetText(L.OPT_SUBTITLE .. "   |cff888888" .. L.OPT_VERSION:format(ns.VERSION) .. "|r")
 
-    -- left column
-    local x, y = 16, -80
-    y = Header(panel, L.OPT_GENERAL, x, y)
-    y = Check(panel, L.OPT_ENABLED, x, y,
-        function() return S().enabled end,
-        function(v) S().enabled = v; ns.Print(v and L.MSG_ON or L.MSG_OFF) end)
-    y = Check(panel, L.OPT_SHOW_DELETED, x, y,
-        function() return S().showDeleted end, function(v) S().showDeleted = v end)
-    y = y - 10
-    y = Header(panel, L.OPT_WORLDMAP, x, y)
-    local w = function() return S().worldmap end
-    y = Check(panel, L.OPT_MAP_SHOW, x, y, function() return w().show end, function(v) w().show = v end)
-    y = Check(panel, L.OPT_MAP_ICON, x, y, function() return w().showIcon end, function(v) w().showIcon = v end)
-    y = Check(panel, L.OPT_MAP_CONTINENT, x, y,
-        function() return w().continentDots end, function(v) w().continentDots = v end)
-    y = y - 4
-    y = Slider(panel, L.OPT_MAP_SIZE, x, y, 10, 48, 1, "%d px",
-        function() return w().size end, function(v) w().size = v end)
-    y = Slider(panel, L.OPT_MAP_FILL, x, y, 0, 0.8, 0.02, "%.2f",
-        function() return w().fillAlpha end, function(v) w().fillAlpha = v end)
-    y = CornerButton(panel, x, y)
-
-    -- right column
-    x, y = 360, -80
-    y = Header(panel, L.OPT_MINIMAP, x, y)
-    y = Check(panel, L.OPT_MINI_SHOW, x, y,
-        function() return S().minimap.show end, function(v) S().minimap.show = v end)
-    y = y - 4
-    y = Slider(panel, L.OPT_MINI_SIZE, x, y, 8, 32, 1, "%d px",
-        function() return S().minimap.size end, function(v) S().minimap.size = v end)
-    y = y - 10
-    y = Header(panel, L.OPT_COLORS, x, y)
-    for _, key in ipairs({ "fished", "manual", "unverified", "low", "deleted" }) do
-        y = ColorSwatch(panel, key, x, y)
+    for i, def in ipairs(PAGES) do
+        local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        tab:SetSize(130, 24)
+        tab:SetPoint("TOPLEFT", 16 + (i - 1) * 136, -74)
+        tab:SetText(L[def.key])
+        tab:SetScript("OnClick", function() SelectTab(i) end)
+        tabs[i] = tab
+        local page = CreateFrame("Frame", nil, panel)
+        page:SetPoint("TOPLEFT", 16, -112)
+        page:SetPoint("BOTTOMRIGHT", -16, 16)
+        page:Hide()
+        def.build(page)
+        pages[i] = page
     end
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(160, 22)
-    reset:SetPoint("TOPLEFT", x + 2, y - 4)
-    reset:SetText(L.OPT_RESET_COLORS)
-    reset:SetScript("OnClick", function()
-        S().colors = ns.CopyDefaults(ns.DEFAULT_COLORS, {})
-        for _, fn in ipairs(refreshers) do fn() end
-        ns.Refresh()
-    end)
+    SelectTab(currentTab)
 end
 
 panel:SetScript("OnShow", function()
     Build()
-    for _, fn in ipairs(refreshers) do fn() end
+    RunRefreshers()
 end)
 
 ---------------------------------------------------------------------------
@@ -236,7 +406,8 @@ ns.On("LOGIN", function()
     end
 end)
 
-function ns.OpenOptions()
+function ns.OpenOptions(tab)
+    if tab then currentTab = tab; if built then SelectTab(tab) end end
     if Settings and Settings.OpenToCategory and category then
         Settings.OpenToCategory(category.GetID and category:GetID() or category.ID)
     elseif InterfaceOptionsFrame_OpenToCategory then
@@ -245,9 +416,7 @@ function ns.OpenOptions()
     end
 end
 
--- keep the panel in sync when settings change from elsewhere (button, menus, /os)
+-- keep the panel in sync when settings change from elsewhere (buttons, menus, /os)
 ns.On("REFRESH", function()
-    if panel:IsShown() then
-        for _, fn in ipairs(refreshers) do fn() end
-    end
+    if panel:IsShown() then RunRefreshers() end
 end)

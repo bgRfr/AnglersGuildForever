@@ -106,6 +106,12 @@ function Menus.ButtonMenu(owner)
     local s = ns.db.settings
     Open(owner, function(_, root)
         root:CreateTitle(L.ADDON_NAME)
+        root:CreateButton(L.M_SEARCH, function() ns.Search.Open() end)
+        if ns.Search.active then
+            root:CreateButton("|cffffd133" .. L.SEARCH_ACTIVE:format(ns.Search.active.label) .. "|r  " .. ns.CROSS_ICON,
+                function() ns.Search.Clear() end)
+        end
+        root:CreateDivider()
         root:CreateCheckbox(L.M_SHOW_MAP,
             function() return s.worldmap.show end,
             function() s.worldmap.show = not s.worldmap.show; ns.Refresh() end)

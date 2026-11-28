@@ -49,7 +49,7 @@ local function BuildCandidates(inst)
     candidates, candInst = {}, inst
     for _, spot in Data.All() do
         local i, wx, wy = Geo.WorldPos(spot.m, spot.x, spot.y)
-        if i == inst then
+        if i == inst and Data.IsVisible(spot) then
             table.insert(candidates, { spot = spot, wx = wx, wy = wy })
         end
     end

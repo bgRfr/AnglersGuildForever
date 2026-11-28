@@ -3,7 +3,7 @@
 ## Notes: Fishing pools (fish, debris, special) on your world map and minimap, with validation and sharing.
 ## Notes-frFR: Les bancs de pêche (poissons, débris, spéciaux) sur la carte et la minicarte, avec validation et partage.
 ## Author: bgR
-## Version: 0.1.0
+## Version: 0.1.1
 ## X-License: MIT
 ## Category: Map
 ## Category-frFR: Carte
@@ -17,7 +17,9 @@ Data.lua
 Look.lua
 WorldMap.lua
 Templates.xml
+Search.lua
 Minimap.lua
+MinimapButton.lua
 MapButton.lua
 Menus.lua
 Options.lua

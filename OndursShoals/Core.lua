@@ -99,6 +99,8 @@ local function SlashHandler(msg)
         ns.SetEnabled(false)
     elseif cmd == "add" then
         ns.AddSpotAtPlayer(FAMILY_WORDS[arg] or "fish")
+    elseif cmd == "search" or cmd == "recherche" then
+        ns.Search.Open()
     elseif cmd == "stats" then
         local total, mine, deleted = ns.Data.Counts()
         ns.Print(L.MSG_STATS, total, mine, deleted)
@@ -117,6 +119,22 @@ SLASH_ONDURSSHOALS2 = "/ondursshoals"
 SlashCmdList.ONDURSSHOALS = SlashHandler
 
 ---------------------------------------------------------------------------
+-- Saved data upgrades between versions (spots are never lost)
+---------------------------------------------------------------------------
+function ns.Migrate(db)
+    if db.dbVersion < 2 then
+        -- 0.1.0 -> 0.1.1: every spot gets a source, the button corner becomes a free position
+        for _, spot in pairs(db.spots) do
+            spot.src = spot.src or "me"
+            spot.val = spot.val or {}
+            spot.types = spot.types or { [spot.fam or "fish"] = 1 }
+        end
+        if db.settings.worldmap then db.settings.worldmap.buttonCorner = nil end
+        db.dbVersion = 2
+    end
+end
+
+---------------------------------------------------------------------------
 -- Startup
 ---------------------------------------------------------------------------
 local frame = CreateFrame("Frame")
@@ -130,7 +148,9 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         db.settings = CopyDefaults(ns.DEFAULTS, db.settings)
         db.settings.colors = CopyDefaults(ns.DEFAULT_COLORS, db.settings.colors)
         db.spots = db.spots or {}
+        db.sources = db.sources or {}
         ns.db = db
+        ns.Migrate(db)
         ns.Fire("DB_READY")
     elseif event == "PLAYER_LOGIN" then
         ns.Fire("LOGIN")

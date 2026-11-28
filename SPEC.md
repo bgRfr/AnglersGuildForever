@@ -15,7 +15,12 @@ Il est mis à jour à chaque changement de fonctionnement. À relire avant toute
 
 - Intégrés à la **carte du monde de Blizzard**, avec un **bouton logo** sur la carte.
   - Clic gauche : afficher ou masquer les cercles. Clic droit : menu.
-  - Le coin où se place le bouton est réglable.
+  - **Déplaçable à la souris** n'importe où sur la carte (position mémorisée, bouton "Remettre par défaut").
+    Par défaut en bas à gauche. Pas de rangement automatique : les boutons des autres addons n'ont pas de standard commun.
+- **Bouton logo sur le bord de la minicarte** (ronde ou carrée), déplaçable autour du bord, masquable.
+  Clic gauche : afficher / masquer tous les cercles. Clic droit : même menu que le bouton de la carte.
+- **Menu du logo** : Rechercher..., "Recherche active : X ✕" (quand une recherche est en cours),
+  afficher cercles carte / minicarte / supprimés, ajouter un banc à ma position, options.
 - Style **zone de quête** : contour coloré, intérieur transparent avec un **voile léger** de la même couleur
   (dégradé plus fort près du bord). Une petite icône du type au centre (poisson / caisse / étoile).
 - **Taille adaptée au zoom** : petits cercles quand la carte de zone est dézoomée, plus grands en zoomant.
@@ -36,6 +41,28 @@ Il est mis à jour à chaque changement de fonctionnement. À relire avant toute
 
 Les validations de bgR n'ont **aucune couleur spéciale** chez les autres joueurs.
 Les noms n'apparaissent que dans l'infobulle.
+
+## 1 bis. Recherche (fenêtre)
+
+- Ouverte depuis le menu du logo, le bouton des options ou `/os search`.
+- Champ texte (type de banc, zone), cases Poisson / Débris / Autres, choix de la zone,
+  "seulement validés par moi".
+- Résultats regroupés par zone, avec nombre de spots et cases à cocher pour sélectionner plusieurs zones.
+- **Montrer sur la carte** : les résultats ont un **halo** (couleur réglable) et les autres spots sont **atténués**
+  (opacité réglable), sur la carte et la minicarte. Si une seule zone est cochée, la carte s'ouvre dessus.
+- **Préparé, pas encore actif** (grisé, infobulle "Bientôt disponible") : recherche par **butin**
+  (triée par % de chance), filtre **compétence max**, filtre **spots fiables**.
+- Plus tard : lancer la tournée suggérée depuis la recherche.
+
+## 1 ter. Options (onglets)
+
+- **Général** : activer l'addon, spots supprimés, seuil de fiabilité (préparé, grisé), couleurs.
+- **Carte** : affichage, icône, points sur le continent, taille, voile, position du bouton, opacité hors recherche.
+- **Minicarte** : affichage, taille, voile, bouton de la minicarte (affichage, position).
+- **Données** : compteur "**X spots référencés par Y joueurs**" (pseudos différents : créateurs et valideurs)
+  et détail (ajoutés par moi, importés, validés par moi, supprimés). Boutons **Importer / Exporter**
+  (préparés, grisés). **Liste des sources importées** : case à cocher, nom, auteur, date, nombre de spots,
+  croix rouge pour supprimer (avec confirmation).
 
 ## 2. Infobulle (survol)
 
@@ -58,7 +85,9 @@ Les noms n'apparaissent que dans l'infobulle.
 ## 4. Détection automatique (v0.2)
 
 1. **En pêchant** : le butin indique de quel banc il vient. Sinon : position + direction + portée du lancer,
-   puis aimantation sur le spot connu le plus proche. Validation "pêché" automatique.
+   puis aimantation sur le spot connu le plus proche. Validation "pêché" automatique : un spot ajouté
+   à la main (vert foncé) ou venant des autres (neutre) passe en vert vif, sa position est affinée
+   et son type corrigé avec le nom exact du jeu.
 2. **Au survol** : l'infobulle d'un banc à l'écran est lue et le spot est ajouté comme "vu, à confirmer".
 3. **Ciblage doux** (soft target) : à tester en jeu.
 4. **Ajout manuel** (déjà en v0.1).
@@ -121,14 +150,19 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 
 ## 9. Communauté (v0.6)
 
+- **Fiabilité** : un spot est **vrai par défaut**. Il ne devient "douteux" (rouge) que si son % descend
+  **sous un seuil réglable (30 % par défaut) avec assez de votes (5)**, jamais sur un seul vote.
 - **% d'existence** = part des votes "existe" (validations, pêches) contre "spot faux".
   Les votes récents pèsent un peu plus. Une voix par joueur et par spot, poids plus fort pour amis et guilde,
   possibilité d'ignorer un joueur.
 - **Synchronisation** : canal caché, échange des différences à la connexion, en direct, puis tick régulier à faible débit,
   plus un bouton "Synchroniser". La base partagée est incluse dans chaque mise à jour.
   Propagation de joueur en joueur. Gestion des différences de versions du protocole.
-- **Export / import** en texte. Chaque import devient une **source** (nom, date, auteur)
-  qu'on peut cocher, décocher ou supprimer. Mes données ne sont jamais écrasées.
+- **Export / import** en texte à copier-coller (un addon ne peut pas lire ni écrire de fichiers).
+  Export : "mes spots seulement" ou "tout ce que j'affiche". Import : aperçu avant validation.
+  Chaque import devient une **source** (nom renommable, date, auteur) qu'on peut cocher, décocher ou supprimer.
+  Supprimer une source ne supprime jamais mes spots ni ceux que j'ai validés. Doublons fusionnés.
+  Le fonctionnement sera rediscuté avant d'être codé (l'interface existe depuis la 0.1.1).
 - **Confidentialité** : partage anonyme possible, et synchronisation désactivable.
 - Purge des vieilles données.
 
@@ -143,13 +177,14 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 ## 11. Commandes
 
 `/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
-`/os stats`, `/os debug`, `/os help`.
+`/os search`, `/os stats`, `/os debug`, `/os help`.
 
 ## 12. Plan des versions
 
 | Version | Contenu |
 |---|---|
 | 0.1 | Cercles carte + minicarte, zoom, bouton, ajout manuel, valider / supprimer, options, `/os on/off`, docs, logo |
+| 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2 | Détection auto (pêche + survol), compteur, touche unique, panneau compact, mode son |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |
 | 0.4 | Données pré-remplies |
@@ -161,6 +196,8 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 
 - [ ] v0.1 : affichage des cercles avec l'addon **OpenMap** installé.
 - [ ] v0.1 : Maj + clic sur la carte (gauche et droit) ouvre bien le menu d'ajout.
+- [x] v0.1 : l'addon se charge, `/os` et les options fonctionnent, les cercles s'affichent sur la carte et la minicarte.
+- [ ] v0.1.1 : déplacement des boutons, fenêtre de recherche, halo / atténuation, onglets des options.
 - [ ] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap) et sur une minicarte tournante.
 - [ ] v0.2 : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
 - [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?
@@ -176,5 +213,7 @@ spots[id] = {
   val   = { [joueur] = { t = time, how = "manual"|"fished" } },
   mine  = nil | "manual" | "fished" | "deleted",   -- mon état
   src   = "me" | id de source importée,
+  votes = { yes, no },   -- votes communautaires (v0.6)
 }
+sources[id] = { id, name, author, date, count, enabled }
 ```

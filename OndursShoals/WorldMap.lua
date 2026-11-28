@@ -183,7 +183,7 @@ function Provider:RefreshAllData()
     local count = 0
     for _, spot in Data.All() do
         local status = Data.Status(spot)
-        if status ~= "deleted" or (s.showDeleted and mode == "ring") then
+        if Data.IsVisible(spot) and (status ~= "deleted" or (s.showDeleted and mode == "ring")) then
             local x, y = WM.Project(spot.m, spot.x, spot.y, mapID)
             if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
                 map:AcquirePin(TEMPLATE, spot, x, y, mode)

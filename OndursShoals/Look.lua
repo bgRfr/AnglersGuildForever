@@ -29,6 +29,10 @@ function Look.Build(frame)
     frame.Icon = frame.Icon or frame:CreateTexture(nil, "OVERLAY")
     frame.Cross = frame.Cross or frame:CreateTexture(nil, "OVERLAY")
     frame.Dot = frame.Dot or frame:CreateTexture(nil, "OVERLAY")
+    frame.Glow = frame.Glow or frame:CreateTexture(nil, "BACKGROUND", nil, -1)
+    frame.Glow:SetTexture(M .. "glow")
+    frame.Glow:ClearAllPoints()
+    frame.Glow:SetPoint("CENTER")
     frame.Fill:SetTexture(M .. "fill")
     frame.Ring:SetTexture(M .. "ring")
     frame.Cross:SetTexture(M .. "cross")
@@ -43,12 +47,24 @@ end
 
 -- mode: "ring" (zoomed zone map / minimap) or "dot" (continent map)
 -- opts: { size, fillAlpha, ringAlpha, showIcon, dotSize }
+-- An active search highlights matching spots (halo) and dims the others.
 function Look.Apply(frame, spot, mode, opts)
     Look.Build(frame)
     local status = ns.Data.Status(spot)
     local r, g, b = Look.Color(status)
 
     frame.Fill:Hide(); frame.Ring:Hide(); frame.Icon:Hide(); frame.Cross:Hide(); frame.Dot:Hide()
+    frame.Glow:Hide()
+
+    local role = ns.Search and ns.Search.Role(spot)
+    frame:SetAlpha(role == "dim" and ns.db.settings.search.dimAlpha or 1)
+    if role == "hit" then
+        local hr, hg, hb = Look.Color("highlight")
+        local base = (mode == "dot") and opts.dotSize or opts.size
+        frame.Glow:SetSize(base * 2, base * 2)
+        frame.Glow:SetVertexColor(hr, hg, hb, 0.9)
+        frame.Glow:Show()
+    end
 
     if mode == "dot" then
         frame:SetSize(opts.dotSize, opts.dotSize)
