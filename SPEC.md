@@ -108,7 +108,11 @@ Les noms n'apparaissent que dans l'infobulle.
 Il n'existe pas de radar d'objets dans l'API. Un banc jamais survolé ni pêché ne peut pas être détecté.
 
 Réglages de la détection (Detection.lua) : bouchon à 17 m devant le joueur, une pêche à moins de 15 m
-d'un spot connu = ce spot, un survol à moins de 35 m = ce spot. Les noms de banc sont reconnus en
+d'un spot connu = ce spot, un survol à moins de 35 m = ce spot. Un spot "repéré de loin" (approximatif,
+cercle en pointillés) peut être à 80 m du vrai banc : la pêche le recale et fusionne les doublons.
+Survol : direction et distance estimées avec la position de la souris à l'écran (caméra supposée derrière
+le personnage, l'addon ne connaît pas l'angle de la caméra). Option pour ne pas créer de cercle au survol.
+Menu du cercle : "Déplacer ce cercle" (clic suivant sur la carte, annulable). Les noms de banc sont reconnus en
 français et en anglais (banc de, débris, épave, nappe…) et l'identifiant d'objet appris en pêchant.
 Un spot repéré de loin est marqué "position approximative" jusqu'à la première pêche.
 

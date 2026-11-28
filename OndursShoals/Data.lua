@@ -261,6 +261,14 @@ function Data.SetSeenType(spot, fam, tname)
     ns.Refresh()
 end
 
+-- Moves a spot by hand (menu "Move this circle")
+function Data.MoveTo(spot, mapID, x, y)
+    spot.m, spot.x, spot.y = mapID, x, y
+    spot.approx = nil
+    spot.obs = 1
+    ns.Refresh()
+end
+
 function Data.Erase(spot)
     ns.db.spots[spot.id] = nil
     ns.Refresh()

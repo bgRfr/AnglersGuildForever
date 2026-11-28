@@ -7,7 +7,12 @@ Retours du test de la 0.2a.
 - **Correction** : les prises restaient à 0 avec le ramassage automatique. Tout butin reçu pendant
   la ligne ou dans les 3 s qui suivent compte comme une prise. Ça débloque aussi la détection
   en pêchant (cercle vert vif), le compteur "3 / ~6" et l'enregistrement du butin.
-- Un banc repéré de loin ("à confirmer") devient vert vif quand on pêche dedans, et se recale.
+- **Bancs repérés de loin** : position estimée selon la souris à l'écran (gauche / droite, proche / loin),
+  cercle en **pointillés** ("position approximative"). Quand on pêche dedans, il est recalé au bon endroit
+  (jusqu'à 80 m d'écart), passe en vert vif, et les doublons approximatifs autour sont fusionnés.
+- **"Déplacer ce cercle"** dans le menu d'un cercle : le clic suivant sur la carte le place (annulable).
+- Option "Créer aussi de nouveaux cercles de loin" (onglet Pêche) : décochée, le survol ne fait que
+  mettre à jour les cercles déjà connus.
 - **Appât** : la fenêtre de choix s'ouvre quand la canne n'a plus d'appât. Clic sur un appât = posé
   tout de suite, ou touche de pêche = pose celui du haut de la liste. Case **"Se souvenir de mon choix"**
   pour remettre automatiquement le dernier appât (aussi dans l'onglet Pêche).

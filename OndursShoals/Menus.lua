@@ -45,6 +45,7 @@ local function AddSpotActions(root, spot)
         if status == "manual" or status == "fished" then
             root:CreateButton(L.M_UNVALIDATE, function() Data.Unvalidate(spot) end)
         end
+        root:CreateButton(L.M_MOVE, function() ns.WorldMap.StartMove(spot) end)
         local sub = root:CreateButton(L.M_CHANGE_TYPE)
         for _, fam in ipairs(ns.FAMILIES) do
             sub:CreateRadio(FamName(fam),

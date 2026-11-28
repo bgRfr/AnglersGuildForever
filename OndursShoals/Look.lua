@@ -82,8 +82,9 @@ function Look.Apply(frame, spot, mode, opts)
         return
     end
 
-    frame.Fill:SetVertexColor(r, g, b, opts.fillAlpha)
+    frame.Fill:SetVertexColor(r, g, b, spot.approx and opts.fillAlpha * 0.5 or opts.fillAlpha)
     frame.Fill:Show()
+    frame.Ring:SetTexture(ns.MEDIA .. (spot.approx and "ring_dashed" or "ring"))
     frame.Ring:SetVertexColor(r, g, b, opts.ringAlpha or 0.95)
     frame.Ring:Show()
 

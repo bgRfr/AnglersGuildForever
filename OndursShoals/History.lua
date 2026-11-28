@@ -62,6 +62,7 @@ Wrap("Delete", "H_DELETE")
 Wrap("Restore", "H_RESTORE")
 Wrap("SetSeenType", "H_TYPE")
 Wrap("Erase", "H_ERASE")
+Wrap("MoveTo", "H_MOVE")
 
 do
     local origAdd = Data.Add

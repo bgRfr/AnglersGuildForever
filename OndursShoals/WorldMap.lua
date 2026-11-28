@@ -143,6 +143,19 @@ function Pin:HandleClick(button)
     if now - lastClick < 0.05 then return end
     lastClick = now
     if not self.spot then return end
+    if WM.moving then -- placing a moved circle on top of another one
+        local map = self:GetMap()
+        local spot = WM.moving
+        WM.moving = nil
+        if button == "LeftButton" then
+            local x, y = map:GetNormalizedCursorPosition()
+            local zoneID, zx, zy = WM.ToZone(map:GetMapID(), x, y)
+            if zoneID then Data.MoveTo(spot, zoneID, zx, zy); ns.Print(L.MSG_MOVED) end
+        else
+            ns.Print(L.MSG_MOVE_CANCEL)
+        end
+        return
+    end
     local wantsMenu = (button == "LeftButton" and IsShiftKeyDown())
         or (button == "RightButton" and not IsShiftKeyDown())
     if wantsMenu then
@@ -218,7 +231,31 @@ end
 ---------------------------------------------------------------------------
 -- Shift + right-click on the map: add a pool there
 ---------------------------------------------------------------------------
+-- "Move this circle": the next click on the map places it (right-click = cancel)
+WM.moving = nil
+function WM.StartMove(spot)
+    WM.moving = spot
+    ns.Print(L.MSG_MOVE)
+end
+
 local function CanvasClick(map, button)
+    if WM.moving then
+        local spot = WM.moving
+        WM.moving = nil
+        if button == "LeftButton" then
+            local x, y = map:GetNormalizedCursorPosition()
+            local zoneID, zx, zy = WM.ToZone(map:GetMapID(), x or 0, y or 0)
+            if zoneID then
+                Data.MoveTo(spot, zoneID, zx, zy)
+                ns.Print(L.MSG_MOVED)
+            else
+                ns.Print(L.MSG_NO_ZONE)
+            end
+        else
+            ns.Print(L.MSG_MOVE_CANCEL)
+        end
+        return true
+    end
     if not (IsShiftKeyDown() and ns.IsEnabled()) then return false end
     if button ~= "RightButton" then return false end
     local x, y = map:GetNormalizedCursorPosition()
@@ -249,6 +286,7 @@ local function Install()
     if installed or not WorldMapFrame then return end
     installed = true
     WorldMapFrame:AddDataProvider(Provider)
+    WorldMapFrame:HookScript("OnHide", function() WM.moving = nil end)
     if WorldMapFrame.AddCanvasClickHandler then
         WorldMapFrame:AddCanvasClickHandler(CanvasClick, 1000)
     end

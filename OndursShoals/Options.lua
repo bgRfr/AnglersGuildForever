@@ -344,6 +344,7 @@ local function BuildFishing(p)
         if not v then ns.Fishing.RestoreInteractCVars() end
     end)
     y = Check(p, L.OPT_DETECT_SEEN, x, y, function() return S().detectSeen end, function(v) S().detectSeen = v end)
+    y = Check(p, L.OPT_SEEN_CREATE, x + 20, y, function() return S().seenCreate end, function(v) S().seenCreate = v end)
     y = y - 10
     y = Header(p, L.OPT_SOUND, x, y)
     y = Slider(p, L.OPT_SOUND_FISH, x, y, 0, 1, 0.05,

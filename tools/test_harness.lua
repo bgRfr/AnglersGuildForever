@@ -308,6 +308,23 @@ Loot("GameObject-0-1-0-1-180001-FFFF", 6362)
 check(Data.Status(far) == "fished" and not far.approx, "fishing in a spotted pool turns it bright green")
 C_Map.GetPlayerMapPosition = pmap
 
+-- a duplicate spotted 60 yards away from the real pool is merged when fishing there
+local dup = Data.Add(1446, 0.10, 0.10, "fish", "seen", "Banc de lutjans")
+dup.approx = true
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.10, 0.10 + 0.017 + 0.06 end } end
+Loot("GameObject-0-1-0-1-180002-GGGG", 6362)
+local real = ns.db.spots[D.current.spotId]
+check(real and not real.approx and Data.Status(real) == "fished", "fished spot placed at the real pool")
+check(real == dup or ns.db.spots[dup.id] == nil, "approximate duplicate merged (no double circle)")
+C_Map.GetPlayerMapPosition = pmap
+
+-- move a circle by hand (undoable)
+local mv = Data.Add(1446, 0.4, 0.4, "fish", "manual")
+Data.MoveTo(mv, 1446, 0.45, 0.42)
+check(mv.x == 0.45 and mv.y == 0.42, "circle moved")
+ns.History.Undo()
+check(ns.db.spots[mv.id].x == 0.4, "move undone")
+
 -- session
 F.NewSession(true)
 check(F.session.casts == 0 and F.session.catches == 0 and ns.db.state.session == F.session, "new session saved")

@@ -16,6 +16,7 @@ ns.Detection = D
 local CAST_YARDS = 17       -- distance of the bobber in front of the player
 local SNAP_FISHED = 15      -- a fishing observation closer than this belongs to a known spot
 local SNAP_SEEN = 35        -- a mouse-over observation (much less precise)
+local SNAP_APPROX = 80      -- a pool spotted from far away can be this far from the real one
 local DEFAULT_CATCHES = 6   -- "~6" until enough pools are measured
 local MIN_SAMPLES = 3
 
@@ -101,15 +102,46 @@ end
 ---------------------------------------------------------------------------
 -- Where is the pool? Player position + facing * bobber distance
 ---------------------------------------------------------------------------
-local function EstimatePoolPosition(distance)
+-- turn: extra angle (radians, positive = to the left of the character)
+local function EstimatePoolPosition(distance, turn)
     local mapID, x, y = Geo.PlayerPos()
     if not mapID then return nil end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing then
+        facing = facing + (turn or 0)
         local east, north = -math.sin(facing) * distance, math.cos(facing) * distance
         x, y = Geo.Offset(mapID, x, y, east, north)
     end
     return mapID, x, y
+end
+
+-- Mouse-over estimate from the cursor on the screen (camera assumed behind the character):
+-- left / right of the screen = left / right of the character, higher = farther.
+local function CursorEstimate()
+    if not (GetCursorPosition and UIParent) then return 25, 0 end
+    local cx, cy = GetCursorPosition()
+    local s = UIParent:GetEffectiveScale()
+    local w, h = UIParent:GetWidth() * s, UIParent:GetHeight() * s
+    if not (w and h and w > 0 and h > 0) then return 25, 0 end
+    local nx = math.max(-1, math.min(1, (cx - w / 2) / (w / 2)))
+    local ny = cy / h -- 0 = bottom, 1 = top
+    local turn = -math.atan(nx)             -- cursor on the left -> pool on the left
+    local t = math.max(0, math.min(1, (ny - 0.2) / 0.4))
+    local distance = 10 + t * 75            -- low on the screen = close, near the horizon = far
+    return distance, turn
+end
+
+-- After a precise observation, removes the "spotted from far away" duplicates around it
+local function MergeApprox(keep)
+    for id, s in Data.All() do
+        if s ~= keep and s.approx and s.m == keep.m and not s.mine then
+            local d = Geo.Distance(s.m, s.x, s.y, keep.x, keep.y)
+            if d and d <= SNAP_APPROX then
+                ns.db.spots[id] = nil
+                ns.Debug("approximate duplicate %s merged into %s", id, keep.id)
+            end
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -155,7 +187,7 @@ function D.OnFishingLoot()
             local spot = Data.FindNear(mapID, x, y, SNAP_FISHED)
             if not spot then
                 -- a pool spotted from a distance ("to confirm") is probably this one
-                local far = Data.FindNear(mapID, x, y, SNAP_SEEN)
+                local far = Data.FindNear(mapID, x, y, SNAP_APPROX)
                 if far and far.approx then
                     spot = far
                     spot.x, spot.y, spot.obs = x, y, 1
@@ -172,6 +204,8 @@ function D.OnFishingLoot()
                 ns.Print(L.DETECT_NEW_FISHED:format(cur.name or L["FAM_" .. cur.fam .. "_LONG"], Data.ZoneName(mapID)))
             end
             spot.oid = spot.oid or src.oid
+            spot.approx = nil
+            MergeApprox(spot)
             cur.spotId = spot.id
         end
     end
@@ -184,7 +218,8 @@ end
 ---------------------------------------------------------------------------
 local lastSeen = {}
 
-local function Seen(name, oid)
+-- fromCursor: mouse-over (use the cursor position), else soft target (close, in front)
+local function Seen(name, oid, fromCursor)
     if not ns.IsEnabled() or not ns.db.settings.detectSeen then return end
     local known = oid and KnownTypes()[oid]
     local fam = (known and known.fam) or D.FamilyOfName(name)
@@ -194,13 +229,21 @@ local function Seen(name, oid)
     if lastSeen[key] and GetTime() - lastSeen[key] < 15 then return end
     lastSeen[key] = GetTime()
 
-    local mapID, x, y = EstimatePoolPosition(25)
+    local distance, turn = 15, 0
+    if fromCursor then distance, turn = CursorEstimate() end
+    local mapID, x, y = EstimatePoolPosition(distance, turn)
     if not mapID then return end
     local spot = Data.FindNear(mapID, x, y, SNAP_SEEN)
+    if not spot then
+        local far = Data.FindNear(mapID, x, y, SNAP_APPROX)
+        if far and far.approx then spot = far end
+    end
     if spot then
         Data.Observe(spot, fam, name)
-        ns.Debug("seen %s -> known spot %s", tostring(name), spot.id)
+        ns.Debug("seen %s -> known spot %s (%.0f yd)", tostring(name), spot.id, distance)
         ns.Refresh()
+    elseif not ns.db.settings.seenCreate then
+        ns.Debug("seen %s: no known spot, not created (option)", tostring(name))
     else
         -- new spot "seen, to confirm": neutral colour, not validated
         spot = Data.Add(mapID, x, y, fam, "seen", name)
@@ -221,7 +264,7 @@ local function OnTooltip(tt, data)
     end
     local line = _G.GameTooltipTextLeft1
     local name = line and line:GetText()
-    if name then Seen(name, oid) end
+    if name then Seen(name, oid, true) end
 end
 
 local function HookTooltips()

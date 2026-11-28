@@ -47,6 +47,19 @@ def ring(size=64, thickness=5):
     save(img, size, "ring")
 
 
+def ring_dashed(size=64, thickness=5, dashes=12):
+    """Dashed outline: spot spotted from a distance (approximate position)."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    s = size * SS
+    m = 2 * SS
+    step = 360 / dashes
+    for i in range(dashes):
+        d.arc([m, m, s - m, s - m], start=i * step, end=i * step + step * 0.6,
+              fill=(255, 255, 255, 255), width=thickness * SS)
+    save(img, size, "ring_dashed")
+
+
 def fill(size=64):
     """Translucent radial veil inside the circle (stronger near the edge)."""
     img = canvas(size)
@@ -247,6 +260,7 @@ def logo(size=128):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     ring()
+    ring_dashed()
     fill()
     dot()
     cross()

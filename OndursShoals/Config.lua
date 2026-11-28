@@ -43,7 +43,8 @@ ns.DEFAULTS = {
         buttonAngle = 200,  -- position of that button around the minimap (degrees)
     },
     showDeleted = false,
-    detectSeen = true,      -- pools seen (mouse-over / soft target) are added "to confirm"
+    detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots
+    seenCreate = true,      -- ... and create new spots "to confirm" (approximate position)
     search = {
         dimAlpha = 0.25,    -- opacity of the spots that do not match an active search
     },
