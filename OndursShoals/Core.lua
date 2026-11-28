@@ -112,6 +112,8 @@ local function SlashHandler(msg)
         ns.Panel.Toggle()
     elseif cmd == "sound" or cmd == "son" then
         ns.Sound.Toggle()
+    elseif cmd == "journal" then
+        ns.Journal.Toggle()
     elseif cmd == "search" or cmd == "recherche" then
         ns.Search.Open()
     elseif cmd == "stats" then
@@ -164,6 +166,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         db.sources = db.sources or {}
         db.state = db.state or {}     -- temporary states (movie sound mode, interact settings)
         db.catches = db.catches or {} -- fishing log (loot statistics, v0.3)
+        db.stats = db.stats or { casts = 0, zoneCasts = {} } -- casts counted since 0.3
         db.settings.panel.lines = CopyDefaults(ns.DEFAULTS.panel.lines, db.settings.panel.lines)
         ns.db = db
         ns.Migrate(db)

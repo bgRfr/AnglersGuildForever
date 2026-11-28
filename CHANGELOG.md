@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 - 2026-11-28
+
+Le butin : fiche des spots, journal de pêche, liste des spots, recherche par butin.
+
+- **Fiche du spot** (clic gauche sur un cercle, ou menu → "Voir le butin de ce spot") :
+  onglets Poisson / Débris / Autres avec leur % d'apparition, butin pêché dans cette catégorie
+  (icône, nom en couleur de qualité, barre et %), badge "exclusif", filtres de compétence et d'appât,
+  "Aucun filtre", "Vue simple", "Ce spot" ou "Tous les bancs de ce type", infobulle, Maj + clic = lien.
+- **Journal de pêche** (bouton 📖 du panneau ou `/os journal`) : Cette session, Depuis toujours,
+  Zones, Meilleurs spots (clic = carte), Paramètres, bouton MODE PÊCHE ON/OFF.
+- **Onglet Données** : liste de tous les spots (zone, coordonnées, type, statut, butin le plus rare),
+  triable par colonne, molette pour défiler, clic = carte.
+- **Recherche par butin** : tapez un poisson ou un objet, les zones où il a été pêché sont classées
+  par % de chance. Filtre de compétence maximale actif.
+- **Panneau** : ligne Banc "Banc de poissons (bouches-noires huileux)" et nouvelle ligne **Quota**
+  "3 / ~6" (rouge au début du banc, orange au milieu, vert vers la fin).
+- Les lancers sont comptés (total et par zone) pour le journal.
+
 ## 0.2.4 - 2026-11-28
 
 Retours du test de la 0.2.3.

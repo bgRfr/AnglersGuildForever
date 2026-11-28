@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -353,6 +353,38 @@ function GetCVarBool() return true end
 check(F.ActingEdge(true) and not F.ActingEdge(false), "act on key down")
 function GetCVarBool() return false end
 check(F.ActingEdge(false) and not F.ActingEdge(true), "act on key up")
+
+-- 0.3: loot statistics
+local Lo = ns.Loot
+local sp = ns.db.spots[D.current.spotId]
+ns.db.catches = {
+    { t = 1, i = 100, n = 1, sp = sp.id, pn = sp.tname, f = "fish", sk = 260, lu = 6530 },
+    { t = 2, i = 100, n = 1, sp = sp.id, pn = sp.tname, f = "fish", sk = 260 },
+    { t = 3, i = 200, n = 1, sp = sp.id, pn = sp.tname, f = "fish", sk = 140, lu = 6530 },
+    { t = 4, i = 300, n = 1, sp = sp.id, pn = sp.tname, f = "debris", sk = 260 },
+    { t = 5, i = 100, n = 1, sp = "other", pn = sp.tname, f = "fish", sk = 300 },
+    { t = 6, i = 400, n = 1, m = 1446, f = "fish" },
+}
+local items, total, avg, lurePct = Lo.Items({ scope = "spot", spot = sp, fam = "fish" })
+check(total == 3 and items[1].id == 100 and math.floor(items[1].pct + 0.5) == 67 and avg == 220 and lurePct == 67, "loot of a spot, fish tab")
+items, total = Lo.Items({ scope = "spot", spot = sp, fam = "debris" })
+check(total == 1 and items[1].id == 300, "debris tab only shows debris catches")
+items, total = Lo.Items({ scope = "type", spot = sp, fam = "fish" })
+check(total == 4, "all pools of this type")
+items, total = Lo.Items({ scope = "spot", spot = sp, fam = "fish", brackets = { b3 = true } })
+check(total == 2, "skill filter 225-299")
+items, total = Lo.Items({ scope = "spot", spot = sp, fam = "fish", lure = "without" })
+check(total == 1, "lure filter")
+check(Lo.IsExclusive(300, "debris") and not Lo.IsExclusive(100, "debris"), "exclusive items")
+check(#Lo.Group(ns.db.catches) == 4, "journal grouping")
+local zones = Lo.Zones()
+check(#zones == 1 and zones[1].catches == 1, "zones")
+check(#Lo.BestSpots() == 1 and Lo.BestSpots()[1].catches == 4, "best spots")
+C_Item.GetItemNameByID = function(id) return ({ [100] = "Lutjan rayé", [200] = "Truite", [300] = "Malle", [400] = "Botte" })[id] end
+local pct = Lo.ItemShareOnSpot(sp, "lutjan")
+check(pct and math.floor(pct + 0.5) == 50, "search by loot: share on the spot")
+local res = ns.Search.Run({ query = "lutjan", fams = { fish = true, debris = true, other = true } })
+check(#res >= 1 and res[1].best and math.floor(res[1].best + 0.5) == 50, "search by loot finds the spot")
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

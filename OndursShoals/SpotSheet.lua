@@ -1,0 +1,251 @@
+-- Ondur's Shoals - spot sheet: loot obtained on a spot, by category, with filters
+-- Opened with a left-click on a circle, or the circle menu "See the loot of this spot".
+local ADDON, ns = ...
+local L = ns.L
+local Loot, Data = ns.Loot, ns.Data
+
+local Sheet = {}
+ns.SpotSheet = Sheet
+
+local ACCENT = { 0.35, 0.75, 1.0 }
+local WIDTH, ROWS = 470, 10
+local win, rows = nil, {}
+local state = {
+    spot = nil, fam = "fish", scope = "spot", simple = false,
+    brackets = { b1 = true, b2 = true, b3 = true, b4 = true }, lureWith = true, lureWithout = true,
+}
+
+local function Label(parent, text, template)
+    local fs = parent:CreateFontString(nil, "ARTWORK", template or "GameFontHighlight")
+    fs:SetText(text or "")
+    fs:SetJustifyH("LEFT")
+    return fs
+end
+
+local function SmallCheck(parent, text, onClick)
+    local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    cb:SetSize(20, 20)
+    cb.label = Label(parent, text, "GameFontHighlightSmall")
+    cb.label:SetPoint("LEFT", cb, "RIGHT", 1, 0)
+    cb:SetScript("OnClick", onClick)
+    return cb
+end
+
+local Refresh
+
+local function Filter()
+    local all = true
+    for _, b in ipairs(Loot.BRACKETS) do if not state.brackets[b.key] then all = false end end
+    local lure
+    if state.lureWith and not state.lureWithout then lure = "with" end
+    if state.lureWithout and not state.lureWith then lure = "without" end
+    return { scope = state.scope, spot = state.spot, fam = state.fam,
+             brackets = (not all) and state.brackets or nil, lure = lure }
+end
+
+local function CreateRow(i)
+    local r = CreateFrame("Button", nil, win)
+    r:SetSize(WIDTH - 32, 22)
+    r:SetPoint("TOPLEFT", 16, -202 - (i - 1) * 23)
+    local bg = r:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.04 or 0)
+    local hl = r:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.12)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(20, 20)
+    r.icon:SetPoint("LEFT", 2, 0)
+    r.name = Label(r, "")
+    r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
+    r.name:SetWidth(210)
+    r.name:SetWordWrap(false)
+    r.star = Label(r, "", "GameFontNormalSmall")
+    r.star:SetPoint("LEFT", r.name, "RIGHT", 2, 0)
+    r.barBg = r:CreateTexture(nil, "ARTWORK")
+    r.barBg:SetColorTexture(1, 1, 1, 0.08)
+    r.barBg:SetSize(110, 8)
+    r.barBg:SetPoint("RIGHT", -56, 0)
+    r.bar = r:CreateTexture(nil, "OVERLAY")
+    r.bar:SetPoint("LEFT", r.barBg, "LEFT")
+    r.bar:SetHeight(8)
+    r.pct = Label(r, "", "GameFontHighlightSmall")
+    r.pct:SetPoint("RIGHT", -6, 0)
+    r:SetScript("OnEnter", function(self)
+        if not self.itemID then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetItemByID(self.itemID)
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    r:SetScript("OnClick", function(self)
+        if self.itemID and IsShiftKeyDown() then
+            local link = Loot.Link(self.itemID)
+            if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+        end
+    end)
+    rows[i] = r
+    return r
+end
+
+local function Build()
+    win = CreateFrame("Frame", "OndursShoalsSpotSheet", UIParent, "BackdropTemplate")
+    win:SetSize(WIDTH, 470)
+    win:SetPoint("CENTER", 200, 20)
+    win:SetFrameStrata("DIALOG")
+    win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    win:SetBackdropColor(0.05, 0.06, 0.08, 0.96)
+    win:SetBackdropBorderColor(0.25, 0.30, 0.36, 1)
+    win:EnableMouse(true)
+    win:SetMovable(true)
+    win:SetClampedToScreen(true)
+    win:RegisterForDrag("LeftButton")
+    win:SetScript("OnDragStart", win.StartMoving)
+    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    table.insert(UISpecialFrames, "OndursShoalsSpotSheet")
+
+    win.title = Label(win, "", "GameFontNormalLarge")
+    win.title:SetPoint("TOPLEFT", 14, -12)
+    win.title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
+    win.sub = Label(win, "", "GameFontHighlightSmall")
+    win.sub:SetPoint("TOPLEFT", 14, -32)
+    local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -2, -2)
+
+    -- category tabs with their % of appearance on the spot
+    win.tabs = {}
+    for i, fam in ipairs(ns.FAMILIES) do
+        local t = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+        t:SetSize(140, 24)
+        t:SetPoint("TOPLEFT", 16 + (i - 1) * 148, -56)
+        t:SetText(L["FAM_" .. fam])
+        t:SetScript("OnClick", function() state.fam = fam; Refresh() end)
+        t.pct = Label(win, "", "GameFontHighlightSmall")
+        t.pct:SetPoint("TOP", t, "BOTTOM", 0, -2)
+        win.tabs[fam] = t
+    end
+
+    -- filters
+    local fl = Label(win, L.SHEET_SKILL, "GameFontNormalSmall")
+    fl:SetPoint("TOPLEFT", 16, -104)
+    local prev
+    for _, b in ipairs(Loot.BRACKETS) do
+        local cb = SmallCheck(win, b.label, function(self) state.brackets[b.key] = self:GetChecked() and true or false; Refresh() end)
+        if prev then cb:SetPoint("LEFT", prev.label, "RIGHT", 8, 0) else cb:SetPoint("LEFT", fl, "RIGHT", 6, 0) end
+        cb.key = b.key
+        prev = cb
+        win["br_" .. b.key] = cb
+    end
+    local ll = Label(win, L.SHEET_LURE, "GameFontNormalSmall")
+    ll:SetPoint("TOPLEFT", 16, -128)
+    win.lureWith = SmallCheck(win, L.SHEET_WITH, function(self) state.lureWith = self:GetChecked() and true or false; Refresh() end)
+    win.lureWith:SetPoint("LEFT", ll, "RIGHT", 6, 0)
+    win.lureWithout = SmallCheck(win, L.SHEET_WITHOUT, function(self) state.lureWithout = self:GetChecked() and true or false; Refresh() end)
+    win.lureWithout:SetPoint("LEFT", win.lureWith.label, "RIGHT", 8, 0)
+    local none = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    none:SetSize(110, 20)
+    none:SetPoint("LEFT", win.lureWithout.label, "RIGHT", 14, 0)
+    none:SetText(L.SHEET_NO_FILTER)
+    none:SetScript("OnClick", function()
+        for k in pairs(state.brackets) do state.brackets[k] = true end
+        state.lureWith, state.lureWithout = true, true
+        Refresh()
+    end)
+
+    -- scope + simple view
+    win.scopeSpot = SmallCheck(win, L.SHEET_THIS_SPOT, function() state.scope = "spot"; Refresh() end)
+    win.scopeSpot:SetPoint("TOPLEFT", 14, -150)
+    win.scopeType = SmallCheck(win, L.SHEET_ALL_TYPE, function() state.scope = "type"; Refresh() end)
+    win.scopeType:SetPoint("LEFT", win.scopeSpot.label, "RIGHT", 12, 0)
+    win.simple = SmallCheck(win, L.SHEET_SIMPLE, function(self) state.simple = self:GetChecked() and true or false; Refresh() end)
+    win.simple:SetPoint("LEFT", win.scopeType.label, "RIGHT", 16, 0)
+
+    local line = win:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35)
+    line:SetSize(WIDTH - 32, 1)
+    line:SetPoint("TOPLEFT", 16, -178)
+    win.header = Label(win, L.SHEET_LOOT, "GameFontNormalSmall")
+    win.header:SetPoint("TOPLEFT", 18, -184)
+
+    win.empty = Label(win, "", "GameFontDisable")
+    win.empty:SetPoint("TOPLEFT", 24, -214)
+    win.empty:SetWidth(WIDTH - 48)
+    win.empty:SetWordWrap(true)
+    win.footer = Label(win, "", "GameFontHighlightSmall")
+    win.footer:SetPoint("BOTTOMLEFT", 16, 14)
+    win.footer:SetWidth(WIDTH - 32)
+end
+
+Refresh = function()
+    if not (win and state.spot) then return end
+    local spot = state.spot
+    local title = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
+    win.title:SetText(title)
+    win.sub:SetText(("%s  %.1f, %.1f  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
+        L["STATUS_" .. Data.Status(spot)]))
+
+    local share = Loot.FamilyShare(spot)
+    for fam, t in pairs(win.tabs) do
+        if fam == state.fam then t:LockHighlight(); t:SetAlpha(1) else t:UnlockHighlight(); t:SetAlpha(share[fam] > 0 and 0.85 or 0.45) end
+        t.pct:SetText(L.SHEET_SEEN_PCT:format(share[fam]))
+    end
+    for _, b in ipairs(Loot.BRACKETS) do win["br_" .. b.key]:SetChecked(state.brackets[b.key]) end
+    win.lureWith:SetChecked(state.lureWith)
+    win.lureWithout:SetChecked(state.lureWithout)
+    win.scopeSpot:SetChecked(state.scope == "spot")
+    win.scopeType:SetChecked(state.scope == "type")
+    win.simple:SetChecked(state.simple)
+
+    local items, total, avgSkill, lurePct = Loot.Items(Filter())
+    local families = Loot.ItemFamilies()
+    local low = total < Loot.LOW_DATA
+    for i = 1, ROWS do
+        local r = rows[i] or CreateRow(i)
+        local it = items[i]
+        if it then
+            r.itemID = it.id
+            r.icon:SetTexture(ns.Fishing.ItemIcon(it.id))
+            r.name:SetText(Loot.ColoredName(it.id))
+            r.star:SetText(Loot.IsExclusive(it.id, state.fam, families) and ("|cffffd100* " .. L.SHEET_EXCLUSIVE .. "|r") or "")
+            if state.simple then
+                r.bar:Hide(); r.barBg:Hide(); r.pct:SetText("")
+            else
+                r.barBg:Show(); r.bar:Show()
+                r.bar:SetWidth(math.max(1, 110 * it.pct / 100))
+                if low then r.bar:SetColorTexture(0.5, 0.5, 0.5, 0.8) else r.bar:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.9) end
+                r.pct:SetText((low and "|cff888888" or "|cffffffff") .. ("%d %%"):format(math.floor(it.pct + 0.5)) .. "|r")
+            end
+            r:Show()
+        else
+            r.itemID = nil
+            r:Hide()
+        end
+    end
+    if total == 0 then
+        win.empty:SetText(L.SHEET_EMPTY)
+        win.empty:Show()
+    else
+        win.empty:Hide()
+    end
+    local foot = L.SHEET_FOOTER:format(ns.Plural(total, "N_CATCH", "N_CATCHES"), avgSkill or "—", lurePct)
+    if low and total > 0 then foot = foot .. "  |cff888888" .. L.SHEET_LOW .. "|r" end
+    if #items > ROWS then foot = foot .. "  " .. L.SHEET_MORE:format(#items - ROWS) end
+    win.footer:SetText(foot)
+end
+
+function Sheet.Open(spot)
+    if not spot then return end
+    if not win then Build() end
+    state.spot = spot
+    -- open on the category last seen on this spot
+    state.fam = spot.fam or "fish"
+    win:Show()
+    Refresh()
+end
+
+ns.On("FISHING_UPDATE", function() if win and win:IsShown() then Refresh() end end)
+ns.On("REFRESH", function()
+    if win and win:IsShown() then
+        if state.spot and not ns.db.spots[state.spot.id] then win:Hide() else Refresh() end
+    end
+end)

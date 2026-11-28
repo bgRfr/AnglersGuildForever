@@ -405,6 +405,13 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
         if pendingBinding then F.ApplyBinding() end
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" and unit == "player" and IsFishingSpell(spellID) then
         F.session.casts = F.session.casts + 1
+        local st = ns.db.stats
+        st.casts = (st.casts or 0) + 1
+        local zone = ns.Geo.PlayerPos()
+        if zone then
+            st.zoneCasts = st.zoneCasts or {}
+            st.zoneCasts[zone] = (st.zoneCasts[zone] or 0) + 1
+        end
         Touch()
         ApplyInteractCVars()
         F.ApplyBinding()

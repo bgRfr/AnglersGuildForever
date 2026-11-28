@@ -11,7 +11,7 @@ local frame, rows = nil, {}
 local lastActivity = 0
 local keyAt, shownBeforeKey = 0, false
 local ACCENT = { 0.35, 0.75, 1.0 }
-local LINES = { "skill", "lure", "pool", "catch", "session", "pace" }
+local LINES = { "skill", "lure", "pool", "quota", "catch", "session", "pace" }
 local WIDTH = 300
 local VALUE_X = 84
 local VALUE_W = WIDTH - VALUE_X - 26 -- long texts wrap on two lines (the panel grows in height)
@@ -52,10 +52,40 @@ function VALUES.lure()
     return ("|cff%s%s|r  |cff9aa4ae%s|r"):format(color, FormatClock(left), name)
 end
 
+-- "🐟 Banc de poissons  (bouches-noires huileux)": family first, species in grey
+local GLYPH = { fish = "glyph_fish", debris = "glyph_debris", other = "glyph_other" }
+local PREFIXES = { "banc de ", "banc d'", "school of ", "swarm of " }
+
+function Panel.PoolLabel(fam, name)
+    fam = fam or "fish"
+    local icon = ("|T%s%s:13:13:0:0:32:32:0:32:0:32:120:200:255|t"):format(ns.MEDIA, GLYPH[fam] or GLYPH.other)
+    local text = icon .. " " .. L["FAM_" .. fam .. "_LONG"]
+    if name then
+        local species = name
+        local low = name:lower()
+        for _, p in ipairs(PREFIXES) do
+            if low:sub(1, #p) == p then species = name:sub(#p + 1) break end
+        end
+        text = text .. "  |cff9aa4ae(" .. species:lower() .. ")|r"
+    end
+    return text
+end
+
 function VALUES.pool()
-    -- filled by the automatic detection (v0.2b)
-    if Panel.poolText then return Panel.poolText end
-    return "|cff888888—|r"
+    local cur = ns.Detection and ns.Detection.current
+    if not cur then return "|cff9aa4ae" .. L.PANEL_OPEN_WATER .. "|r" end
+    return Panel.PoolLabel(cur.fam, cur.name)
+end
+
+-- "3 / ~6": red at the start of the pool, orange in the middle, green towards the end
+function VALUES.quota()
+    local D = ns.Detection
+    local cur = D and D.current
+    if not cur then return "|cff888888—|r" end
+    local expected = D.ExpectedFor(cur)
+    local ratio = cur.catches / math.max(1, expected)
+    local color = ratio < 0.45 and "ff4433" or (ratio < 0.8 and "ffaa33" or "33ff55")
+    return ("|cff%s%d|r |cff9aa4ae/ ~%d|r"):format(color, cur.catches, expected)
 end
 
 -- last catch: icon + name in its quality colour
@@ -247,11 +277,11 @@ local function Build()
 
     local book = IconButton(frame, ns.MEDIA .. "book", 18)
     book:SetPoint("RIGHT", speaker, "LEFT", -8, 0)
-    book.icon:SetVertexColor(0.5, 0.52, 0.56)
+    book.icon:SetVertexColor(0.75, 0.78, 0.82)
+    book:SetScript("OnClick", function() ns.Journal.Toggle() end)
     book:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(L.PANEL_JOURNAL, 1, 1, 1)
-        GameTooltip:AddLine(L.SOON, 1, 0.82, 0)
         GameTooltip:Show()
     end)
     book:SetScript("OnLeave", function() GameTooltip:Hide() end)

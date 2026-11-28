@@ -367,11 +367,11 @@ local function BuildFishing(p)
         function() return pn().alpha end, function(v) pn().alpha = v end)
     local lines = Text(p, L.OPT_PANEL_LINES, x + 4, y, "GameFontNormal")
     y = y - 20
-    for i, key in ipairs({ "skill", "lure", "pool", "catch", "session", "pace" }) do
+    for i, key in ipairs({ "skill", "lure", "pool", "quota", "catch", "session", "pace" }) do
         local col = (i - 1) % 2
         Check(p, L["PANEL_" .. key:upper()], x + col * 150, y,
             function() return pn().lines[key] end, function(v) pn().lines[key] = v end)
-        if col == 1 then y = y - 28 end
+        if col == 1 or i == 7 then y = y - 28 end
     end
     y = Button(p, L.OPT_PANEL_SHOW, x, y - 4, 200, function() ns.Panel.Toggle() end)
     Button(p, L.OPT_RESET_POSITION, x, y, 200, function() ns.Panel.ResetPosition() end)
@@ -388,7 +388,120 @@ local function BuildData(p)
             ns.Plural(c.total, "N_SPOT", "N_SPOTS"), ns.Plural(c.players, "N_PLAYER", "N_PLAYERS")))
         detail:SetText(L.DATA_DETAIL:format(c.created, c.imported, c.mine, c.deleted))
     end)
-    y = y - 60
+    y = y - 54
+
+    -- list of every spot: zone, coordinates, type, status, rarest loot (click = map)
+    local NROWS, offset = 8, 0
+    local sortKey, sortDesc = "zone", false
+    local SCOLS = {
+        { key = "zone", label = L.SL_ZONE, x = 4, w = 130 },
+        { key = "coord", label = L.SL_COORD, x = 138, w = 74 },
+        { key = "type", label = L.SL_TYPE, x = 214, w = 170 },
+        { key = "status", label = L.SL_STATUS, x = 388, w = 100 },
+        { key = "rare", label = L.SL_RARE, x = 490, w = 140 },
+    }
+    local listFrame = CreateFrame("Frame", nil, p)
+    listFrame:SetPoint("TOPLEFT", x, y)
+    listFrame:SetSize(640, 18 + NROWS * 20)
+    local spotRows, sorted = {}, {}
+    local RefreshList
+    for _, c in ipairs(SCOLS) do
+        local h = CreateFrame("Button", nil, listFrame)
+        h:SetSize(c.w, 16)
+        h:SetPoint("TOPLEFT", c.x, 0)
+        h.text = h:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        h.text:SetPoint("LEFT")
+        h.text:SetText(c.label)
+        h:SetScript("OnClick", function()
+            if sortKey == c.key then sortDesc = not sortDesc else sortKey, sortDesc = c.key, false end
+            RefreshList()
+        end)
+    end
+    local STATUS_ORDER = { fished = 1, manual = 2, unverified = 3, low = 4, deleted = 5 }
+    local function SortValue(s, key)
+        if key == "zone" then return Data.ZoneName(s.m) end
+        if key == "coord" then return s.x end
+        if key == "type" then return s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"] end
+        if key == "status" then return STATUS_ORDER[Data.Status(s)] or 9 end
+        if key == "rare" then return -(ns.Loot.Quality(ns.Loot.RarestOnSpot(s) or 0) or -1) end
+    end
+    for i = 1, NROWS do
+        local r = CreateFrame("Button", nil, listFrame)
+        r:SetSize(640, 20)
+        r:SetPoint("TOPLEFT", 0, -18 - (i - 1) * 20)
+        local bg = r:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.04 or 0)
+        local hl = r:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(0.35, 0.75, 1, 0.12)
+        r.cells = {}
+        for k, c in ipairs(SCOLS) do
+            local fs = r:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+            fs:SetPoint("LEFT", c.x, 0)
+            fs:SetWidth(c.w)
+            fs:SetJustifyH("LEFT")
+            fs:SetWordWrap(false)
+            r.cells[k] = fs
+        end
+        r:SetScript("OnClick", function(self)
+            local spot = self.spot
+            if not spot then return end
+            ns.Search.Apply(Data.ZoneName(spot.m), { [spot.id] = true })
+            if not WorldMapFrame:IsShown() then
+                if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, WorldMapFrame) end
+            end
+            pcall(WorldMapFrame.SetMapID, WorldMapFrame, spot.m)
+        end)
+        r:SetScript("OnEnter", function(self)
+            if not self.spot then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            if self.rare then GameTooltip:SetItemByID(self.rare) else ns.Look.TooltipLines(GameTooltip, self.spot, false) end
+            GameTooltip:AddLine(L.J_CLICK_MAP, 0.4, 0.8, 1)
+            GameTooltip:Show()
+        end)
+        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        spotRows[i] = r
+    end
+    local listEmpty = Text(listFrame, L.SL_EMPTY, 8, -26, "GameFontDisable")
+    local scrollHint = Text(listFrame, "", 4, -18 - NROWS * 20 - 2, "GameFontDisableSmall")
+    listFrame:EnableMouseWheel(true)
+    listFrame:SetScript("OnMouseWheel", function(_, delta)
+        offset = math.max(0, math.min(math.max(0, #sorted - NROWS), offset - delta * 3))
+        RefreshList()
+    end)
+    RefreshList = function()
+        sorted = {}
+        for _, s in Data.All() do table.insert(sorted, s) end
+        table.sort(sorted, function(a, b)
+            local va, vb = SortValue(a, sortKey), SortValue(b, sortKey)
+            if va == vb then return a.id < b.id end
+            if sortDesc then return va > vb end
+            return va < vb
+        end)
+        offset = math.min(offset, math.max(0, #sorted - NROWS))
+        for i, r in ipairs(spotRows) do
+            local s = sorted[offset + i]
+            if s then
+                local status = Data.Status(s)
+                local rare = ns.Loot.RarestOnSpot(s)
+                r.spot, r.rare = s, rare
+                r.cells[1]:SetText(Data.ZoneName(s.m))
+                r.cells[2]:SetText(("%.1f, %.1f"):format(s.x * 100, s.y * 100))
+                r.cells[3]:SetText(s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"])
+                r.cells[4]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
+                r.cells[5]:SetText(rare and ns.Loot.ColoredName(rare) or "|cff888888—|r")
+                r:Show()
+            else
+                r.spot, r.rare = nil, nil
+                r:Hide()
+            end
+        end
+        listEmpty:SetShown(#sorted == 0)
+        scrollHint:SetText(#sorted > NROWS and L.SL_SCROLL:format(offset + 1, math.min(#sorted, offset + NROWS), #sorted) or "")
+    end
+    table.insert(refreshers, RefreshList)
+    y = y - 18 - NROWS * 20 - 24
 
     local _, imp = Button(p, L.DATA_IMPORT, x, y, 150)
     imp:Disable()

@@ -24,14 +24,19 @@ function Search.Match(spot, crit)
     local hay = table.concat({
         lower(spot.tname), lower(L["FAM_" .. fam]), lower(L["FAM_" .. fam .. "_LONG"]), lower(Data.ZoneName(spot.m)),
     }, " ")
-    return hay:find(q, 1, true) ~= nil
+    if hay:find(q, 1, true) then return true end
+    -- search by loot: an item with this name was fished on the spot
+    local pct = ns.Loot and ns.Loot.ItemShareOnSpot(spot, q, crit.maxSkill)
+    if pct then return true, pct end
+    return false
 end
 
 -- Results grouped by zone: { { mapID, name, count, ids = {} }, ... }
 function Search.Run(crit)
     local byMap = {}
     for id, spot in Data.All() do
-        if Search.Match(spot, crit) then
+        local ok, pct = Search.Match(spot, crit)
+        if ok then
             local g = byMap[spot.m]
             if not g then
                 g = { mapID = spot.m, name = Data.ZoneName(spot.m), count = 0, ids = {} }
@@ -39,11 +44,13 @@ function Search.Run(crit)
             end
             g.count = g.count + 1
             g.ids[id] = true
+            if pct and (not g.best or pct > g.best) then g.best = pct end
         end
     end
     local list = {}
     for _, g in pairs(byMap) do table.insert(list, g) end
     table.sort(list, function(a, b)
+        if (a.best or 0) ~= (b.best or 0) then return (a.best or 0) > (b.best or 0) end -- loot: best chance first
         if a.count ~= b.count then return a.count > b.count end
         return a.name < b.name
     end)
@@ -178,7 +185,9 @@ RefreshResults = function()
         local row = rows[i] or CreateRow(i)
         row.index = i
         row.name:SetText(g.name)
-        row.count:SetText(ns.Plural(g.count, "N_SPOT", "N_SPOTS"))
+        local txt = ns.Plural(g.count, "N_SPOT", "N_SPOTS")
+        if g.best then txt = txt .. "  |cff33ff55" .. L.SEARCH_CHANCE:format(math.floor(g.best + 0.5)) .. "|r" end
+        row.count:SetText(txt)
         row:Show()
         total = total + g.count
     end
@@ -195,7 +204,7 @@ end
 
 local function BuildWindow()
     win = CreateFrame("Frame", "OndursShoalsSearchFrame", UIParent, "BackdropTemplate")
-    win:SetSize(470, 470)
+    win:SetSize(500, 470)
     win:SetPoint("CENTER", 0, 40)
     win:SetFrameStrata("DIALOG")
     win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -235,7 +244,7 @@ local function BuildWindow()
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     win.box = box
-    local loot = Label(win, L.SEARCH_LOOT_SOON, "GameFontDisableSmall")
+    local loot = Label(win, L.SEARCH_LOOT_HINT, "GameFontDisableSmall")
     loot:SetPoint("TOPLEFT", box, "BOTTOMLEFT", -4, -4)
 
     -- types
@@ -274,11 +283,21 @@ local function BuildWindow()
     local skill = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     skill:SetSize(130, 22)
     skill:SetPoint("LEFT", zoneBtn, "RIGHT", 10, 0)
-    skill:SetText(L.SEARCH_SKILL)
-    skill:Disable()
-    skill:SetMotionScriptsWhileDisabled(true)
-    skill.soonText = L.SOON_SKILL
-    SoonTooltip(skill)
+    local function SkillText()
+        return crit.maxSkill and L.SEARCH_SKILL_MAX:format(crit.maxSkill) or L.SEARCH_SKILL
+    end
+    skill:SetText(SkillText())
+    skill:SetScript("OnClick", function(self)
+        if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+        MenuUtil.CreateContextMenu(self, function(_, root)
+            root:CreateRadio(L.SEARCH_SKILL_ANY, function() return crit.maxSkill == nil end,
+                function() crit.maxSkill = nil; skill:SetText(SkillText()); RefreshResults() end)
+            for _, v in ipairs({ 75, 150, 225, 300, 375 }) do
+                root:CreateRadio(L.SEARCH_SKILL_MAX:format(v), function() return crit.maxSkill == v end,
+                    function() crit.maxSkill = v; skill:SetText(SkillText()); RefreshResults() end)
+            end
+        end)
+    end)
 
     -- options
     local mine = SmallCheck(win, L.SEARCH_MINE, function(self)

@@ -346,6 +346,8 @@ function D.OnFishingLoot()
     return cur
 end
 
+function D.ExpectedFor(pool) return D.ExpectedCatches(StatKey(pool)) end
+
 ---------------------------------------------------------------------------
 -- Panel line "Pool": "Banc de lutjans · 3 fished · ~2 left"
 ---------------------------------------------------------------------------

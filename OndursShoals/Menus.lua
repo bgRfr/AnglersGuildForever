@@ -33,9 +33,8 @@ local function FamName(fam) return L["FAM_" .. fam] end
 -- Actions for one spot, added to a menu (or a sub-menu)
 local function AddSpotActions(root, spot)
     local status = Data.Status(spot)
-    -- loot of this spot: the spot sheet arrives in v0.3
-    local loot = root:CreateButton("|cff888888" .. L.M_LOOT .. "|r", function() end)
-    if loot and loot.SetEnabled then pcall(loot.SetEnabled, loot, false) end
+    -- loot of this spot: the spot sheet
+    root:CreateButton("|cff66ccff" .. L.M_LOOT .. "|r", function() ns.SpotSheet.Open(spot) end)
     if status == "deleted" then
         root:CreateButton(L.M_RESTORE, function() Data.Restore(spot) end)
     else

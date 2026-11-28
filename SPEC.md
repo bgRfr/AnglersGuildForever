@@ -144,6 +144,8 @@ le flotteur (17 m devant) tombe à moins de 30 m du banc visé (80 m s'il est ap
   termine la session.
 - Ligne **Prise** du panneau : icône + nom de la dernière prise (couleur de qualité, infobulle).
   Les textes longs passent sur deux lignes (largeur fixe 300, le panneau grandit en hauteur).
+- **Ligne Banc** : "🐟 Banc de poissons (bouches-noires huileux)" (famille puis espèce en gris).
+  **Ligne Quota** : "3 / ~6", couleur en proportion du total estimé (rouge < 45 %, orange < 80 %, vert au-delà).
 - **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail du bonus réel canne + appât
   + **"+N" vert = points gagnés pendant la session**), Appât (temps restant, icône pour changer d'appât),
   Banc (type + compteur), Session (lancers, prises, %), Rythme (par heure, temps de pêche).
@@ -233,6 +235,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.3.0 | Fiche du spot (butin par catégorie, filtres), journal, liste des spots, recherche par butin, lignes Banc + Quota |
 | 0.2.4 | Fenêtre d'appâts qui reste ouverte, doublons fusionnés, menu direct, ligne Prise, +N lvl, ↺ rouge, session par zone |
 | 0.2.3 | Plan B : flotteur ignoré + nettoyage, banc repéré au survol, "X pêchés · reste ~Y" |
 | 0.2.2 | Prises avec ramassage auto, choix d'appât à chaque fois (+ "se souvenir"), session sauvegardée, ↺, +N |

@@ -126,6 +126,7 @@ function Pin:OnMouseEnter()
     if self.mode == "dot" then
         GameTooltip:AddLine(L.HINT_LEFT_DOT, 0.4, 0.8, 1)
     end
+    if self.mode ~= "dot" then GameTooltip:AddLine(L.HINT_SHEET, 0.4, 0.8, 1) end
     GameTooltip:AddLine(L.HINT_RIGHT, 0.4, 0.8, 1)
     GameTooltip:AddLine(L.HINT_ADD, 0.6, 0.6, 0.6)
     GameTooltip:Show()
@@ -172,6 +173,8 @@ function Pin:HandleClick(button)
         if x then ns.Menus.AddHereMenu(map, map:GetMapID(), x, y) end
     elseif button == "LeftButton" and self.mode == "dot" then
         self:GetMap():SetMapID(self.spot.m)
+    elseif button == "LeftButton" then
+        ns.SpotSheet.Open(self.spot)
     end
 end
 function Pin:OnMouseUp(button, upInside)
