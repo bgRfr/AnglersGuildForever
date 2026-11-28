@@ -71,10 +71,11 @@ function Panel.PoolLabel(fam, name)
     return text
 end
 
+-- "Type": only the family (the species is already in the "Catch" line)
 function VALUES.pool()
     local cur = ns.Detection and ns.Detection.current
     if not cur then return "|cff9aa4ae" .. L.PANEL_OPEN_WATER .. "|r" end
-    return Panel.PoolLabel(cur.fam, cur.name)
+    return Panel.PoolLabel(cur.fam, nil)
 end
 
 -- "3 / ~6": red at the start of the pool, orange in the middle, green towards the end
@@ -83,8 +84,9 @@ function VALUES.quota()
     local cur = D and D.current
     if not cur then return "|cff888888—|r" end
     local expected = D.ExpectedFor(cur)
+    -- green at the start of the pool, orange in the middle, red near the end
     local ratio = cur.catches / math.max(1, expected)
-    local color = ratio < 0.45 and "ff4433" or (ratio < 0.8 and "ffaa33" or "33ff55")
+    local color = ratio < 0.45 and "33ff55" or (ratio < 0.8 and "ffaa33" or "ff4433")
     return ("|cff%s%d|r |cff9aa4ae/ ~%d|r"):format(color, cur.catches, expected)
 end
 
@@ -317,6 +319,18 @@ local function Build()
     end)
     catchHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
     rows.catch.hover = catchHover
+
+    -- click on the "Type" line: in the pool <-> open water (when the addon is wrong)
+    local poolClick = CreateFrame("Button", nil, frame)
+    poolClick:SetScript("OnClick", function() if ns.Detection then ns.Detection.ToggleInPool() end end)
+    poolClick:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.PANEL_TYPE_TT, 1, 1, 1)
+        GameTooltip:AddLine(L.PANEL_TYPE_TT2, 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    poolClick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    rows.pool.hover = poolClick
 
     local elapsed = 0
     frame:SetScript("OnUpdate", function(_, dt)

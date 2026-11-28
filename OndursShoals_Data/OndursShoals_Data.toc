@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Ondur's Shoals - Data
+## Notes: Known fishing pool spawn points (community data) for Ondur's Shoals. Optional.
+## Notes-frFR: Emplacements connus des bancs de pêche (données communautaires) pour Ondur's Shoals. Optionnel.
+## Author: bgR (data: VMaNGOS project)
+## Version: 1
+## X-License: GPL-2.0 (data from VMaNGOS)
+## Category: Map
+## Dependencies: OndursShoals
+## IconTexture: Interface\AddOns\OndursShoals\Media\logo
+
+PoolData.lua

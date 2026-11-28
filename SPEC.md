@@ -215,6 +215,14 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 
 ## 10. Données pré-remplies (v0.4)
 
+**Fait en 0.4.0** : module séparé `OndursShoals_Data` (licence GPL-2.0, crédits VMaNGOS), généré par
+`tools/extract_pools.py` à partir des migrations SQL de VMaNGOS (la base CMaNGOS classic-db n'avait que
+134 bancs, surtout d'événement). 513 emplacements (bancs d'événement et d'instance exclus), chacun avec
+ses types possibles. Import au chargement : coordonnées du monde converties avec
+C_Map.GetMapPosFromWorldPos (ordre des axes vérifié sur un point connu à Comté-de-l'Or), source
+"prefill" ("Base communautaire"), spots "à confirmer", fusion avec mes spots à moins de 15 m,
+pas de réimport automatique si la source a été supprimée (bouton "Réimporter").
+
 - Bases de données Vanilla open source (positions et nombre max actif par zone) : vérifier la licence avant usage.
 - Wowhead : consultation seulement (leurs conditions interdisent l'aspiration).
 - Ne rien copier de GatherMate2 / GatherMate2_Data (licence ARR). Lecture possible de sa base en direct si installé.
@@ -235,6 +243,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.4.0 | Base communautaire (513 bancs connus, module séparé GPL), quota ~15 qui suit, ligne Type + interrupteur, recherche par cercle, colonne A, appât par objet |
 | 0.3.0 | Fiche du spot (butin par catégorie, filtres), journal, liste des spots, recherche par butin, lignes Banc + Quota |
 | 0.2.4 | Fenêtre d'appâts qui reste ouverte, doublons fusionnés, menu direct, ligne Prise, +N lvl, ↺ rouge, session par zone |
 | 0.2.3 | Plan B : flotteur ignoré + nettoyage, banc repéré au survol, "X pêchés · reste ~Y" |

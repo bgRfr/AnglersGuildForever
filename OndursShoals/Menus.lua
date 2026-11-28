@@ -34,7 +34,8 @@ local function FamName(fam) return L["FAM_" .. fam] end
 local function AddSpotActions(root, spot)
     local status = Data.Status(spot)
     -- loot of this spot: the spot sheet
-    root:CreateButton("|cff66ccff" .. L.M_LOOT .. "|r", function() ns.SpotSheet.Open(spot) end)
+    local chest = "|T" .. ns.MEDIA .. "glyph_debris:14:14:0:0:32:32:0:32:0:32:255:210:80|t"
+    root:CreateButton(chest .. " |cff66ccff" .. L.M_LOOT .. "|r", function() ns.SpotSheet.Open(spot) end)
     if status == "deleted" then
         root:CreateButton(L.M_RESTORE, function() Data.Restore(spot) end)
     else

@@ -51,17 +51,30 @@ end
 -- Items obtained with this filter: list sorted by count, total, average skill, % with a lure
 function Loot.Items(filter)
     local byItem, total, skSum, skN, withLure = {}, 0, 0, 0, 0
+    local per = {} -- per item: lures used, skill min / average
     for _, c in ipairs(Catches()) do
         if Match(c, filter) then
             total = total + 1
             byItem[c.i] = (byItem[c.i] or 0) + 1
-            if c.sk then skSum = skSum + c.sk; skN = skN + 1 end
-            if c.lu then withLure = withLure + 1 end
+            local p = per[c.i] or { lures = {}, skMin = nil, skSum = 0, skN = 0 }
+            if c.sk then
+                skSum = skSum + c.sk; skN = skN + 1
+                p.skMin = math.min(p.skMin or c.sk, c.sk); p.skSum = p.skSum + c.sk; p.skN = p.skN + 1
+            end
+            if c.lu then
+                withLure = withLure + 1
+                p.lures[c.lu] = (p.lures[c.lu] or 0) + 1
+            end
+            per[c.i] = p
         end
     end
     local list = {}
     for id, n in pairs(byItem) do
-        table.insert(list, { id = id, count = n, pct = total > 0 and n / total * 100 or 0 })
+        local p = per[id]
+        local lure, ln = nil, 0
+        for l, k in pairs(p.lures) do if k > ln then lure, ln = l, k end end
+        table.insert(list, { id = id, count = n, pct = total > 0 and n / total * 100 or 0,
+            lure = lure, skMin = p.skMin, skAvg = p.skN > 0 and math.floor(p.skSum / p.skN + 0.5) or nil })
     end
     table.sort(list, function(a, b) return a.count > b.count end)
     return list, total, skN > 0 and math.floor(skSum / skN + 0.5) or nil,
@@ -78,6 +91,15 @@ function Loot.ItemFamilies()
         end
     end
     return t
+end
+
+-- Number of families that have catches at all ("exclusive" only means something with 2+)
+function Loot.FamiliesWithData()
+    local seen, n = {}, 0
+    for _, c in ipairs(Catches()) do
+        if c.f and not seen[c.f] then seen[c.f] = true; n = n + 1 end
+    end
+    return n
 end
 
 -- An item obtained only in this family
@@ -131,6 +153,20 @@ function Loot.RarestOnSpot(spot)
     for id, n in pairs(counts) do
         local q = Loot.Quality(id) or 1
         if not best or q > bq or (q == bq and n < bn) then best, bq, bn = id, q, n end
+    end
+    return best
+end
+
+-- Best lure (highest bonus) used to fish the rarest item of a spot
+function Loot.BestLureOnSpot(spot)
+    local rare = Loot.RarestOnSpot(spot)
+    if not rare then return nil end
+    local best, bb = nil, -1
+    for _, c in ipairs(Catches()) do
+        if c.sp == spot.id and c.i == rare and c.lu then
+            local b = ns.LURES[c.lu] and ns.LURES[c.lu].bonus or 0
+            if b > bb then best, bb = c.lu, b end
+        end
     end
     return best
 end
@@ -203,15 +239,21 @@ function Loot.BestSpots()
     return out
 end
 
--- For the search by loot: share of an item (name contains `query`) on a spot, or nil
-function Loot.ItemShareOnSpot(spot, query, maxSkill)
-    local total, hit = 0, 0
+-- For the search by loot: share of the items whose name matches on a spot, or nil.
+-- match: function(itemName) -> boolean. Returns %, the best matching item, hits, total
+function Loot.ItemShareOnSpot(spot, match, maxSkill)
+    local total, hit, byItem = 0, 0, {}
     for _, c in ipairs(Catches()) do
         if c.sp == spot.id and (not maxSkill or not c.sk or c.sk <= maxSkill) then
             total = total + 1
-            if F.ItemName(c.i):lower():find(query, 1, true) then hit = hit + 1 end
+            if match(F.ItemName(c.i)) then
+                hit = hit + 1
+                byItem[c.i] = (byItem[c.i] or 0) + 1
+            end
         end
     end
     if hit == 0 then return nil end
-    return hit / total * 100, hit, total
+    local best, bn = nil, 0
+    for id, n in pairs(byItem) do if n > bn then best, bn = id, n end end
+    return hit / total * 100, best, hit, total
 end

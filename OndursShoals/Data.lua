@@ -187,6 +187,7 @@ function Data.DeleteSource(id)
         end
     end
     ns.db.sources[id] = nil
+    ns.Fire("SOURCE_DELETED", id)
     ns.Refresh()
 end
 

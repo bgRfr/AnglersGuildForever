@@ -18,11 +18,11 @@ ns.Detection = D
 local CAST_YARDS = 17       -- distance of the bobber in front of the player
 local SNAP_SEEN = 35        -- a mouse-over observation (much less precise)
 local SNAP_APPROX = 80      -- a pool spotted from far away can be this far from the real one
-local FOCUS_YARDS = 30      -- a bobber this close to the focused pool fishes in it
+local FOCUS_YARDS = 15      -- a bobber this close to the focused pool fishes in it (stricter since 0.4)
 local KNOWN_YARDS = 15      -- ... or this close to a known spot hovered recently
 local FOCUS_TIME = 10 * 60  -- the focus is forgotten after 10 min
 local POOL_GAP = 120        -- 2 min without a catch: the pool is over
-local DEFAULT_CATCHES = 6   -- until enough pools are measured
+local DEFAULT_CATCHES = 15  -- until enough pools are measured (a Forever pool held 16 catches)
 local MIN_SAMPLES = 3
 local BOBBER_ID = 35591     -- "Fishing Bobber" game object
 
@@ -241,6 +241,7 @@ local function Seen(name, fromCursor)
 
     if spot then
         spot.hovered = time()
+        D.forceWater = false
         D.focus = { spotId = spot.id, t = time() }
         if not recently then
             Data.Observe(spot, fam, name)
@@ -281,6 +282,12 @@ end
 -- 2. A catch: which pool (if any) did the bobber land in?
 ---------------------------------------------------------------------------
 local function PoolOfCatch(mapID, bx, by)
+    if D.forceWater then return nil end
+    if D.forcePool then -- forced by the player
+        local spot = Data.Get(D.forcePool)
+        D.forcePool = nil
+        if spot then return spot end
+    end
     -- still the pool being fished: keep it (no restart of the counter)
     local cur = D.current
     if cur then
@@ -346,7 +353,27 @@ function D.OnFishingLoot()
     return cur
 end
 
-function D.ExpectedFor(pool) return D.ExpectedCatches(StatKey(pool)) end
+-- never below what was already fished: 17 catches -> "17 / 17"
+function D.ExpectedFor(pool) return math.max(D.ExpectedCatches(StatKey(pool)), pool.catches) end
+
+-- Manual switch (click on the "Type" line of the panel): in the pool <-> open water
+D.forceWater = false
+function D.ToggleInPool()
+    if D.current then
+        Finish(D.current)
+        D.current = nil
+        D.forceWater = true -- the next catches are open water, until the next pool is hovered
+        ns.Print(L.MSG_FORCE_WATER)
+    elseif D.focus and Data.Get(D.focus.spotId) then
+        local spot = Data.Get(D.focus.spotId)
+        D.forceWater = false
+        D.forcePool = spot.id -- the next catch counts for this pool, wherever the bobber lands
+        ns.Print(L.MSG_FORCE_POOL:format(spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]))
+    else
+        ns.Print(L.MSG_FORCE_NONE)
+    end
+    D.UpdatePanel()
+end
 
 ---------------------------------------------------------------------------
 -- Panel line "Pool": "Banc de lutjans · 3 fished · ~2 left"

@@ -394,15 +394,16 @@ local function BuildData(p)
     local NROWS, offset = 8, 0
     local sortKey, sortDesc = "zone", false
     local SCOLS = {
-        { key = "zone", label = L.SL_ZONE, x = 4, w = 130 },
-        { key = "coord", label = L.SL_COORD, x = 138, w = 74 },
-        { key = "type", label = L.SL_TYPE, x = 214, w = 170 },
-        { key = "status", label = L.SL_STATUS, x = 388, w = 100 },
-        { key = "rare", label = L.SL_RARE, x = 490, w = 140 },
+        { key = "lure", label = "|cffffd100A|r", x = 4, w = 20, tip = L.SL_LURE_TT },
+        { key = "zone", label = L.SL_ZONE, x = 28, w = 120 },
+        { key = "coord", label = L.SL_COORD, x = 150, w = 70 },
+        { key = "type", label = L.SL_TYPE, x = 222, w = 160 },
+        { key = "status", label = L.SL_STATUS, x = 386, w = 90 },
+        { key = "rare", label = L.SL_RARE, x = 478, w = 140 },
     }
     local listFrame = CreateFrame("Frame", nil, p)
     listFrame:SetPoint("TOPLEFT", x, y)
-    listFrame:SetSize(640, 18 + NROWS * 20)
+    listFrame:SetSize(630, 18 + NROWS * 20)
     local spotRows, sorted = {}, {}
     local RefreshList
     for _, c in ipairs(SCOLS) do
@@ -416,6 +417,14 @@ local function BuildData(p)
             if sortKey == c.key then sortDesc = not sortDesc else sortKey, sortDesc = c.key, false end
             RefreshList()
         end)
+        if c.tip then
+            h:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                GameTooltip:AddLine(c.tip, 1, 1, 1)
+                GameTooltip:Show()
+            end)
+            h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        end
     end
     local STATUS_ORDER = { fished = 1, manual = 2, unverified = 3, low = 4, deleted = 5 }
     local function SortValue(s, key)
@@ -424,6 +433,10 @@ local function BuildData(p)
         if key == "type" then return s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"] end
         if key == "status" then return STATUS_ORDER[Data.Status(s)] or 9 end
         if key == "rare" then return -(ns.Loot.Quality(ns.Loot.RarestOnSpot(s) or 0) or -1) end
+        if key == "lure" then
+            local l = ns.Loot.BestLureOnSpot(s)
+            return -((l and ns.LURES[l] and ns.LURES[l].bonus) or 0)
+        end
     end
     for i = 1, NROWS do
         local r = CreateFrame("Button", nil, listFrame)
@@ -444,20 +457,52 @@ local function BuildData(p)
             fs:SetWordWrap(false)
             r.cells[k] = fs
         end
-        r:SetScript("OnClick", function(self)
-            local spot = self.spot
-            if not spot then return end
+        -- column "A": icon of the best lure used for the rarest loot
+        r.lureIcon = r:CreateTexture(nil, "ARTWORK")
+        r.lureIcon:SetSize(16, 16)
+        r.lureIcon:SetPoint("LEFT", 4, 0)
+        r.lureHover = CreateFrame("Frame", nil, r)
+        r.lureHover:SetAllPoints(r.lureIcon)
+        r.lureHover:SetScript("OnEnter", function(self)
+            local row = self:GetParent()
+            if not row.lure then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(row.lure)
+            GameTooltip:Show()
+        end)
+        r.lureHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        local function ShowOnMap(spot)
             ns.Search.Apply(Data.ZoneName(spot.m), { [spot.id] = true })
             if not WorldMapFrame:IsShown() then
                 if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, WorldMapFrame) end
             end
             pcall(WorldMapFrame.SetMapID, WorldMapFrame, spot.m)
+        end
+        r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        r:SetScript("OnClick", function(self, btn)
+            local spot = self.spot
+            if not spot then return end
+            if btn == "RightButton" and MenuUtil and MenuUtil.CreateContextMenu then
+                MenuUtil.CreateContextMenu(self, function(_, root)
+                    root:CreateTitle(spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"])
+                    root:CreateButton(L.SL_M_MAP, function() ShowOnMap(spot) end)
+                    root:CreateButton(L.M_LOOT, function() ns.SpotSheet.Open(spot) end)
+                    root:CreateButton(L.M_MOVE, function() ShowOnMap(spot); ns.WorldMap.StartMove(spot) end)
+                    if Data.Status(spot) == "deleted" then
+                        root:CreateButton(L.M_RESTORE, function() Data.Restore(spot) end)
+                    else
+                        root:CreateButton("|cffff5544" .. L.M_DELETE .. "|r", function() Data.Delete(spot) end)
+                    end
+                end)
+            else
+                ShowOnMap(spot)
+            end
         end)
         r:SetScript("OnEnter", function(self)
             if not self.spot then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             if self.rare then GameTooltip:SetItemByID(self.rare) else ns.Look.TooltipLines(GameTooltip, self.spot, false) end
-            GameTooltip:AddLine(L.J_CLICK_MAP, 0.4, 0.8, 1)
+            GameTooltip:AddLine(L.SL_CLICK_TT, 0.4, 0.8, 1, true)
             GameTooltip:Show()
         end)
         r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -465,6 +510,23 @@ local function BuildData(p)
     end
     local listEmpty = Text(listFrame, L.SL_EMPTY, 8, -26, "GameFontDisable")
     local scrollHint = Text(listFrame, "", 4, -18 - NROWS * 20 - 2, "GameFontDisableSmall")
+    -- visible scroll bar + mouse wheel
+    local bar = CreateFrame("Slider", nil, listFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    bar:SetOrientation("VERTICAL")
+    bar:SetSize(12, NROWS * 20)
+    bar:SetPoint("TOPRIGHT", listFrame, "TOPRIGHT", 14, -18)
+    if bar.SetBackdrop then
+        bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+        bar:SetBackdropColor(1, 1, 1, 0.06)
+    end
+    bar:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Vertical")
+    bar:SetValueStep(1)
+    local barBusy = false
+    bar:SetScript("OnValueChanged", function(_, v)
+        if barBusy then return end
+        offset = math.floor(v + 0.5)
+        RefreshList()
+    end)
     listFrame:EnableMouseWheel(true)
     listFrame:SetScript("OnMouseWheel", function(_, delta)
         offset = math.max(0, math.min(math.max(0, #sorted - NROWS), offset - delta * 3))
@@ -485,19 +547,28 @@ local function BuildData(p)
             if s then
                 local status = Data.Status(s)
                 local rare = ns.Loot.RarestOnSpot(s)
-                r.spot, r.rare = s, rare
-                r.cells[1]:SetText(Data.ZoneName(s.m))
-                r.cells[2]:SetText(("%.1f, %.1f"):format(s.x * 100, s.y * 100))
-                r.cells[3]:SetText(s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"])
-                r.cells[4]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
-                r.cells[5]:SetText(rare and ns.Loot.ColoredName(rare) or "|cff888888—|r")
+                local lure = ns.Loot.BestLureOnSpot(s)
+                r.spot, r.rare, r.lure = s, rare, lure
+                if lure then r.lureIcon:SetTexture(ns.Fishing.ItemIcon(lure)); r.lureIcon:Show() else r.lureIcon:Hide() end
+                r.cells[1]:SetText("")
+                r.cells[2]:SetText(Data.ZoneName(s.m))
+                r.cells[3]:SetText(("%.1f, %.1f"):format(s.x * 100, s.y * 100))
+                r.cells[4]:SetText(s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"])
+                r.cells[5]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
+                r.cells[6]:SetText(rare and ns.Loot.ColoredName(rare) or "|cff888888—|r")
                 r:Show()
             else
-                r.spot, r.rare = nil, nil
+                r.spot, r.rare, r.lure = nil, nil, nil
                 r:Hide()
             end
         end
         listEmpty:SetShown(#sorted == 0)
+        local maxOff = math.max(0, #sorted - NROWS)
+        barBusy = true
+        bar:SetMinMaxValues(0, maxOff)
+        bar:SetValue(offset)
+        barBusy = false
+        bar:SetShown(maxOff > 0)
         scrollHint:SetText(#sorted > NROWS and L.SL_SCROLL:format(offset + 1, math.min(#sorted, offset + NROWS), #sorted) or "")
     end
     table.insert(refreshers, RefreshList)
@@ -509,6 +580,10 @@ local function BuildData(p)
     local _, exp = Button(p, L.DATA_EXPORT, x + 160, y, 150)
     exp:Disable()
     SoonTooltip(exp, L.SOON_IMPORT)
+    local _, re = Button(p, L.DATA_REIMPORT, x + 330, y, 230, function()
+        if ns.Prefill then ns.Prefill.Import(true) end
+    end)
+    table.insert(refreshers, function() re:SetEnabled(OndursShoals_PrefillData ~= nil) end)
     y = y - 40
 
     y = Header(p, L.DATA_SOURCES, x, y)

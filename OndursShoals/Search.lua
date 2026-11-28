@@ -10,49 +10,66 @@ Search.active = nil -- { label, ids = { [spotId] = true }, count }
 ---------------------------------------------------------------------------
 -- Logic
 ---------------------------------------------------------------------------
-local function lower(s) return (s or ""):lower() end
+-- Lower case without accents, so that "arc en ciel", "Arc-en-ciel" or "peche" all match
+local ACCENTS = {
+    ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e",
+    ["î"] = "i", ["ï"] = "i", ["ô"] = "o", ["ö"] = "o", ["ù"] = "u", ["û"] = "u", ["ü"] = "u",
+    ["ç"] = "c", ["œ"] = "oe", ["À"] = "a", ["É"] = "e", ["È"] = "e", ["Ê"] = "e", ["Ô"] = "o", ["Ç"] = "c",
+}
+function Search.Normalize(s)
+    s = (s or ""):lower()
+    for from, to in pairs(ACCENTS) do s = s:gsub(from, to) end
+    return (s:gsub("[%-%'_]", " "))
+end
 
--- crit = { query, fams = { fish = true, ... }, zone = mapID|nil, mineOnly }
+-- every word typed must be found (in any order)
+local function Words(q)
+    local w = {}
+    for word in Search.Normalize(q):gmatch("%S+") do table.insert(w, word) end
+    return w
+end
+local function HasAll(text, words)
+    for _, w in ipairs(words) do
+        if not text:find(w, 1, true) then return false end
+    end
+    return true
+end
+Search.Words, Search.HasAll = Words, HasAll
+
+-- crit = { query, fams = { fish = true, ... }, zone = mapID|nil, mineOnly, maxSkill }
+-- returns matched, % chance (search by loot), matching item
 function Search.Match(spot, crit)
     if not Data.IsVisible(spot) or spot.mine == "deleted" then return false end
     if not crit.fams[spot.fam or "other"] then return false end
     if crit.zone and spot.m ~= crit.zone then return false end
     if crit.mineOnly and not (spot.mine == "manual" or spot.mine == "fished") then return false end
-    local q = lower(crit.query):gsub("^%s+", ""):gsub("%s+$", "")
-    if q == "" then return true end
+    local words = Words(crit.query)
+    if #words == 0 then return true end
     local fam = spot.fam or "other"
-    local hay = table.concat({
-        lower(spot.tname), lower(L["FAM_" .. fam]), lower(L["FAM_" .. fam .. "_LONG"]), lower(Data.ZoneName(spot.m)),
-    }, " ")
-    if hay:find(q, 1, true) then return true end
-    -- search by loot: an item with this name was fished on the spot
-    local pct = ns.Loot and ns.Loot.ItemShareOnSpot(spot, q, crit.maxSkill)
-    if pct then return true, pct end
+    local hay = Search.Normalize(table.concat({
+        spot.tname or "", L["FAM_" .. fam], L["FAM_" .. fam .. "_LONG"], Data.ZoneName(spot.m),
+        table.concat(spot.pnames or {}, " "),
+    }, " "))
+    if HasAll(hay, words) then return true end
+    -- search by loot: an item with these words was fished on the spot
+    if ns.Loot then
+        local pct, item = ns.Loot.ItemShareOnSpot(spot, function(name) return HasAll(Search.Normalize(name), words) end, crit.maxSkill)
+        if pct then return true, pct, item end
+    end
     return false
 end
 
--- Results grouped by zone: { { mapID, name, count, ids = {} }, ... }
+-- One result per circle: { spot, pct, item }, best chance first, then by zone
 function Search.Run(crit)
-    local byMap = {}
-    for id, spot in Data.All() do
-        local ok, pct = Search.Match(spot, crit)
-        if ok then
-            local g = byMap[spot.m]
-            if not g then
-                g = { mapID = spot.m, name = Data.ZoneName(spot.m), count = 0, ids = {} }
-                byMap[spot.m] = g
-            end
-            g.count = g.count + 1
-            g.ids[id] = true
-            if pct and (not g.best or pct > g.best) then g.best = pct end
-        end
-    end
     local list = {}
-    for _, g in pairs(byMap) do table.insert(list, g) end
+    for _, spot in Data.All() do
+        local ok, pct, item = Search.Match(spot, crit)
+        if ok then table.insert(list, { spot = spot, pct = pct, item = item, zone = Data.ZoneName(spot.m) }) end
+    end
     table.sort(list, function(a, b)
-        if (a.best or 0) ~= (b.best or 0) then return (a.best or 0) > (b.best or 0) end -- loot: best chance first
-        if a.count ~= b.count then return a.count > b.count end
-        return a.name < b.name
+        if (a.pct or 0) ~= (b.pct or 0) then return (a.pct or 0) > (b.pct or 0) end
+        if a.zone ~= b.zone then return a.zone < b.zone end
+        return a.spot.id < b.spot.id
     end)
     return list
 end
@@ -111,45 +128,47 @@ local function SmallCheck(parent, text, onClick)
 end
 
 local RefreshResults
+local GLYPH = { fish = "glyph_fish", debris = "glyph_debris", other = "glyph_other" }
 
 local function SetRowState()
     for i, row in ipairs(rows) do
-        local g = results[i]
-        if g then
-            row.check:SetChecked(checked[g.mapID] ~= false)
-        end
+        local r = results[i]
+        if r then row.check:SetChecked(checked[r.spot.id] ~= false) end
     end
 end
 
 local function SelectedIds()
-    local ids, zones = {}, 0
+    local ids, zones, n = {}, {}, 0
     local lastZone
-    for _, g in ipairs(results) do
-        if checked[g.mapID] ~= false then
-            zones = zones + 1
-            lastZone = g.mapID
-            for id in pairs(g.ids) do ids[id] = true end
+    for _, r in ipairs(results) do
+        if checked[r.spot.id] ~= false then
+            ids[r.spot.id] = true
+            if not zones[r.spot.m] then zones[r.spot.m] = true; n = n + 1 end
+            lastZone = r.spot.m
         end
     end
-    return ids, zones, lastZone
+    return ids, n, lastZone
+end
+
+local function OpenMapOn(mapID)
+    if not WorldMapFrame:IsShown() then
+        if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, WorldMapFrame) end
+    end
+    pcall(WorldMapFrame.SetMapID, WorldMapFrame, mapID)
 end
 
 local function ShowOnMap()
     local ids, zones, lastZone = SelectedIds()
     local label = crit.query ~= "" and crit.query or L.SEARCH_ALL
     Search.Apply(label, ids)
-    if zones == 1 and lastZone then
-        if not WorldMapFrame:IsShown() then
-            if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, WorldMapFrame) end
-        end
-        pcall(WorldMapFrame.SetMapID, WorldMapFrame, lastZone)
-    end
+    if zones == 1 and lastZone then OpenMapOn(lastZone) end
 end
 
 local function CreateRow(i)
     local row = CreateFrame("Button", nil, win.list)
-    row:SetSize(400, 22)
+    row:SetSize(460, 22)
     row:SetPoint("TOPLEFT", 0, -(i - 1) * 22)
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local bg = row:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.04 or 0)
@@ -159,20 +178,42 @@ local function CreateRow(i)
     row.check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
     row.check:SetSize(20, 20)
     row.check:SetPoint("LEFT", 2, 0)
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(16, 16)
+    row.icon:SetPoint("LEFT", row.check, "RIGHT", 2, 0)
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.name:SetPoint("LEFT", row.check, "RIGHT", 4, 0)
-    row.name:SetWidth(280)
+    row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
+    row.name:SetWidth(300)
     row.name:SetJustifyH("LEFT")
-    row.count = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    row.name:SetWordWrap(false)
+    row.count = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.count:SetPoint("RIGHT", -8, 0)
-    local function toggle()
-        local g = results[row.index]
-        if not g then return end
-        checked[g.mapID] = (checked[g.mapID] == false)
+    row.check:SetScript("OnClick", function()
+        local r = results[row.index]
+        if not r then return end
+        checked[r.spot.id] = (checked[r.spot.id] == false)
         SetRowState()
-    end
-    row.check:SetScript("OnClick", toggle)
-    row:SetScript("OnClick", toggle)
+    end)
+    -- click on the line: this circle on the map; right-click: its loot
+    row:SetScript("OnClick", function(_, btn)
+        local r = results[row.index]
+        if not r then return end
+        if btn == "RightButton" then
+            ns.SpotSheet.Open(r.spot)
+        else
+            Search.Apply(r.zone, { [r.spot.id] = true })
+            OpenMapOn(r.spot.m)
+        end
+    end)
+    row:SetScript("OnEnter", function(self)
+        local r = results[self.index]
+        if not r then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if r.item then GameTooltip:SetItemByID(r.item) else ns.Look.TooltipLines(GameTooltip, r.spot, false) end
+        GameTooltip:AddLine(L.SEARCH_ROW_TT, 0.4, 0.8, 1, true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     rows[i] = row
     return row
 end
@@ -180,23 +221,30 @@ end
 RefreshResults = function()
     if not win then return end
     results = Search.Run(crit)
-    local total = 0
-    for i, g in ipairs(results) do
+    local zones, nz = {}, 0
+    for i, r in ipairs(results) do
         local row = rows[i] or CreateRow(i)
         row.index = i
-        row.name:SetText(g.name)
-        local txt = ns.Plural(g.count, "N_SPOT", "N_SPOTS")
-        if g.best then txt = txt .. "  |cff33ff55" .. L.SEARCH_CHANCE:format(math.floor(g.best + 0.5)) .. "|r" end
-        row.count:SetText(txt)
+        local spot = r.spot
+        if r.item then
+            row.icon:SetTexture(ns.Fishing.ItemIcon(r.item))
+            row.icon:SetVertexColor(1, 1, 1)
+        else
+            row.icon:SetTexture(ns.MEDIA .. (GLYPH[spot.fam] or GLYPH.other))
+            row.icon:SetVertexColor(ns.Look.Color(Data.Status(spot)))
+        end
+        local typeName = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
+        row.name:SetText(("%s |cff9aa4ae%.0f, %.0f|r  %s"):format(r.zone, spot.x * 100, spot.y * 100, typeName))
+        row.count:SetText(r.pct and ("|cff33ff55" .. L.SEARCH_CHANCE:format(math.floor(r.pct + 0.5)) .. "|r") or "")
         row:Show()
-        total = total + g.count
+        if not zones[spot.m] then zones[spot.m] = true; nz = nz + 1 end
     end
     for i = #results + 1, #rows do rows[i]:Hide() end
     win.list:SetHeight(math.max(1, #results * 22))
     win.scroll:SetVerticalScroll(0)
     win.empty:SetShown(#results == 0)
-    win.status:SetText(L[total == 1 and "SEARCH_FOUND_1" or "SEARCH_FOUND_N"]:format(
-        ns.Plural(total, "N_SPOT", "N_SPOTS"), ns.Plural(#results, "N_ZONE", "N_ZONES")))
+    win.status:SetText(L[#results == 1 and "SEARCH_FOUND_1" or "SEARCH_FOUND_N"]:format(
+        ns.Plural(#results, "N_SPOT", "N_SPOTS"), ns.Plural(nz, "N_ZONE", "N_ZONES")))
     SetRowState()
     local zoneName = crit.zone and Data.ZoneName(crit.zone) or L.SEARCH_ALL_ZONES
     win.zoneBtn:SetText(zoneName)
@@ -204,7 +252,7 @@ end
 
 local function BuildWindow()
     win = CreateFrame("Frame", "OndursShoalsSearchFrame", UIParent, "BackdropTemplate")
-    win:SetSize(500, 470)
+    win:SetSize(520, 490)
     win:SetPoint("CENTER", 0, 40)
     win:SetFrameStrata("DIALOG")
     win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -316,7 +364,7 @@ local function BuildWindow()
     -- results header
     local line = win:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35)
-    line:SetSize(408, 1)
+    line:SetSize(468, 1)
     line:SetPoint("TOPLEFT", 16, -184)
     local hz = Label(win, L.SEARCH_COL_ZONE, "GameFontNormalSmall")
     hz:SetPoint("TOPLEFT", 42, -190)
@@ -325,14 +373,14 @@ local function BuildWindow()
 
     local scroll = CreateFrame("ScrollFrame", nil, win)
     scroll:SetPoint("TOPLEFT", 16, -208)
-    scroll:SetSize(408, 190)
+    scroll:SetSize(468, 210)
     scroll:EnableMouseWheel(true)
     scroll:SetScript("OnMouseWheel", function(self, delta)
         local maxV = math.max(0, win.list:GetHeight() - self:GetHeight())
         self:SetVerticalScroll(math.min(maxV, math.max(0, self:GetVerticalScroll() - delta * 44)))
     end)
     local list = CreateFrame("Frame", nil, scroll)
-    list:SetSize(408, 1)
+    list:SetSize(468, 1)
     scroll:SetScrollChild(list)
     win.scroll, win.list = scroll, list
     win.empty = Label(win, L.SEARCH_EMPTY, "GameFontDisable")

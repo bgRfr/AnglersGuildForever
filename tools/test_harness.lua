@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -173,14 +173,16 @@ check(ns.db.spots[s1.id] and s1.src == "me" and not ns.db.spots[s2.id] and not n
 -- search
 local S = ns.Search
 local res = S.Run({ query = "", fams = { fish = true, debris = true, other = true } })
-check(#res == 1 and res[1].count == 3, "search all: " .. (res[1] and res[1].count or 0) .. " spots")
+check(#res == 3, "search all: " .. #res .. " circles")
 res = S.Run({ query = "débris", fams = { fish = true, debris = true, other = true } })
-check(#res == 1 and res[1].count == 2, "search by type text")
+check(#res == 2, "search by type text")
 res = S.Run({ query = "", fams = { fish = true, debris = false, other = false } })
-check(res[1].count == 1, "search by family checkbox")
+check(#res == 1, "search by family checkbox")
 res = S.Run({ query = "tanaris", fams = { fish = true, debris = true, other = true }, mineOnly = true })
-check(res[1].count == 2, "search by zone name, mine only")
-S.Apply("test", res[1].ids)
+check(#res == 2, "search by zone name, mine only")
+local ids = {}
+for _, r in ipairs(res) do ids[r.spot.id] = true end
+S.Apply("test", ids)
 check(S.Role(a) == "hit" and S.Role(c) == "dim", "search highlight / dim")
 S.Clear()
 check(S.Role(a) == nil, "search cleared")
@@ -288,7 +290,7 @@ check(D.current and D.current.spotId == focused.id and D.current.catches == 1, "
 check(Data.Status(focused) == "fished" and not focused.approx and math.abs(focused.y - 0.483) < 0.002, "pool validated and placed at the bobber")
 Loot(6362); Loot(6362)
 check(D.current.catches == 3 and F.session.catches == catches0 + 3, "3 catches in this pool, counted once each")
-check(D.ExpectedCatches("Banc de lutjans nagefeu") == 6, "~6 by default")
+check(D.ExpectedCatches("Banc de lutjans nagefeu") == 15, "~15 by default (Forever pools last longer)")
 local pmap = C_Map.GetPlayerMapPosition
 C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.2, 0.8 end } end
 Loot(6362)
@@ -381,10 +383,48 @@ local zones = Lo.Zones()
 check(#zones == 1 and zones[1].catches == 1, "zones")
 check(#Lo.BestSpots() == 1 and Lo.BestSpots()[1].catches == 4, "best spots")
 C_Item.GetItemNameByID = function(id) return ({ [100] = "Lutjan rayé", [200] = "Truite", [300] = "Malle", [400] = "Botte" })[id] end
-local pct = Lo.ItemShareOnSpot(sp, "lutjan")
-check(pct and math.floor(pct + 0.5) == 50, "search by loot: share on the spot")
+local pct, item = Lo.ItemShareOnSpot(sp, function(n) return n:lower():find("lutjan", 1, true) end)
+check(pct and math.floor(pct + 0.5) == 50 and item == 100, "search by loot: share on the spot")
 local res = ns.Search.Run({ query = "lutjan", fams = { fish = true, debris = true, other = true } })
-check(#res >= 1 and res[1].best and math.floor(res[1].best + 0.5) == 50, "search by loot finds the spot")
+check(#res >= 1 and res[1].spot == sp and math.floor(res[1].pct + 0.5) == 50 and res[1].item == 100, "search by loot: one line per circle")
+C_Item.GetItemNameByID = function(id) return ({ [100] = "Lutjan de nagefeu", [200] = "Thon arc-en-ciel cru", [300] = "Malle", [400] = "Botte" })[id] end
+res = ns.Search.Run({ query = "nagefeu", fams = { fish = true, debris = true, other = true } })
+check(#res >= 1 and res[1].item == 100, "'nagefeu' finds Lutjan de nagefeu")
+res = ns.Search.Run({ query = "arc en ciel", fams = { fish = true, debris = true, other = true } })
+check(#res >= 1 and res[1].item == 200, "'arc en ciel' finds Thon arc-en-ciel cru")
+res = ns.Search.Run({ query = "PÊCHE", fams = { fish = true, debris = true, other = true } })
+check(ns.Search.Normalize("PÊCHE arc-en-ciel") == "peche arc en ciel", "accents and dashes ignored")
+local items2 = Lo.Items({ scope = "spot", spot = sp, fam = "fish" })
+check(items2[1].lure == 6530 and items2[1].skMin == 260, "lure and skill per item")
+check(Lo.BestLureOnSpot(sp) ~= nil or Lo.RarestOnSpot(sp) ~= nil, "best lure on spot")
+check(Lo.FamiliesWithData() == 2, "families with data")
+
+-- quota follows when the pool lasts longer than expected
+check(D.ExpectedFor({ name = "X", catches = 17 }) == 17, "17 catches -> 17 / 17")
+
+-- 0.4: pre-filled spots (community data)
+OndursShoals_PrefillData = { version = 1, source = "VMaNGOS",
+    types = { [180582] = { "Oily Blackmouth School", "fish" }, [180662] = { "Floating Wreckage", "debris" } },
+    spawns = { { 0, -9460, 40, 180582, 180662 }, { 0, -9000, 100, 180582 } } }
+C_Map.GetMapPosFromWorldPos = function(cont, v)
+    -- fake: Elwynn (1429) for the anchor, Tanaris (1446) for the rest
+    if v.x == -9460 and v.y == 40 then return 1429, vec(0.4, 0.6) end
+    if v.x == -9000 then return 1446, vec(0.95, 0.05) end
+    return nil
+end
+local before = Data.DetailedCounts().total
+local added = ns.Prefill.Import(false)
+check(added == 2 and Data.DetailedCounts().total == before + 2, "community spots imported")
+local pf = ns.db.spots["pf0_-9000_100"]
+check(pf and pf.src == "prefill" and Data.Status(pf) == "unverified" and pf.possible.fish, "imported 'to confirm', with possible types")
+check(ns.Prefill.Import(false) == 0, "not imported twice")
+check(ns.db.sources.prefill and ns.db.sources.prefill.count == 2, "source 'Community data' listed")
+Data.SetSourceEnabled("prefill", false)
+check(not Data.IsVisible(pf), "community source can be unticked")
+Data.SetSourceEnabled("prefill", true)
+Data.DeleteSource("prefill")
+check(ns.db.spots["pf0_-9000_100"] == nil and ns.db.state.prefillDeleted, "community source deleted, not re-imported automatically")
+check(ns.Prefill.Import(true) == 2, "re-import on demand")
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

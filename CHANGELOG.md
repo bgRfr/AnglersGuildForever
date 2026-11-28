@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 - 2026-11-28
+
+Données pré-remplies + correctifs du test de la 0.3.
+
+- **Base communautaire** (nouveau dossier optionnel `OndursShoals_Data`) : **513 emplacements de bancs
+  connus** de Kalimdor et des Royaumes de l'Est, affichés "à confirmer". Infobulle "Possible ici :
+  Banc de poissons, Débris". Source "Base communautaire" dans l'onglet Données (décochable, supprimable,
+  bouton "Réimporter"). Positions extraites de la base du projet **VMaNGOS** (licence GPL-2.0).
+- **Quota** : ~15 au départ (un banc de Forever a tenu 16 prises), suit si on dépasse (17 / 17),
+  couleurs vert → orange → rouge à l'approche de la fin.
+- **Ligne "Type"** (ex-"Banc") : seulement la famille. Clic dessus : "dans le banc" ↔ "eau libre"
+  pour corriger l'addon. Une prise compte pour le banc si le flotteur tombe à moins de 15 m (au lieu de 30).
+- **Recherche** : une ligne par cercle, plusieurs mots, sans accents ("nagefeu", "arc en ciel"),
+  icône de l'objet, clic = carte, clic droit = butin du spot.
+- **Liste des spots** : colonne "A" (appât utilisé pour le butin le plus rare, infobulle), barre de
+  défilement, clic = carte, clic droit = menu (carte, butin, déplacer, supprimer / restaurer).
+- **Fiche du spot** : colonne APPÂT par objet (infobulle : appât et compétence), badge "exclusif"
+  corrigé (plus de chevauchement, seulement s'il y a plusieurs catégories pêchées).
+- Menu du cercle : icône de coffre devant "Voir le butin de ce spot".
+
 ## 0.3.0 - 2026-11-28
 
 Le butin : fiche des spots, journal de pêche, liste des spots, recherche par butin.

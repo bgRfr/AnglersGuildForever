@@ -119,4 +119,12 @@ function Look.TooltipLines(tt, spot, compact)
     end
     tt:AddLine(("%s  %.1f, %.1f"):format(ns.Data.ZoneName(spot.m), spot.x * 100, spot.y * 100), 0.5, 0.5, 0.5)
     if spot.approx then tt:AddLine(L.APPROX, 1, 0.65, 0.2, true) end
+    if spot.possible then
+        local list = {}
+        for _, fam in ipairs(ns.FAMILIES) do
+            if spot.possible[fam] then table.insert(list, L["FAM_" .. fam .. "_LONG"]) end
+        end
+        if #list > 0 then tt:AddLine(L.POSSIBLE:format(table.concat(list, ", ")), 0.6, 0.8, 1, true) end
+    end
+    if spot.src == "prefill" then tt:AddLine(L.PREFILL_TT, 0.6, 0.6, 0.6, true) end
 end

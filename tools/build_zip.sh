@@ -7,6 +7,6 @@ mkdir -p dist
 cp LICENSE OndursShoals/LICENSE.txt
 cp README.md OndursShoals/README.md
 rm -f "dist/OndursShoals-$VERSION.zip"
-zip -qr "dist/OndursShoals-$VERSION.zip" OndursShoals -x '*.DS_Store'
+zip -qr "dist/OndursShoals-$VERSION.zip" OndursShoals OndursShoals_Data -x '*.DS_Store'
 rm OndursShoals/LICENSE.txt OndursShoals/README.md
 echo "dist/OndursShoals-$VERSION.zip"

@@ -5,13 +5,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.3.0** - par **bgR** - licence MIT
+Version **0.4.0** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.3.0)
+### Ce que fait l'addon (v0.4.0)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -33,6 +33,9 @@ mode son "film", fiches de butin, journal, réapparitions, partage entre joueurs
 Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 
 ### Installation
+
+Le zip contient **deux dossiers** : `OndursShoals` (l'addon) et `OndursShoals_Data` (optionnel : les
+emplacements de bancs connus, pour avoir une carte déjà remplie).
 
 1. Téléchargez le fichier `OndursShoals-x.y.z.zip`.
 2. Décompressez-le dans
@@ -94,9 +97,17 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre ongl
 
 ---
 
+### Crédits
+
+- Emplacements des bancs connus (`OndursShoals_Data`) : base de données du projet
+  [VMaNGOS](https://github.com/vmangos/core), licence GPL-2.0.
+- World of Warcraft © Blizzard Entertainment. Addon gratuit, non affilié à Blizzard.
+
+---
+
 ## English
 
-### What it does (v0.3.0)
+### What it does (v0.4.0)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.

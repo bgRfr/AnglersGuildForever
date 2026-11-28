@@ -58,10 +58,26 @@ local function CreateRow(i)
     r.icon:SetPoint("LEFT", 2, 0)
     r.name = Label(r, "")
     r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
-    r.name:SetWidth(210)
+    r.name:SetWidth(200)
     r.name:SetWordWrap(false)
-    r.star = Label(r, "", "GameFontNormalSmall")
-    r.star:SetPoint("LEFT", r.name, "RIGHT", 2, 0)
+    -- lure most used for this item (tooltip: lure, skill)
+    r.lure = r:CreateTexture(nil, "ARTWORK")
+    r.lure:SetSize(16, 16)
+    r.lure:SetPoint("RIGHT", -176, 0)
+    r.lureHover = CreateFrame("Frame", nil, r)
+    r.lureHover:SetAllPoints(r.lure)
+    r.lureHover:SetScript("OnEnter", function(self)
+        local row = self:GetParent()
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if row.lureID then
+            GameTooltip:AddLine(L.SHEET_LURE_TT:format(ns.Fishing.ItemName(row.lureID)), 1, 1, 1)
+        else
+            GameTooltip:AddLine(L.SHEET_NO_LURE_TT, 1, 1, 1)
+        end
+        if row.skMin then GameTooltip:AddLine(L.SHEET_SKILL_TT:format(row.skMin, row.skAvg or row.skMin), 0.8, 0.8, 0.8) end
+        GameTooltip:Show()
+    end)
+    r.lureHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
     r.barBg = r:CreateTexture(nil, "ARTWORK")
     r.barBg:SetColorTexture(1, 1, 1, 0.08)
     r.barBg:SetSize(110, 8)
@@ -166,6 +182,8 @@ local function Build()
     line:SetPoint("TOPLEFT", 16, -178)
     win.header = Label(win, L.SHEET_LOOT, "GameFontNormalSmall")
     win.header:SetPoint("TOPLEFT", 18, -184)
+    local lh = Label(win, L.SHEET_LURE_COL, "GameFontNormalSmall")
+    lh:SetPoint("TOPLEFT", WIDTH - 16 - 176 - 22, -184)
 
     win.empty = Label(win, "", "GameFontDisable")
     win.empty:SetPoint("TOPLEFT", 24, -214)
@@ -198,6 +216,7 @@ Refresh = function()
 
     local items, total, avgSkill, lurePct = Loot.Items(Filter())
     local families = Loot.ItemFamilies()
+    local showExclusive = Loot.FamiliesWithData() >= 2
     local low = total < Loot.LOW_DATA
     for i = 1, ROWS do
         local r = rows[i] or CreateRow(i)
@@ -205,8 +224,17 @@ Refresh = function()
         if it then
             r.itemID = it.id
             r.icon:SetTexture(ns.Fishing.ItemIcon(it.id))
-            r.name:SetText(Loot.ColoredName(it.id))
-            r.star:SetText(Loot.IsExclusive(it.id, state.fam, families) and ("|cffffd100* " .. L.SHEET_EXCLUSIVE .. "|r") or "")
+            local name = Loot.ColoredName(it.id)
+            if showExclusive and Loot.IsExclusive(it.id, state.fam, families) then
+                name = name .. "  |cffffd100* " .. L.SHEET_EXCLUSIVE .. "|r"
+            end
+            r.name:SetText(name)
+            r.lureID, r.skMin, r.skAvg = it.lure, it.skMin, it.skAvg
+            if it.lure then
+                r.lure:SetTexture(ns.Fishing.ItemIcon(it.lure)); r.lure:SetVertexColor(1, 1, 1); r.lure:SetAlpha(1)
+            else
+                r.lure:SetTexture(ns.MEDIA .. "cross"); r.lure:SetVertexColor(0.5, 0.5, 0.5); r.lure:SetAlpha(0.6)
+            end
             if state.simple then
                 r.bar:Hide(); r.barBg:Hide(); r.pct:SetText("")
             else
