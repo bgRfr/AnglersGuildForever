@@ -338,7 +338,7 @@ local function BuildFishing(p)
     y = KeyButton(p, x, y)
     y = Check(p, L.OPT_FISH_KEY_ACTIVE, x, y, function() return f().keyActive end, function(v) f().keyActive = v end)
     y = Check(p, L.OPT_FISH_EQUIP, x, y, function() return f().equipPole end, function(v) f().equipPole = v end)
-    y = Check(p, L.OPT_FISH_ASK_LURE, x, y, function() return f().askLure end, function(v) f().askLure = v end)
+    y = Check(p, L.OPT_FISH_REMEMBER, x, y, function() return f().rememberLure end, function(v) f().rememberLure = v end)
     y = Check(p, L.OPT_FISH_INTERACT, x, y, function() return f().softInteract end, function(v)
         f().softInteract = v
         if not v then ns.Fishing.RestoreInteractCVars() end

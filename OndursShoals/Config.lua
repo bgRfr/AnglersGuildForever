@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.2.1"
+ns.VERSION = "0.2.2"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -60,7 +60,7 @@ ns.DEFAULTS = {
         keyActive = true,   -- the fishing key is bound
         key = nil,          -- e.g. "RIGHT"; set in the options ("Fishing" tab)
         equipPole = true,   -- first press equips the fishing pole from the bags
-        askLure = true,     -- no lure left: show the lure choice window
+        rememberLure = false, -- no lure left: put the last lure again without asking (else: choice window)
         softInteract = true,-- adjusts the "interact" settings so the key can reel in the bobber
         lastLure = nil,     -- item ID of the last lure used
     },

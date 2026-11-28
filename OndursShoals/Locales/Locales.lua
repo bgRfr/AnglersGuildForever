@@ -98,6 +98,15 @@ local enUS = {
     OPT_COL_deleted = "Deleted by me",
     OPT_RESET_COLORS = "Reset colours",
     OPT_VERSION = "Version %s - by bgR",
+    -- 0.2.2
+    LURE_REMEMBER = "Remember my choice (put the last lure again without asking)",
+    OPT_FISH_REMEMBER = "No lure left: put the last lure again without asking",
+    PANEL_CLOSE = "Close (ends the session)",
+    PANEL_CLOSE_HELP = "Casts, catches and pace start again from 0.",
+    PANEL_RESET = "New session",
+    PANEL_RESET_HELP = "Casts, catches, pace and skill gained start again from 0.",
+    PANEL_CHANGE_LURE = "Change the lure",
+    MSG_NEW_SESSION = "New fishing session.",
     -- 0.2b detection
     DETECT_NEW_FISHED = "New pool detected while fishing: %s (%s).",
     DETECT_NEW_SEEN = "Pool spotted: %s (%s), to confirm.",
@@ -296,6 +305,15 @@ local frFR = {
     OPT_COL_deleted = "Supprimé par moi",
     OPT_RESET_COLORS = "Couleurs par défaut",
     OPT_VERSION = "Version %s - par bgR",
+    -- 0.2.2
+    LURE_REMEMBER = "Se souvenir de mon choix (remettre le dernier appât sans demander)",
+    OPT_FISH_REMEMBER = "Plus d'appât : remettre le dernier appât sans demander",
+    PANEL_CLOSE = "Fermer (termine la session)",
+    PANEL_CLOSE_HELP = "Lancers, prises et rythme repartent de 0.",
+    PANEL_RESET = "Nouvelle session",
+    PANEL_RESET_HELP = "Lancers, prises, rythme et niveaux gagnés repartent de 0.",
+    PANEL_CHANGE_LURE = "Changer d'appât",
+    MSG_NEW_SESSION = "Nouvelle session de pêche.",
     -- 0.2b détection
     DETECT_NEW_FISHED = "Nouveau banc détecté en pêchant : %s (%s).",
     DETECT_NEW_SEEN = "Banc repéré : %s (%s), à confirmer.",

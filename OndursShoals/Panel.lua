@@ -33,8 +33,11 @@ function VALUES.skill()
     if not rank then return "|cff888888—|r" end
     local total = rank + (mod or 0)
     local detail = ("%d/%d"):format(rank, maxRank)
-    if mod and mod ~= 0 then detail = detail .. (" %+d"):format(mod) end
-    return ("|cffffffff%d|r  |cff9aa4ae(%s)|r"):format(total, detail)
+    if mod and mod ~= 0 then detail = detail .. (" %+d"):format(mod) end -- real bonus: pole + lure
+    local text = ("|cffffffff%d|r  |cff9aa4ae(%s)|r"):format(total, detail)
+    local gain = F.SessionGain()                                          -- points gained this session
+    if gain > 0 then text = text .. ("  |cff33ff55+%d|r"):format(gain) end
+    return text
 end
 
 function VALUES.lure()
@@ -144,7 +147,7 @@ end
 
 local function Build()
     frame = CreateFrame("Frame", "OndursShoalsPanel", UIParent, "BackdropTemplate")
-    frame:SetSize(250, 40)
+    frame:SetSize(270, 40)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -162,13 +165,34 @@ local function Build()
     title:SetText("ONDUR'S SHOALS")
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
 
+    local function Tip(btn, line1, line2)
+        btn:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(line1, 1, 1, 1)
+            if line2 then GameTooltip:AddLine(line2, 0.7, 0.7, 0.7, true) end
+            GameTooltip:Show()
+        end)
+        btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+
+    -- close = end of the session (counters back to 0)
     local close = IconButton(frame, ns.MEDIA .. "cross", 12)
     close:SetPoint("TOPRIGHT", -7, -8)
     close.icon:SetVertexColor(0.7, 0.72, 0.76)
-    close:SetScript("OnClick", function() frame:Hide() end)
+    close:SetScript("OnClick", function()
+        F.NewSession()
+        frame:Hide()
+    end)
+    Tip(close, L.PANEL_CLOSE, L.PANEL_CLOSE_HELP)
+
+    local reset = IconButton(frame, ns.MEDIA .. "reset", 16)
+    reset:SetPoint("RIGHT", close, "LEFT", -9, 0)
+    reset.icon:SetVertexColor(0.75, 0.78, 0.82)
+    reset:SetScript("OnClick", function() F.NewSession() end)
+    Tip(reset, L.PANEL_RESET, L.PANEL_RESET_HELP)
 
     local speaker = IconButton(frame, ns.MEDIA .. "speaker_off", 18)
-    speaker:SetPoint("RIGHT", close, "LEFT", -10, 0)
+    speaker:SetPoint("RIGHT", reset, "LEFT", -8, 0)
     speaker:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     speaker:SetScript("OnClick", function(self, btn)
         if btn == "RightButton" then
@@ -216,6 +240,13 @@ local function Build()
         rows[key] = r
     end
 
+    -- small icon at the end of the lure line: change the lure
+    local swap = IconButton(frame, ns.MEDIA .. "swap", 13)
+    swap.icon:SetVertexColor(0.35, 0.75, 1)
+    swap:SetScript("OnClick", function() if ns.LureChoice then ns.LureChoice.Show() end end)
+    Tip(swap, L.PANEL_CHANGE_LURE)
+    rows.lure.swap = swap
+
     local elapsed = 0
     frame:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
@@ -241,9 +272,15 @@ function Panel.Layout()
             r.value:ClearAllPoints()
             r.value:SetPoint("TOPLEFT", 84, y)
             r.label:Show(); r.value:Show()
+            if r.swap then
+                r.swap:ClearAllPoints()
+                r.swap:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, y + 1)
+                r.swap:Show()
+            end
             y = y - 16
         else
             r.label:Hide(); r.value:Hide()
+            if r.swap then r.swap:Hide() end
         end
     end
     frame:SetHeight(-y + 6)

@@ -36,7 +36,7 @@ local function Build()
         local b = CreateFrame("Button", "OndursShoalsLureButton" .. i, win, "SecureActionButtonTemplate")
         b:SetSize(276, 30)
         b:SetPoint("TOPLEFT", 12, -32 - (i - 1) * 32)
-        b:RegisterForClicks("AnyUp")
+        b:RegisterForClicks("AnyUp", "AnyDown") -- works whatever the "act on key down" setting
         local hl = b:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
         hl:SetColorTexture(0.35, 0.75, 1, 0.15)
@@ -65,6 +65,19 @@ local function Build()
         end)
         buttons[i] = b
     end
+
+    -- "Remember my choice": next time, the last lure is put again without asking
+    win.remember = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    win.remember:SetSize(22, 22)
+    win.remember.text = win:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    win.remember.text:SetPoint("LEFT", win.remember, "RIGHT", 2, 0)
+    win.remember.text:SetText(L.LURE_REMEMBER)
+    win.remember.text:SetWidth(240)
+    win.remember.text:SetJustifyH("LEFT")
+    win.remember:SetScript("OnClick", function(self)
+        ns.db.settings.fishing.rememberLure = self:GetChecked() and true or false
+        ns.Refresh()
+    end)
 
     win.none = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     win.none:SetSize(276, 22)
@@ -97,11 +110,18 @@ function LC.Show()
             b:Hide()
         end
     end
+    win.remember:ClearAllPoints()
+    win.remember:SetPoint("TOPLEFT", 10, -32 - n * 32 - 2)
+    win.remember:SetChecked(ns.db.settings.fishing.rememberLure)
     win.none:ClearAllPoints()
-    win.none:SetPoint("TOPLEFT", 12, -32 - n * 32 - 4)
-    win:SetHeight(32 + n * 32 + 38)
+    win.none:SetPoint("TOPLEFT", 12, -32 - n * 32 - 28)
+    win:SetHeight(32 + n * 32 + 62)
+    win.first = lures[1] and lures[1].id
     win:Show()
 end
+
+function LC.IsShown() return win ~= nil and win:IsShown() end
+function LC.FirstLure() return win and win.first end
 
 function LC.Hide()
     if win and not InCombatLockdown() then win:Hide() end

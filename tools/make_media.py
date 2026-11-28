@@ -167,6 +167,28 @@ def book(size=32):
     save(img, size, "book")
 
 
+def reset(size=32):
+    """Circular arrow: new session."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    d.arc([5 * SS, 5 * SS, 27 * SS, 27 * SS], start=60, end=360, fill=W, width=3 * SS)
+    d.polygon([(27 * SS, 6 * SS), (27 * SS, 16 * SS), (18 * SS, 11 * SS)], fill=W)
+    save(img, size, "reset")
+
+
+def swap(size=32):
+    """Two arrows: change the lure."""
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    d.line([5 * SS, 11 * SS, 24 * SS, 11 * SS], fill=W, width=3 * SS)
+    d.polygon([(22 * SS, 5 * SS), (29 * SS, 11 * SS), (22 * SS, 17 * SS)], fill=W)
+    d.line([8 * SS, 22 * SS, 27 * SS, 22 * SS], fill=W, width=3 * SS)
+    d.polygon([(10 * SS, 16 * SS), (3 * SS, 22 * SS), (10 * SS, 28 * SS)], fill=W)
+    save(img, size, "swap")
+
+
 def logo(size=128):
     """Ondur's Shoals logo: a fish leaping from rippling water inside a gold ring."""
     s = size * SS
@@ -235,4 +257,6 @@ if __name__ == "__main__":
     speaker(on=False)
     speaker(on=True)
     book()
+    reset()
+    swap()
     logo()

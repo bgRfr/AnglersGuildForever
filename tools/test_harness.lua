@@ -25,7 +25,8 @@ end
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) table.insert(printed, m) end }
 function GetLocale() return os.getenv("LOCALE") or "frFR" end
 function UnitName() return "Teth Ondur" end
-function GetTime() return os.clock() end
+local clock = 1000
+function GetTime() return clock end
 time = os.time
 geterrorhandler = function() return function(e) error(e) end end
 SlashCmdList = {}
@@ -62,6 +63,9 @@ function GetWeaponEnchantInfo() if lureOn then return true, 594000 end return fa
 function UnitChannelInfo() return channel end
 function InCombatLockdown() return false end
 UISpecialFrames = {}
+function ClearOverrideBindings() end
+function SetOverrideBinding() end
+function SetOverrideBindingClick() end
 function strsplit(sep, str)
     local out = {}
     for part in (str .. sep):gmatch("(.-)" .. sep:gsub("%-", "%%-")) do table.insert(out, part) end
@@ -226,8 +230,10 @@ check(F.NextAction() == "choose", "lures in bags, none used before -> choose")
 local lures = F.LuresInBags()
 check(#lures == 2 and lures[1].id == 6532 and lures[1].bonus == 75, "lures sorted by bonus")
 ns.db.settings.fishing.lastLure = 6530
+check(F.NextAction() == "choose", "no lure: the choice window opens by default")
+ns.db.settings.fishing.rememberLure = true
 a1, a2 = F.NextAction()
-check(a1 == "lure" and a2 == 6530, "last lure available -> put it on")
+check(a1 == "lure" and a2 == 6530, "'remember my choice' -> last lure put again")
 ns.db.settings.fishing.lastLure = 6529
 check(F.NextAction() == "choose", "last lure used up -> choose another")
 F.skipLure = true
@@ -247,9 +253,14 @@ check(D.FamilyOfName("Banc de lutjans nagefeu") == "fish" and D.FamilyOfName("D�
     and D.FamilyOfName("Nappe de pétrole") == "other" and D.FamilyOfName("Banc en bois") == nil, "pool names -> family")
 local p = D.ParseGUID("GameObject-0-4372-0-1-180582-0000ABCD")
 check(p and p.oid == 180582, "GUID parsed")
+local fishingLoot = true
+function IsFishingLoot() return fishingLoot end
 local function Loot(guid, item)
+    clock = clock + 30
     lootGUID, lootItems = guid, { item }
-    for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_OPENED") end end
+    for _, ev in ipairs({ "LOOT_READY", "LOOT_OPENED" }) do -- both events: must count once
+        for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, ev) end end
+    end
 end
 ns.db.poolTypes = { [180582] = { name = "Banc de lutjans nagefeu", fam = "fish" } }
 local before = Data.DetailedCounts().total
@@ -274,6 +285,32 @@ check(D.current == nil, "open water resets the counter")
 local last = ns.db.catches[#ns.db.catches]
 check(last.i == 6362 and last.po == nil, "catch logged")
 check(ns.db.catches[#ns.db.catches - 1].po == 180582 and ns.db.catches[#ns.db.catches - 1].f == "fish", "catch logged with its pool")
+check(F.session.catches == 5, "catches counted once per loot (" .. F.session.catches .. ")")
+
+-- auto-loot too fast for the game API: a loot right after the line ends is still a catch
+fishingLoot = false
+Loot("Creature-0-1-0-1-999-DDDD", 6362)
+check(F.session.catches == 5, "loot without fishing is not a catch")
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_STOP", "player", nil, 7620) end end
+clock = clock + 1
+lootGUID, lootItems = "GameObject-0-1-0-1-180582-EEEE", { 6362 }
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_READY") end end
+check(F.session.catches == 6 and D.current and D.current.catches == 1, "fast auto-loot after the line is counted")
+fishingLoot = true
+
+-- a pool spotted from far away becomes the fished pool
+local far = Data.Add(1446, 0.70, 0.30, "debris", "seen", "Débris flottants")
+far.approx = true
+check(Data.Status(far) == "unverified", "spotted pool is 'to confirm'")
+local pmap = C_Map.GetPlayerMapPosition
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.70, 0.30 + 0.017 + 0.02 end } end
+Loot("GameObject-0-1-0-1-180001-FFFF", 6362)
+check(Data.Status(far) == "fished" and not far.approx, "fishing in a spotted pool turns it bright green")
+C_Map.GetPlayerMapPosition = pmap
+
+-- session
+F.NewSession(true)
+check(F.session.casts == 0 and F.session.catches == 0 and ns.db.state.session == F.session, "new session saved")
 
 -- movie sound mode
 local Snd = ns.Sound

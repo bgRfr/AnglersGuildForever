@@ -148,16 +148,39 @@ end
 ---------------------------------------------------------------------------
 -- Session statistics
 ---------------------------------------------------------------------------
+-- The session is saved (it survives a /reload or a short disconnection)
 F.session = { casts = 0, catches = 0, first = nil, last = nil }
 F.skipLure = false -- "fish without a lure" chosen in the lure window
+local SESSION_KEEP = 30 * 60 -- a session older than 30 min without fishing starts again at login
 
-function F.NewSession()
+function F.NewSession(silent)
     F.session = { casts = 0, catches = 0, first = nil, last = nil }
+    F.session.startRank = F.Skill()
+    if ns.db and ns.db.state then ns.db.state.session = F.session end
+    if not silent then ns.Print(L.MSG_NEW_SESSION) end
     ns.Fire("FISHING_UPDATE")
+end
+
+local function LoadSession()
+    local saved = ns.db.state.session
+    if saved and saved.last and time() - saved.last < SESSION_KEEP then
+        F.session = saved
+    else
+        F.NewSession(true)
+    end
+end
+
+-- Fishing skill points gained since the start of the session
+function F.SessionGain()
+    local rank = F.Skill()
+    if not rank then return 0 end
+    if not F.session.startRank then F.session.startRank = rank end
+    return rank - F.session.startRank
 end
 
 local function Touch()
     local now = time()
+    if ns.db.state.session ~= F.session then ns.db.state.session = F.session end
     F.session.first = F.session.first or now
     F.session.last = now
 end
@@ -173,11 +196,15 @@ function F.NextAction()
         if pole then return "equip", pole end
         return "cast"
     end
+    -- the lure window is open: the key puts the lure at the top of the list
+    if ns.LureChoice and ns.LureChoice.IsShown() then
+        local first = ns.LureChoice.FirstLure()
+        if first then return "lure", first end
+    end
     local hasLure = F.LureState()
     if not hasLure and not F.skipLure then
-        if s.lastLure and ItemCount(s.lastLure) > 0 then return "lure", s.lastLure end
-        local lures = F.LuresInBags()
-        if #lures > 0 and s.askLure then return "choose" end
+        if s.rememberLure and s.lastLure and ItemCount(s.lastLure) > 0 then return "lure", s.lastLure end
+        if #F.LuresInBags() > 0 then return "choose" end
     end
     return "cast"
 end
@@ -262,9 +289,17 @@ local function CreateButton()
         if InCombatLockdown() then return end
         local action, itemID = F.NextAction()
         SetAction(action, itemID)
+        self.lureItem = (action == "lure") and itemID or nil
         if down ~= false then
             if ns.Panel then ns.Panel.ShowFromKey() end
             if action == "choose" and ns.LureChoice then ns.LureChoice.Show() end
+        end
+    end)
+    button:SetScript("PostClick", function(self)
+        if self.lureItem and not InCombatLockdown() then
+            S().lastLure = self.lureItem
+            F.skipLure = false
+            if ns.LureChoice then ns.LureChoice.Hide() end
         end
     end)
 end
@@ -272,8 +307,18 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
+-- Is this loot window a catch? The game API can be too slow with auto-loot,
+-- so any loot that arrives during the line or up to 3 s after it ends counts as a catch.
+local lastFishEnd, lastLootAt = 0, 0
+local function IsCatch()
+    if IsFishingLoot and IsFishingLoot() then return true end
+    return F.IsChanneling() or (GetTime() - lastFishEnd) < 3
+end
+
 local function LogCatch()
-    if not (IsFishingLoot and IsFishingLoot()) then return end
+    if GetTime() - lastLootAt < 1 then return end -- LOOT_READY then LOOT_OPENED: count once
+    if not IsCatch() then return end
+    lastLootAt = GetTime()
     F.session.catches = F.session.catches + 1
     Touch()
     -- which pool did this catch come from? (automatic detection, v0.2b)
@@ -307,12 +352,14 @@ ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
 ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
 ev:RegisterEvent("UNIT_SPELLCAST_FAILED")
 ev:RegisterEvent("LOOT_OPENED")
+ev:RegisterEvent("LOOT_READY")
 ev:RegisterEvent("UNIT_INVENTORY_CHANGED")
 ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
     if event == "PLAYER_LOGIN" then
         ns.db.state = ns.db.state or {}
         F.RestoreInteractCVars() -- in case the game closed while fishing
         CreateButton()
+        LoadSession()
         F.ApplyBinding()
     elseif event == "PLAYER_LOGOUT" then
         F.RestoreInteractCVars()
@@ -326,11 +373,12 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
         if ns.Panel then ns.Panel.Show() end
         ns.Fire("FISHING_UPDATE")
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" and unit == "player" then
+        if IsFishingSpell(spellID) or spellID == nil then lastFishEnd = GetTime() end
         F.ApplyBinding()
         ns.Fire("FISHING_UPDATE")
     elseif event == "UNIT_SPELLCAST_FAILED" and unit == "player" and IsFishingSpell(spellID) then
         if ns.Panel then ns.Panel.OnCastFailed() end
-    elseif event == "LOOT_OPENED" then
+    elseif event == "LOOT_OPENED" or event == "LOOT_READY" then
         LogCatch()
     elseif event == "UNIT_INVENTORY_CHANGED" and unit == "player" then
         ns.Fire("FISHING_UPDATE")

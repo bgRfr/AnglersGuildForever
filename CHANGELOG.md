@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2 - 2026-11-28
+
+Retours du test de la 0.2a.
+
+- **Correction** : les prises restaient à 0 avec le ramassage automatique. Tout butin reçu pendant
+  la ligne ou dans les 3 s qui suivent compte comme une prise. Ça débloque aussi la détection
+  en pêchant (cercle vert vif), le compteur "3 / ~6" et l'enregistrement du butin.
+- Un banc repéré de loin ("à confirmer") devient vert vif quand on pêche dedans, et se recale.
+- **Appât** : la fenêtre de choix s'ouvre quand la canne n'a plus d'appât. Clic sur un appât = posé
+  tout de suite, ou touche de pêche = pose celui du haut de la liste. Case **"Se souvenir de mon choix"**
+  pour remettre automatiquement le dernier appât (aussi dans l'onglet Pêche).
+- **Panneau** : icône pour **changer d'appât** sur la ligne Appât, bouton **↺ Nouvelle session**,
+  la croix ✕ termine la session, **+N en vert** = points de Pêche gagnés pendant la session.
+- La session est sauvegardée : elle survit à un `/reload` (nouvelle session après 30 min sans pêcher).
+
 ## 0.2.1 (étape 0.2b) - 2026-11-28
 
 Détection automatique des bancs.

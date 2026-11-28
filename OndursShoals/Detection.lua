@@ -153,6 +153,14 @@ function D.OnFishingLoot()
         local mapID, x, y = EstimatePoolPosition(CAST_YARDS)
         if mapID then
             local spot = Data.FindNear(mapID, x, y, SNAP_FISHED)
+            if not spot then
+                -- a pool spotted from a distance ("to confirm") is probably this one
+                local far = Data.FindNear(mapID, x, y, SNAP_SEEN)
+                if far and far.approx then
+                    spot = far
+                    spot.x, spot.y, spot.obs = x, y, 1
+                end
+            end
             if spot then
                 Data.Refine(spot, x, y)
                 spot.approx = nil

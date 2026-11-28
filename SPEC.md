@@ -121,12 +121,18 @@ Un spot repéré de loin est marqué "position approximative" jusqu'à la premi�
   "Interagir avec la cible" (ciblage doux réglé automatiquement : SoftTargetInteract, arc, portée,
   restaurés à la déconnexion).
   - Canne pas équipée : l'équiper depuis les sacs (option).
-  - Pas d'appât : poser le dernier appât utilisé, sinon **fenêtre de choix** (icône, nom, bonus, durée,
-    infobulle du jeu, un clic pour le poser, "Pêcher sans appât").
+  - Pas d'appât : **fenêtre de choix** (icône, nom, bonus, durée, infobulle du jeu, un clic pour le poser,
+    ou la touche de pêche pose celui du haut, "Pêcher sans appât"). Case **"Se souvenir de mon choix"** :
+    le dernier appât est remis automatiquement sans demander.
+  - Une prise = un butin reçu pendant la ligne ou dans les 3 s après (le jeu est trop lent à le signaler
+    avec le ramassage automatique).
   - Pas de ligne : lancer.
   - Ligne à l'eau : ramasser (comme un clic droit sur le bouchon).
   - Pas d'automatisation de la morsure. Rien en combat (restriction du jeu).
-- **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail), Appât (temps restant),
+- **Session** : sauvegardée (survit au /reload), nouvelle après 30 min sans pêcher, bouton ↺, et la croix ✕
+  du panneau termine la session.
+- **Panneau compact** (style sombre et épuré) : Compétence (total effectif + détail du bonus réel canne + appât
+  + **"+N" vert = points gagnés pendant la session**), Appât (temps restant, icône pour changer d'appât),
   Banc (type + compteur), Session (lancers, prises, %), Rythme (par heure, temps de pêche).
   En-tête : bouton **Journal** + bouton **haut-parleur**. Pas d'infos de réapparition ni de % de butin dans ce panneau.
   Il apparaît en même temps que l'action de la touche (ou au lancer), se referme si le lancer échoue
@@ -214,6 +220,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.2.2 | Prises avec ramassage auto, choix d'appât à chaque fois (+ "se souvenir"), session sauvegardée, ↺, +N |
 | 0.2b (0.2.1) | Détection auto (pêche + survol + ciblage doux), compteur "3 / ~6", ligne Banc du panneau |
 | 0.3 | Fiche des spots, butin, filtres, journal complet |
 | 0.4 | Données pré-remplies |
