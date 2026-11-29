@@ -1,0 +1,117 @@
+<title>Angler's Guild English Texts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one column of in-game "windows" (frame + gold title bar), a sticky bar to jump and filter. Single dark look, like the WoW interface. */
+:root {
+  --bg: #0b0d12; --panel: #12161d; --panel-2: #171c25; --edge: #3a4656; --title: #ffd100;
+  --text: #e9ecf1; --muted: #8e98a6; --accent: #59bfff; --flag: #ff9933;
+  --display: "Cinzel", Georgia, serif; --body: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); color: var(--title); font-size: 28px; margin: 0 0 6px; letter-spacing: .02em; }
+.intro { color: var(--muted); max-width: 70ch; margin: 0 0 18px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid var(--edge); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.bar input { flex: 1 1 220px; min-width: 0; background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 4px; padding: 8px 10px; font: inherit; }
+.bar button { background: #5a1410; color: var(--title); border: 1px solid #b8963c; border-radius: 4px; padding: 8px 12px; font: 600 13px var(--body); cursor: pointer; }
+.bar button:focus-visible, .chips a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { color: var(--muted); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.chips a { color: var(--muted); text-decoration: none; font-size: 12.5px; border: 1px solid var(--edge); border-radius: 999px; padding: 3px 10px; }
+.chips a:hover { color: var(--text); border-color: var(--accent); }
+.win { margin-top: 22px; border: 1px solid var(--edge); background: var(--panel); }
+.win > header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--edge); }
+.win h2 { margin: 0; font-family: var(--display); font-size: 17px; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+.win .n { color: var(--muted); font-size: 12px; }
+.row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 9px 14px; border-top: 1px solid rgba(255,255,255,.04); }
+.row:first-of-type { border-top: 0; }
+.row.flagged { background: rgba(255,153,51,.08); }
+.row input { margin-top: 3px; accent-color: var(--flag); }
+.key { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.en { color: var(--text); overflow-wrap: anywhere; }
+.fr { color: var(--muted); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+.ph { color: var(--accent); font-family: var(--mono); font-size: .9em; }
+.ico { display: inline-block; width: .9em; height: .9em; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; margin: 0 2px; }
+.copied { color: var(--flag); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+  <h1>Angler's Guild · English texts</h1>
+  <p class="intro">Every text the addon shows in English, grouped by the window where it appears. The French version is under each line, in grey. Tick the lines that sound wrong, then press <b>Copy the ticked lines</b> and paste them to Claude. Blue words like <span class="ph">%s</span> are filled in by the game (a name, a number...).</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Filter: a word in English or French..." aria-label="Filter the texts">
+    <button id="copy" type="button">Copy the ticked lines</button>
+    <span class="count" id="count"></span>
+  </div>
+  <nav class="chips" id="chips"></nav>
+  <main id="list"></main>
+</div>
+
+<script>
+const DATA = __DATA__;
+const KEY = "ag-en-review-flags";
+let flags = {};
+try { flags = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { flags = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(flags)); } catch (e) {} }
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+// WoW text codes -> HTML: |cffRRGGBB...|r colours, |T...|t icons, %s %d placeholders, line breaks
+function wow(t) {
+  let h = esc(t);
+  const opens = (h.match(/\|c[0-9a-fA-F]{8}/g) || []).length, closes = (h.match(/\|r/g) || []).length;
+  h = h.replace(/\|T[^|]*\|t/g, '<span class="ico"></span>');
+  h = h.replace(/\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})/g, '<span style="color:#$1">').replace(/\|r/g, "</span>");
+  for (let i = closes; i < opens; i++) h += "</span>";
+  h = h.replace(/%(\d+\$)?[sd]|%\.?\d*f|%%/g, m => m === "%%" ? "%" : '<span class="ph">' + m + "</span>");
+  return h.replace(/\n/g, "<br>");
+}
+const chips = document.getElementById("chips"), list = document.getElementById("list");
+for (const g of DATA) {
+  const a = document.createElement("a"); a.href = "#" + g.id; a.textContent = g.title; chips.appendChild(a);
+  const sec = document.createElement("section"); sec.className = "win"; sec.id = g.id;
+  sec.innerHTML = `<header><h2>${esc(g.title)}</h2><span class="n">${g.items.length} texts</span></header>`;
+  for (const it of g.items) {
+    const r = document.createElement("div"); r.className = "row"; r.dataset.k = it.k;
+    r.dataset.s = (it.en + " " + it.fr + " " + it.k).toLowerCase();
+    const id = "f_" + it.k;
+    r.innerHTML = `<input type="checkbox" id="${id}" aria-label="Flag ${esc(it.k)}"><label for="${id}"><div class="key">${esc(it.k)}</div><div class="en">${wow(it.en)}</div><div class="fr">${wow(it.fr)}</div></label>`;
+    const cb = r.querySelector("input");
+    cb.checked = !!flags[it.k]; r.classList.toggle("flagged", cb.checked);
+    cb.addEventListener("change", () => { if (cb.checked) flags[it.k] = 1; else delete flags[it.k]; r.classList.toggle("flagged", cb.checked); save(); count(); });
+    sec.appendChild(r);
+  }
+  list.appendChild(sec);
+}
+function count() {
+  const n = Object.keys(flags).length;
+  document.getElementById("count").textContent = n ? n + " line(s) ticked" : DATA.reduce((s, g) => s + g.items.length, 0) + " texts";
+}
+count();
+document.getElementById("q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const sec of list.children) {
+    let shown = 0;
+    for (const r of sec.querySelectorAll(".row")) { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; if (ok) shown++; }
+    sec.hidden = shown === 0;
+  }
+});
+document.getElementById("copy").addEventListener("click", () => {
+  const lines = [];
+  for (const g of DATA) for (const it of g.items) if (flags[it.k]) lines.push(it.k + " | " + it.en);
+  const text = lines.length ? lines.join("\n") : "(nothing ticked)";
+  const done = () => { const c = document.getElementById("count"); c.textContent = "Copied: " + lines.length + " line(s)"; c.className = "count copied"; setTimeout(() => { c.className = "count"; count(); }, 2500); };
+  const fallback = () => {
+    let ta = document.getElementById("copybox");
+    if (!ta) { ta = document.createElement("textarea"); ta.id = "copybox"; ta.rows = 6; ta.style.cssText = "width:100%;margin-top:8px;background:var(--panel);color:var(--text);border:1px solid var(--edge)"; document.querySelector(".bar").after(ta); }
+    ta.value = text; ta.focus(); ta.select();
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+});
+</script>
