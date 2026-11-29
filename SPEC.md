@@ -376,12 +376,16 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
         (COMMODITY_SEARCH_RESULTS_UPDATED / ITEM_SEARCH_RESULTS_UPDATED), au rythme permis.
       - Ensuite : or par heure, meilleurs spots / zones pour l'or.
 
-- [ ] (idée de bgR, à discuter ensemble avant de faire) **Cercles orange "eau libre"** : les prises faites hors
-      des bancs regroupées par secteur (cercle orange d'environ 100 à 150 m de rayon pour commencer), avec leur
-      fiche (butin, %, compétence, appât) comme un banc, pour avoir les stats de pêche d'une zone. Les prises
-      en eau libre gardent déjà leur position : les anciennes pêches peuvent être regroupées aussi.
-      À décider : grille fixe ou cercles centrés là où on a pêché, rayon, affichage (carte / minicarte),
-      partage avec les autres joueurs.
+- [ ] (1.3, plan proposé à bgR) **Cercles orange "eau libre"** (spot large, hors des bancs).
+      - Une prise en eau libre rejoint le cercle orange le plus proche si elle est à moins de **250 m** de son centre,
+        sinon un nouveau cercle est créé ; le centre suit la moyenne des prises. Deux cercles qui se rapprochent
+        à moins de 250 m fusionnent. Résultat : peu de cercles, un par secteur (un lac, un bout de côte) ;
+        deux lacs ou deux côtes séparés gardent chacun le leur.
+      - Cercle orange un peu plus grand qu'un banc, sur la carte (minicarte : à décider) ; info-bulle
+        "Spot large · eau libre (hors des bancs)" + nombre de prises.
+      - Clic = la même fiche qu'un banc : butin, %, compétence, avec / sans appât, filtres. Mêmes statistiques.
+      - Les anciennes prises en eau libre (elles ont une position) sont regroupées dès l'installation.
+      - Partagés avec les autres joueurs comme les bancs.
 
 - [-] (idée de bgR, testée : pas faisable sur Forever pour l'instant) **Repère visuel au-dessus du bouchon** (cercle / halo animé, coloré).
       Limites : un addon ne peut pas dessiner dans le monde 3D, ni savoir quand le poisson mord (aucun
@@ -390,11 +394,18 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       laquelle un addon peut accrocher une animation. À tester sur Forever : /console SoftTargetNameplateInteract 1.
       Testé par bgR (1.0-beta2) : la commande ne fait rien sur Forever. Abandonné ; le mode son reste l'avertisseur.
 
-- [ ] (idée de bgR, à discuter ensemble avant de faire) **Changement de couche intégré**, sans l'addon LayerSwap.
-      LayerSwap est "tous droits réservés" : on ne copie pas son code. Possible : notre propre système, écrit
-      de zéro, sur le canal caché d'Angler's Guild (les joueurs qui ont l'addon et activent "hôte" invitent en
-      groupe celui qui demande ; on rejoint sa couche, puis on quitte le groupe). Il ne marcherait qu'entre
-      joueurs d'Angler's Guild (pas avec ceux de LayerSwap). LayerSwap reste utilisé s'il est installé.
+- [ ] (après la publication, décidé avec bgR) **Changement de couche intégré**, sans l'addon LayerSwap.
+      LayerSwap est "tous droits réservés" : rien n'est copié, tout est écrit de zéro.
+      - Hôtes : les joueurs d'Angler's Guild qui cochent "Accepter d'aider à changer de couche" (Options → Partage).
+        Ils annoncent leur couche (lettre lue par l'addon) dans le message "H" du partage.
+      - Demande : bouton Couche → l'addon choisit un hôte connecté sur une AUTRE couche, lui envoie "demande"
+        (message caché) ; l'hôte reçoit une petite fenêtre "Teth demande une invitation [Inviter] [Ignorer]"
+        (un clic = une action : pas d'invitation automatique), ou l'invite tout seul s'il a coché "invitation
+        automatique" (à vérifier avec les règles de Blizzard).
+      - Le demandeur accepte, change de couche au chargement, puis quitte le groupe (bouton "Quitter le groupe"
+        proposé par l'addon) ; la nouvelle couche s'affiche sous le bouton.
+      - Limites : pas en instance ni en combat ; un hôte n'est sollicité qu'une fois par minute ; liste noire.
+      - LayerSwap reste utilisé s'il est installé (plus d'hôtes).
 
 - [x] (1.2-beta, à tester en jeu) **Contenu des coffres pêchés** (Malle étanche, coffres...) : le jeu ne donne pas
       leur contenu d'avance, mais l'addon peut l'apprendre quand le joueur en ouvre un (butin reçu juste après
