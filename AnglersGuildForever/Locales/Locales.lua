@@ -179,7 +179,7 @@ local enUS = {
     SEARCH_BANNER_TT = "Matching circles are highlighted, the others are dimmed. Click to clear the search.",
     -- 0.4.2
     PREFILL_FAIL = "The community data could not be placed on the map (%s). Type /os debug then /os import and send me the messages.",
-    BG_TT = "Click: background picture at random (colour or black & white), in colour, in black & white, or none (all the windows). In random mode the picture changes each time a window opens, and every 5 minutes.",
+    BG_TT = "Click: background picture at random (colour or black & white), in colour, in black & white, or none (all the windows). In random mode the picture changes each time a window opens, and every 5 minutes.\nRight-click: keep this picture (it does not change any more); right-click again to let it change.",
     SHEET_PIC = "Picture: %s",
     SHEET_PIC_TT = "Click: change the picture of this tab (each tab keeps its own)",
     PIC_cart = "treasure", PIC_swirl = "pool", PIC_fish = "fish", PIC_bobber = "bobber", PIC_debris = "debris",
@@ -259,7 +259,7 @@ local enUS = {
     M_JOURNAL = "Fishing journal",
     OPT_OPEN_JOURNAL = "Open the fishing journal",
     J_BG = "Background: %s",
-    J_BG_color = "colour", J_BG_bw = "black & white", J_BG_none = "none", J_BG_random = "random",
+    J_BG_color = "colour", J_BG_bw = "black & white", J_BG_none = "none", J_BG_random = "random", J_BG_FIXED = "fixed",
     SEARCH_CLEAR_TEXT = "Clear the text",
     -- 0.4
     PREFILL_NAME = "Community data (known pools)",
@@ -664,7 +664,7 @@ local frFR = {
     SEARCH_BANNER_TT = "Les cercles trouvés sont mis en évidence, les autres atténués. Cliquez pour effacer la recherche.",
     -- 0.4.2
     PREFILL_FAIL = "La base communautaire n'a pas pu être placée sur la carte (%s). Tapez /os debug puis /os import et envoyez-moi les messages.",
-    BG_TT = "Clic : image de fond aléatoire (couleur ou noir et blanc), en couleur, en noir et blanc, ou aucune (toutes les fenêtres). En aléatoire, l'image change à chaque ouverture d'une fenêtre et toutes les 5 minutes.",
+    BG_TT = "Clic : image de fond aléatoire (couleur ou noir et blanc), en couleur, en noir et blanc, ou aucune (toutes les fenêtres). En aléatoire, l'image change à chaque ouverture d'une fenêtre et toutes les 5 minutes.\nClic droit : garder cette image (elle ne change plus) ; nouveau clic droit pour la laisser changer.",
     SHEET_PIC = "Image : %s",
     SHEET_PIC_TT = "Clic : changer l'image de cet onglet (chaque onglet garde la sienne)",
     PIC_cart = "trésor", PIC_swirl = "banc", PIC_fish = "poissons", PIC_bobber = "flotteur", PIC_debris = "débris",
@@ -744,7 +744,7 @@ local frFR = {
     M_JOURNAL = "Journal de pêche",
     OPT_OPEN_JOURNAL = "Ouvrir le journal de pêche",
     J_BG = "Fond : %s",
-    J_BG_color = "couleur", J_BG_bw = "noir et blanc", J_BG_none = "aucun", J_BG_random = "aléatoire",
+    J_BG_color = "couleur", J_BG_bw = "noir et blanc", J_BG_none = "aucun", J_BG_random = "aléatoire", J_BG_FIXED = "fixée",
     SEARCH_CLEAR_TEXT = "Effacer le texte",
     -- 0.4
     PREFILL_NAME = "Base communautaire (bancs connus)",

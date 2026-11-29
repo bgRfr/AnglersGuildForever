@@ -185,12 +185,19 @@ end
 
 local function Mode() return ns.db.settings.bgMode or "random" end
 
--- draws again the picture (and colour / black and white) of a "random" window
+-- draws again the picture (and colour / black and white) of a "random" window;
+-- a picture fixed by the player (right-click on the button) never changes
 local function Redraw(frame)
-    if bgRandom[frame] then bgKey[frame] = DrawPic() end
-    bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
+    local lock = ns.db.settings.bgLock
+    if bgRandom[frame] then bgKey[frame] = (lock and lock.pic) or DrawPic() end
+    if lock and Mode() == "random" then
+        bgBW[frame] = lock.bw and true or false
+    else
+        bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
+    end
     bgAt[frame] = GetTime()
 end
+
 
 local function Paint(frame)
     local tex, key = bgTex[frame], bgKey[frame]
@@ -252,8 +259,22 @@ function Look.NextBgMode()
     ns.Fire("BG_CHANGED")
 end
 
+-- right-click on the button: keeps the picture of this window (and its colour / black and white) everywhere
+function Look.ToggleBgLock(frame)
+    local s = ns.db.settings
+    if s.bgLock then
+        s.bgLock = nil
+    elseif bgKey[frame] and PIC[bgKey[frame]] then
+        s.bgLock = { pic = bgKey[frame], bw = bgBW[frame] and true or false }
+    end
+    for _, f in ipairs(bgFrames) do Redraw(f); Paint(f) end
+    ns.Fire("BG_CHANGED")
+end
+
 function Look.BgModeText()
-    return ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
+    local t = ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
+    if ns.db.settings.bgLock and Mode() ~= "none" then t = t .. " |cffffd100(" .. ns.L.J_BG_FIXED .. ")|r" end
+    return t
 end
 
 -- Small button "Background: colour" that switches colour / black & white / none
@@ -263,7 +284,10 @@ function Look.BgButton(parent)
     b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     b.text:SetPoint("LEFT")
     b.text:SetTextColor(0.6, 0.63, 0.67)
-    b:SetScript("OnClick", function() Look.NextBgMode() end)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function(_, btn)
+        if btn == "RightButton" then Look.ToggleBgLock(parent) else Look.NextBgMode() end
+    end)
     b:SetScript("OnEnter", function(self)
         self.text:SetTextColor(1, 1, 1)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
