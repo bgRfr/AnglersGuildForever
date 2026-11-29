@@ -7,7 +7,8 @@ local J = {}
 ns.Journal = J
 
 local ACCENT = { 0.35, 0.75, 1.0 }
-local W, H = 720, 470
+local W, H = 800, 490
+local BG = { color = "journal_bg_color", bw = "journal_bg_bw" } -- background image (settings.journalBg)
 local win, current = nil, "session"
 local pages = {}
 
@@ -59,7 +60,7 @@ local function StatBox(parent, x, title)
 end
 
 -- List of item rows (icon, name, count, %) with item tooltips
-local function ItemList(parent, x, y, width, n)
+local function ItemList(parent, x, y, width, n, nameWidth)
     local list = { rows = {} }
     for i = 1, n do
         local r = CreateFrame("Button", nil, parent)
@@ -73,7 +74,7 @@ local function ItemList(parent, x, y, width, n)
         r.icon:SetPoint("LEFT", 2, 0)
         r.name = Label(r, "")
         r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
-        r.name:SetWidth(width - 120)
+        r.name:SetWidth(nameWidth or (width - 120))
         r.name:SetWordWrap(false)
         r.count = Label(r, "", "GameFontHighlightSmall")
         r.count:SetPoint("RIGHT", -52, 0)
@@ -124,6 +125,7 @@ local function TableRows(parent, y, cols, n, onClick)
     for i = 1, n do
         local r = CreateFrame("Button", nil, parent)
         r:SetSize(W - 200, 20)
+        r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         r:SetPoint("TOPLEFT", 0, y - 18 - (i - 1) * 21)
         local bg = r:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
@@ -141,12 +143,15 @@ local function TableRows(parent, y, cols, n, onClick)
         end
         r:SetScript("OnClick", function(self) if self.data and onClick then onClick(self.data) end end)
         r:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            -- full texts of the line (they can be cut), then the item
+            if self.full then GameTooltip:AddLine(self.full, 1, 1, 1, true) end
             if self.itemID then
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetItemByID(self.itemID)
-                GameTooltip:AddLine(L.J_CLICK_MAP, 0.4, 0.8, 1)
-                GameTooltip:Show()
+                local name = Loot.ColoredName(self.itemID)
+                GameTooltip:AddLine(name)
             end
+            GameTooltip:AddLine(L.J_CLICK_MAP, 0.4, 0.8, 1)
+            GameTooltip:Show()
         end)
         r:SetScript("OnLeave", function() GameTooltip:Hide() end)
         t.rows[i] = r
@@ -164,10 +169,10 @@ local function BuildStatsPage(p, withSessionButton)
     }
     local h1 = Label(p, L.J_CAUGHT, "GameFontNormalSmall")
     h1:SetPoint("TOPLEFT", 0, -66)
-    p.items = ItemList(p, 0, -84, 320, 14)
+    p.items = ItemList(p, 0, -84, 330, 14)
     local h2 = Label(p, L.J_RECENT, "GameFontNormalSmall")
-    h2:SetPoint("TOPLEFT", 340, -66)
-    p.recent = ItemList(p, 340, -84, 190, 14)
+    h2:SetPoint("TOPLEFT", 350, -66)
+    p.recent = ItemList(p, 350, -84, 250, 14, 190)
     p.empty = Label(p, L.J_EMPTY, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -90)
     p.foot = Label(p, "", "GameFontHighlightSmall")
@@ -217,8 +222,8 @@ end
 
 local function BuildZones(p)
     p.table = TableRows(p, 0, {
-        { L.J_COL_ZONE, 4, 190 }, { L.J_CASTS, 200, 70 }, { L.J_CATCHES, 270, 70 },
-        { L.J_RATE, 340, 60 }, { L.J_MOST, 400, 200 },
+        { L.J_COL_ZONE, 4, 170 }, { L.J_CASTS, 178, 60 }, { L.J_CATCHES, 242, 60 },
+        { L.J_RATE, 306, 55 }, { L.J_MOST, 365, 230 },
     }, 18, function(z) ShowZoneOnMap(z.mapID) end)
     p.empty = Label(p, L.J_EMPTY, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -26)
@@ -236,6 +241,7 @@ local function RefreshZones(p)
             r.cells[3]:SetText(z.catches)
             r.cells[4]:SetText(z.casts and z.casts > 0 and (math.floor(z.catches / z.casts * 100 + 0.5) .. " %") or "—")
             r.cells[5]:SetText(z.top and (Loot.ColoredName(z.top) .. "  x" .. z.topCount) or "—")
+            r.full = z.name
             r:Show()
         else
             r.data, r.itemID = nil, nil
@@ -250,8 +256,8 @@ local function BuildBest(p)
     intro:SetPoint("TOPLEFT", 0, 0)
     intro:SetWidth(W - 200)
     p.table = TableRows(p, -30, {
-        { L.J_COL_SPOT, 4, 190 }, { L.J_COL_ZONE, 196, 130 }, { L.J_CATCHES, 330, 60 },
-        { L.J_COL_SKILL, 392, 70 }, { L.J_COL_RARE, 462, 180 },
+        { L.J_COL_SPOT, 4, 180 }, { L.J_COL_ZONE, 188, 120 }, { L.J_CATCHES, 312, 50 },
+        { L.J_COL_SKILL, 366, 55 }, { L.J_COL_RARE, 425, 175 },
     }, 16, function(s) ShowSpotOnMap(s.spot) end)
     p.empty = Label(p, L.J_EMPTY_SPOTS, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -56)
@@ -269,6 +275,7 @@ local function RefreshBest(p)
             r.cells[3]:SetText(s.catches)
             r.cells[4]:SetText(s.skill or "—")
             r.cells[5]:SetText(s.rare and Loot.ColoredName(s.rare) or "—")
+            r.full = (s.spot.tname or L["FAM_" .. (s.spot.fam or "fish") .. "_LONG"]) .. " - " .. Data.ZoneName(s.spot.m)
             r:Show()
         else
             r.data, r.itemID = nil, nil
@@ -310,6 +317,12 @@ local function Build()
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsJournal")
 
+    -- background picture, darkened (settings: colour / black and white / none)
+    win.bg = win:CreateTexture(nil, "BACKGROUND", nil, 1)
+    win.bg:SetPoint("TOPLEFT", 1, -1)
+    win.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    win.bg:SetTexCoord(0, 1, 0, 647 / 1024)
+
     local title = Label(win, "ONDUR'S SHOALS  |cff9aa4ae" .. L.PANEL_JOURNAL .. "  v" .. ns.VERSION .. "|r", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -14)
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
@@ -326,8 +339,8 @@ local function Build()
     end)
 
     -- left menu
-    local nav = win:CreateTexture(nil, "BACKGROUND")
-    nav:SetColorTexture(0, 0, 0, 0.25)
+    local nav = win:CreateTexture(nil, "BACKGROUND", nil, 2)
+    nav:SetColorTexture(0, 0, 0, 0.45)
     nav:SetPoint("TOPLEFT", 1, -46)
     nav:SetPoint("BOTTOMLEFT", 1, 1)
     nav:SetWidth(160)
@@ -354,12 +367,41 @@ local function Build()
         def.build(page)
         pages[def.key] = page
     end
+    -- background choice
+    local bgBtn = CreateFrame("Button", nil, win)
+    bgBtn:SetSize(158, 22)
+    bgBtn:SetPoint("BOTTOMLEFT", 2, 36)
+    bgBtn.text = Label(bgBtn, "", "GameFontHighlightSmall")
+    bgBtn.text:SetPoint("LEFT", 14, 0)
+    bgBtn.text:SetTextColor(0.6, 0.63, 0.67)
+    local ORDER = { "color", "bw", "none" }
+    bgBtn:SetScript("OnClick", function()
+        local cur = ns.db.settings.journalBg or "color"
+        local i = 1
+        for k, v in ipairs(ORDER) do if v == cur then i = k end end
+        ns.db.settings.journalBg = ORDER[i % #ORDER + 1]
+        J.ApplyBackground()
+    end)
+    win.bgBtn = bgBtn
+
     local settings = CreateFrame("Button", nil, win)
     settings:SetSize(158, 26)
     settings:SetPoint("BOTTOMLEFT", 2, 8)
     local st = Label(settings, L.J_SETTINGS, "GameFontHighlight")
     st:SetPoint("LEFT", 14, 0)
     settings:SetScript("OnClick", function() ns.OpenOptions(4) end)
+end
+
+function J.ApplyBackground()
+    if not win then return end
+    local mode = ns.db.settings.journalBg or "color"
+    if BG[mode] then
+        win.bg:SetTexture(ns.MEDIA .. BG[mode])
+        win.bg:Show()
+    else
+        win.bg:Hide()
+    end
+    win.bgBtn.text:SetText(L.J_BG:format(L["J_BG_" .. mode]))
 end
 
 function J.Refresh()
@@ -378,6 +420,7 @@ function J.Show(key)
     if not win then Build() end
     current = key or current
     win:Show()
+    J.ApplyBackground()
     J.Refresh()
 end
 

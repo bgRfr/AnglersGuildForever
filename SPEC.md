@@ -229,6 +229,15 @@ pas de réimport automatique si la source a été supprimée (bouton "Réimporte
 - Hyjal et Riverglades : données à construire (détection et communauté).
 - Spots pré-remplis = "non vérifiés" jusqu'à validation.
 
+## 10 bis. Niveaux de pêche par zone et "S'y rendre" (0.4.1)
+
+- "Région niv." = compétence à partir de laquelle aucun poisson n'est perdu = niveau de base de la zone + 95,
+  table skill_fishing_base_level de CMaNGOS (57 zones du jeu d'origine), noms des zones lus en jeu
+  (C_Map.GetAreaInfo). Nouvelles zones de Forever : "?".
+- "S'y rendre" : épingle du jeu (C_Map.SetUserWaypoint + suivi) si disponible, sinon TomTom, sinon la carte
+  s'ouvre sur le spot mis en évidence.
+- Journal : image de fond (artwork officiel, à remplacer avant une publication), couleur / noir et blanc / aucun.
+
 ## 11. Commandes
 
 `/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
@@ -243,6 +252,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.4.1 | Journal plus large + fond au choix, accès au journal partout, quota en prises (vert/orange/rouge), Région niv., colonne NIV., S'y rendre, recherche élargie + effacer + fiche collée |
 | 0.4.0 | Base communautaire (513 bancs connus, module séparé GPL), quota ~15 qui suit, ligne Type + interrupteur, recherche par cercle, colonne A, appât par objet |
 | 0.3.0 | Fiche du spot (butin par catégorie, filtres), journal, liste des spots, recherche par butin, lignes Banc + Quota |
 | 0.2.4 | Fenêtre d'appâts qui reste ouverte, doublons fusionnés, menu direct, ligne Prise, +N lvl, ↺ rouge, session par zone |

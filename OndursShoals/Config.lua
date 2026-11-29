@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.4.0"
+ns.VERSION = "0.4.1"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -43,6 +43,7 @@ ns.DEFAULTS = {
         buttonAngle = 200,  -- position of that button around the minimap (degrees)
     },
     showDeleted = false,
+    journalBg = "color",    -- background of the journal: "color" | "bw" | "none"
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots
     seenCreate = true,      -- ... and create new spots "to confirm" (approximate position)
     search = {
@@ -92,3 +93,17 @@ ns.LURES = {
 }
 
 ns.FISHING_SPELL = 7620 -- "Fishing" (the highest known rank is cast by name)
+
+-- Fishing level of each zone in the original game (area ID -> base skill), from the CMaNGOS
+-- database table skill_fishing_base_level. No fish gets away from base + 95 ("Région niv.").
+-- Forever's new zones are not in it (shown "?").
+ns.ZONE_FISHING_BASE = {
+    [1] = -70, [8] = 130, [10] = 55, [11] = 55, [12] = -70, [14] = -70, [15] = 130, [16] = 205,
+    [17] = -20, [28] = 205, [33] = 130, [36] = 130, [38] = -20, [40] = -20, [41] = 330, [44] = 55,
+    [45] = 130, [46] = 330, [47] = 205, [85] = -70, [130] = -20, [139] = 330, [141] = -70, [148] = -20,
+    [215] = -70, [267] = 55, [297] = 205, [331] = 55, [357] = 205, [361] = 205, [400] = 130, [405] = 130,
+    [406] = 55, [440] = 205, [490] = 205, [493] = 205, [618] = 330, [718] = -20, [719] = -20, [796] = 130,
+    [1112] = 330, [1222] = 330, [1227] = 330, [1377] = 330, [1417] = 205, [1497] = -20, [1519] = -20,
+    [1537] = -20, [1581] = -20, [1637] = -20, [1638] = -20, [1657] = -20, [1977] = 330, [2017] = 330,
+    [2057] = 330, [2100] = 205, [3140] = 330,
+}

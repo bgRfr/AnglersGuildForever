@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -425,6 +425,24 @@ Data.SetSourceEnabled("prefill", true)
 Data.DeleteSource("prefill")
 check(ns.db.spots["pf0_-9000_100"] == nil and ns.db.state.prefillDeleted, "community source deleted, not re-imported automatically")
 check(ns.Prefill.Import(true) == 2, "re-import on demand")
+
+-- 0.4.1: zone fishing level (Les Paluns / Wetlands = area 11, base 55 -> 150)
+C_Map.GetAreaInfo = function(id) return ({ [11] = "Les Paluns", [440] = "Tanaris" })[id] end
+local oldInfo = C_Map.GetMapInfo
+C_Map.GetMapInfo = function(id) return ({ [1437] = { name = "Les Paluns", mapType = 3 }, [1446] = { name = "Tanaris", mapType = 3 } })[id] end
+check(Data.ZoneFishingLevel(1437) == 150 and Data.ZoneFishingLevel(1446) == 300, "zone fishing levels (150 / 300)")
+check(Data.ZoneFishingLevel(9999) == nil, "unknown zone -> nil")
+C_Map.GetMapInfo = oldInfo
+-- "Go there" without map pin API: falls back to the map
+WorldMapFrame = { IsShown = function() return true end, SetMapID = function() end }
+ns.Travel.GoTo(sp)
+check(printed[#printed]:find("affiché sur la carte") ~= nil, "go there: fallback to the map")
+C_Map.SetUserWaypoint = function() end
+UiMapPoint = { CreateFromCoordinates = function() return {} end }
+ns.Travel.GoTo(sp)
+check(printed[#printed]:find("épingle placée") ~= nil, "go there: map pin")
+C_Map.SetUserWaypoint, UiMapPoint = nil, nil
+ns.Search.Clear()
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

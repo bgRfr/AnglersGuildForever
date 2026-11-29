@@ -78,16 +78,15 @@ function VALUES.pool()
     return Panel.PoolLabel(cur.fam, nil)
 end
 
--- "3 / ~6": red at the start of the pool, orange in the middle, green towards the end
+-- Catches in this pool. The game does not say when a pool is empty, so only the number
+-- is shown, coloured like a probability of the end: green 1-3, orange 4-7, red from 8.
 function VALUES.quota()
     local D = ns.Detection
     local cur = D and D.current
     if not cur then return "|cff888888—|r" end
-    local expected = D.ExpectedFor(cur)
-    -- green at the start of the pool, orange in the middle, red near the end
-    local ratio = cur.catches / math.max(1, expected)
-    local color = ratio < 0.45 and "33ff55" or (ratio < 0.8 and "ffaa33" or "ff4433")
-    return ("|cff%s%d|r |cff9aa4ae/ ~%d|r"):format(color, cur.catches, expected)
+    local n = cur.catches
+    local color = n < 4 and "33ff55" or (n < 8 and "ffaa33" or "ff4433")
+    return ("|cff%s%s|r"):format(color, ns.Plural(n, "N_CATCH", "N_CATCHES"))
 end
 
 -- last catch: icon + name in its quality colour

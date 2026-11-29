@@ -117,6 +117,8 @@ function Menus.ButtonMenu(owner)
     local s = ns.db.settings
     Open(owner, function(_, root)
         root:CreateTitle(L.ADDON_NAME)
+        local book = "|T" .. ns.MEDIA .. "book:14:14:0:0:32:32:0:32:0:32:120:200:255|t"
+        root:CreateButton(book .. " |cff66ccff" .. L.M_JOURNAL .. "|r", function() ns.Journal.Show() end)
         root:CreateButton(L.M_SEARCH, function() ns.Search.Open() end)
         if ns.Search.active then
             root:CreateButton("|cffffd133" .. L.SEARCH_ACTIVE:format(ns.Search.active.label) .. "|r  " .. ns.CROSS_ICON,

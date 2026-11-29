@@ -402,6 +402,30 @@ function Data.ValidatorsText(spot)
     return L.VALIDATED_BY:format(list)
 end
 
+-- Fishing level of a zone ("no fish gets away" skill), or nil when unknown (new zones)
+local zoneLevelByName
+function Data.ZoneFishingLevel(mapID)
+    if not zoneLevelByName then
+        zoneLevelByName = {}
+        if C_Map and C_Map.GetAreaInfo then
+            for areaID, base in pairs(ns.ZONE_FISHING_BASE or {}) do
+                local name = C_Map.GetAreaInfo(areaID)
+                if name then zoneLevelByName[name] = math.max(1, base + 95) end
+            end
+        end
+    end
+    -- the zone itself, or its parent zone (cities, sub-maps)
+    local id = mapID
+    for _ = 1, 3 do
+        local info = id and C_Map.GetMapInfo(id)
+        if not info then return nil end
+        local lvl = zoneLevelByName[info.name]
+        if lvl then return lvl end
+        id = info.parentMapID
+    end
+    return nil
+end
+
 function Data.ZoneName(mapID)
     local info = mapID and C_Map.GetMapInfo(mapID)
     return info and info.name or "?"

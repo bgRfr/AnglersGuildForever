@@ -58,9 +58,13 @@ local function CreateRow(i)
     r.icon:SetPoint("LEFT", 2, 0)
     r.name = Label(r, "")
     r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
-    r.name:SetWidth(200)
+    r.name:SetWidth(180)
     r.name:SetWordWrap(false)
     -- lure most used for this item (tooltip: lure, skill)
+    -- skill of the fisher (with pole and lure) when it was caught
+    r.lvl = Label(r, "", "GameFontHighlightSmall")
+    r.lvl:SetPoint("RIGHT", -198, 0)
+    r.lvl:SetJustifyH("RIGHT")
     r.lure = r:CreateTexture(nil, "ARTWORK")
     r.lure:SetSize(16, 16)
     r.lure:SetPoint("RIGHT", -176, 0)
@@ -122,6 +126,8 @@ local function Build()
 
     win.title = Label(win, "", "GameFontNormalLarge")
     win.title:SetPoint("TOPLEFT", 14, -12)
+    win.title:SetWidth(WIDTH - 190)
+    win.title:SetWordWrap(false)
     win.title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     win.sub = Label(win, "", "GameFontHighlightSmall")
     win.sub:SetPoint("TOPLEFT", 14, -32)
@@ -184,6 +190,22 @@ local function Build()
     win.header:SetPoint("TOPLEFT", 18, -184)
     local lh = Label(win, L.SHEET_LURE_COL, "GameFontNormalSmall")
     lh:SetPoint("TOPLEFT", WIDTH - 16 - 176 - 22, -184)
+    local vh = Label(win, L.SHEET_LVL_COL, "GameFontNormalSmall")
+    vh:SetPoint("TOPLEFT", WIDTH - 16 - 198 - 40, -184)
+
+    -- "Go there"
+    local go = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    go:SetSize(120, 22)
+    go:SetPoint("TOPRIGHT", -34, -10)
+    go:SetText("|T" .. ns.MEDIA .. "swap:12:12:0:0:32:32:0:32:0:32:255:210:80|t " .. L.GO_THERE)
+    go:SetScript("OnClick", function() if state.spot then ns.Travel.GoTo(state.spot) end end)
+    go:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L.GO_THERE, 1, 0.82, 0.2)
+        GameTooltip:AddLine(L.GO_THERE_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    go:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     win.empty = Label(win, "", "GameFontDisable")
     win.empty:SetPoint("TOPLEFT", 24, -214)
@@ -199,8 +221,9 @@ Refresh = function()
     local spot = state.spot
     local title = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
     win.title:SetText(title)
-    win.sub:SetText(("%s  %.1f, %.1f  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
-        L["STATUS_" .. Data.Status(spot)]))
+    local lvl = Data.ZoneFishingLevel(spot.m)
+    win.sub:SetText(("%s  %.1f, %.1f  ·  |cffffd100%s|r  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
+        L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
 
     local share = Loot.FamilyShare(spot)
     for fam, t in pairs(win.tabs) do
@@ -230,6 +253,7 @@ Refresh = function()
             end
             r.name:SetText(name)
             r.lureID, r.skMin, r.skAvg = it.lure, it.skMin, it.skAvg
+            r.lvl:SetText(it.skAvg and ("|cffffffff%d|r"):format(it.skAvg) or "|cff888888—|r")
             if it.lure then
                 r.lure:SetTexture(ns.Fishing.ItemIcon(it.lure)); r.lure:SetVertexColor(1, 1, 1); r.lure:SetAlpha(1)
             else
@@ -261,9 +285,14 @@ Refresh = function()
     win.footer:SetText(foot)
 end
 
-function Sheet.Open(spot)
+-- dockTo: a window to stick to (its right side), e.g. the search window
+function Sheet.Open(spot, dockTo)
     if not spot then return end
     if not win then Build() end
+    if dockTo then
+        win:ClearAllPoints()
+        win:SetPoint("TOPLEFT", dockTo, "TOPRIGHT", 4, 0)
+    end
     state.spot = spot
     -- open on the category last seen on this spot
     state.fam = spot.fam or "fish"

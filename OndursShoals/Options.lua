@@ -687,6 +687,15 @@ local function Build()
     local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     sub:SetText(L.OPT_SUBTITLE .. "   |cff888888" .. L.OPT_VERSION:format(ns.VERSION) .. "|r")
+    sub:SetWidth(400)
+    sub:SetJustifyH("LEFT")
+
+    -- fishing journal, visible on every tab
+    local jb = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    jb:SetSize(200, 26)
+    jb:SetPoint("TOPRIGHT", -16, -20)
+    jb:SetText("|T" .. ns.MEDIA .. "book:14:14:0:0:32:32:0:32:0:32:120:200:255|t  " .. L.OPT_OPEN_JOURNAL)
+    jb:SetScript("OnClick", function() ns.Journal.Show() end)
 
     for i, def in ipairs(PAGES) do
         local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")

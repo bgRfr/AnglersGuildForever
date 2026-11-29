@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 - 2026-11-29
+
+Retours du test de la 0.4.0.
+
+- **Journal** : plus large, colonnes recalculées (plus de texte qui dépasse), textes complets au survol,
+  **image de fond** (pêcheur au bord de la rivière) avec un petit bouton en bas à gauche :
+  couleur → noir et blanc → aucun.
+- **Accès au journal** : ligne "Journal de pêche" dans le menu du logo (carte et minicarte) et bouton
+  "Ouvrir le journal de pêche" en haut des options (sur tous les onglets).
+- **Quota** : seulement le nombre de prises dans le banc (le jeu ne dit pas quand il est vide),
+  vert 1-3, orange 4-7, rouge à partir de 8.
+- **Fiche du spot** : "**Région niv.**" (compétence pour ne plus perdre de poisson dans la zone, d'après
+  la table officielle du jeu d'origine), colonne **NIV.** (compétence effective du pêcheur pour chaque objet),
+  bouton **"S'y rendre"** (épingle sur la carte si le jeu le permet, ou TomTom, sinon carte).
+- **Recherche** : fenêtre plus large (noms complets), **petite croix rouge** pour effacer le texte,
+  clic sur une ligne = carte + **fiche du butin collée à droite** de la recherche.
+
 ## 0.4.0 - 2026-11-28
 
 Données pré-remplies + correctifs du test de la 0.3.
