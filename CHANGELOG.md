@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2-beta4 (en préparation)
+
+- **Niveau de pêche des zones de Forever** : "Région niv. : ~150 (estimé)" à partir du niveau le plus bas avec
+  lequel vous y avez pêché, quand le vrai niveau n'est pas connu. `/os zones` liste les zones sans niveau ;
+  `/os niveau 150` donne le niveau de la zone où vous êtes (0 = effacer).
+- Calcul du marché : l'info-bulle d'un objet montre le calcul "À vendre : 3 x 4 pc = 12 pc".
+
 ## 1.2-beta3 - 2026-11-29
 
 - Journal → détail d'une session : **plus gros et plus lisible** : nom de la zone en grand, bancs en texte normal,

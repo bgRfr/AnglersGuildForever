@@ -117,6 +117,23 @@ local function SlashHandler(msg)
         ns.LayerSwap.Swap()
     elseif cmd == "import" then
         ns.Prefill.Import(true)
+    elseif cmd == "zones" then -- 1.2: zones without a known fishing level
+        local list = ns.Data.ZonesWithoutLevel()
+        if #list == 0 then ns.Print(L.ZONES_ALL_KNOWN) end
+        for _, z in ipairs(list) do
+            ns.Print(L.ZONES_LINE:format(z.name or "?", z.mapID, z.estimate and L.ZONE_LVL_EST:format(z.estimate) or "?"))
+        end
+    elseif cmd == "niveau" or cmd == "level" then -- /os niveau 150: level of the zone where I am
+        local n = tonumber(arg)
+        local mapID = ns.Geo.PlayerPos()
+        if mapID and n then
+            ns.db.zoneLevels = ns.db.zoneLevels or {}
+            ns.db.zoneLevels[mapID] = n > 0 and n or nil
+            ns.Print(L.ZONE_LVL_SET:format(ns.Data.ZoneName(mapID), n))
+            ns.Refresh()
+        else
+            ns.Print(L.ZONE_LVL_USAGE)
+        end
     elseif cmd == "tuto" or cmd == "tutorial" or cmd == "tutoriel" then
         ns.Tutorial.Show(1)
     elseif cmd == "journal" then

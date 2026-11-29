@@ -414,6 +414,11 @@ function MP.Build(p)
             GameTooltip:AddLine(" ")
             M.AddPriceLines(GameTooltip, row.id)
             if row.kind == "chest" and row.closedN and row.closedN > 0 then GameTooltip:AddLine(L.MKT_CLOSED_TT, 0.7, 0.7, 0.7, true) end
+            -- "3 x 4c = 12c": the price of a stack in the bag tooltip is for the whole stack
+            if row.qtyN and row.qtyN > 0 and row.unitV then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(L.MKT_CALC:format(row.qtyN, M.Money(row.unitV), M.Money(row.qtyN * row.unitV)), 1, 0.82, 0)
+            end
             if ns.Chests and row.kind == "chest" then ns.Chests.AddTooltipLines(GameTooltip, row.id) end
             GameTooltip:Show()
         end)
@@ -624,6 +629,7 @@ function MP.Refresh(p)
         local l = lines[state.itemOffset + i]
         if l then
             r.id, r.kind, r.closedN = l.id, l.kind, l.closed
+            r.qtyN, r.unitV = l.qty, l.unit
             r.unitTip = l.notSold and L.MKT_NOT_SOLD_TT or nil
             local key = l.key
             local indent = (l.kind == "content" or l.kind == "money" or l.kind == "hint") and 20 or 0

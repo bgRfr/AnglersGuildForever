@@ -766,4 +766,16 @@ local ev = Ch.ExpectedValue(21113)
 check(ev and ev > 0, "average value of an opening (" .. tostring(ev) .. ")")
 local items, money = Ch.Contents({ linked.op })
 check(items[6362] == 1 and items[13926] == 1 and money == 3456, "contents of the opened chest")
+-- 1.2: zone levels
+check(Data.ZoneLevelEstimate(1446) ~= nil, "estimate from the catches")
+SlashCmdList.ONDURSSHOALS("niveau 180")
+check(Data.ZoneFishingLevel(1446) == 180 and Data.ZoneLevelText(1446) == "180", "/os niveau sets the level of the zone")
+SlashCmdList.ONDURSSHOALS("niveau 0")
+check(ns.db.zoneLevels[1446] == nil, "/os niveau 0 removes it")
+table.insert(ns.db.catches, { t = 70, i = 6362, n = 1, m = 12345, sk = 140 })
+local gmi = C_Map.GetMapInfo
+C_Map.GetMapInfo = function(id) if id == 12345 then return nil end return gmi(id) end
+SlashCmdList.ONDURSSHOALS("zones")
+C_Map.GetMapInfo = gmi
+check(printed[#printed]:find("12345") ~= nil and printed[#printed]:find("140") ~= nil, "/os zones lists the zone with its estimate (" .. printed[#printed] .. ")")
 print("all tests passed")

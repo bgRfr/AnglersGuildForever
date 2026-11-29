@@ -522,11 +522,49 @@ function Data.ZoneFishingLevel(mapID)
     for _ = 1, 3 do
         local info = id and C_Map.GetMapInfo(id)
         if not info then return nil end
+        -- 1.2: levels given for the zones of Forever (set in game with /os niveau, or known by the addon)
+        local manual = (ns.db.zoneLevels and ns.db.zoneLevels[id]) or (ns.FOREVER_ZONE_LEVELS and ns.FOREVER_ZONE_LEVELS[info.name])
+        if manual then return manual end
         local lvl = zoneLevelByName[info.name]
         if lvl then return lvl end
         id = info.parentMapID
     end
     return nil
+end
+
+-- 1.2: no known level: the lowest skill with which someone caught something in the zone
+function Data.ZoneLevelEstimate(mapID)
+    local best
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.m == mapID and c.sk and (not best or c.sk < best) then best = c.sk end
+    end
+    return best
+end
+
+-- "150", "~150 (estimated)" or "?"
+function Data.ZoneLevelText(mapID)
+    local lvl = Data.ZoneFishingLevel(mapID)
+    if lvl then return tostring(lvl) end
+    local est = Data.ZoneLevelEstimate(mapID)
+    if est then return ns.L.ZONE_LVL_EST:format(est) end
+    return "?"
+end
+
+-- zones with spots or catches but no known level: { { mapID, name, estimate }, ... }
+function Data.ZonesWithoutLevel()
+    local seen, list = {}, {}
+    local function add(m)
+        if m and not seen[m] then
+            seen[m] = true
+            if not Data.ZoneFishingLevel(m) then
+                table.insert(list, { mapID = m, name = Data.ZoneName(m), estimate = Data.ZoneLevelEstimate(m) })
+            end
+        end
+    end
+    for _, s in pairs(ns.db.spots) do add(s.m) end
+    for _, c in ipairs(ns.db.catches or {}) do add(c.m) end
+    table.sort(list, function(a, b) return (a.name or "") < (b.name or "") end)
+    return list
 end
 
 function Data.ZoneName(mapID)

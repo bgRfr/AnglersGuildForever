@@ -111,6 +111,11 @@ ns.FISHING_SPELL = 7620 -- "Fishing" (the highest known rank is cast by name)
 -- Fishing level of each zone in the original game (area ID -> base skill), from the CMaNGOS
 -- database table skill_fishing_base_level. No fish gets away from base + 95 ("Région niv.").
 -- Forever's new zones are not in it (shown "?").
+-- 1.2: levels of the zones that only exist on Forever (zone name -> skill with which nothing gets away),
+-- filled with what bgR gives (until then: /os niveau in game, or an estimate)
+ns.FOREVER_ZONE_LEVELS = {
+}
+
 ns.ZONE_FISHING_BASE = {
     [1] = -70, [8] = 130, [10] = 55, [11] = 55, [12] = -70, [14] = -70, [15] = 130, [16] = 205,
     [17] = -20, [28] = 205, [33] = 130, [36] = 130, [38] = -20, [40] = -20, [41] = 330, [44] = 55,

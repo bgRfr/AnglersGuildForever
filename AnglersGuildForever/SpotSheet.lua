@@ -259,9 +259,8 @@ Refresh = function()
     local spot = state.spot
     local title = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
     win.title:SetText(title)
-    local lvl = Data.ZoneFishingLevel(spot.m)
     win.sub:SetText(("%s  %.1f, %.1f  ·  |cffffd100%s|r  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
-        L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
+        L.REGION_LVL:format(Data.ZoneLevelText(spot.m)), L["STATUS_" .. Data.Status(spot)]))
 
     -- "Go there" or "Stop tracking"
     if ns.Travel.IsTracking(spot) then
