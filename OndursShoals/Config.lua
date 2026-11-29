@@ -3,13 +3,19 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.4.2"
+ns.VERSION = "0.4.3"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
 ns.FAMILIES = { "fish", "debris", "other" }
 -- small red cross usable inside texts
 ns.CROSS_ICON = "|T" .. ns.MEDIA .. "cross:12:12:0:0:64:64:0:64:0:64:255:60:50|t"
+-- small icons for the menus
+local function Icon(file, r, g, b) return ("|T%s%s:14:14:0:0:32:32:0:32:0:32:%d:%d:%d|t"):format(ns.MEDIA, file, r, g, b) end
+ns.ICON_SEARCH = Icon("magnifier", 120, 200, 255)
+ns.ICON_GEAR = Icon("gear", 200, 200, 210)
+ns.ICON_PLUS = Icon("plus", 60, 230, 90)
+ns.ICON_BOOK = Icon("book", 120, 200, 255)
 
 ns.DEFAULT_COLORS = {
     fished     = { r = 0.20, g = 1.00, b = 0.25 }, -- bright green: I fished in it
@@ -44,11 +50,12 @@ ns.DEFAULTS = {
     },
     showDeleted = false,
     bgMode = "color",       -- background pictures of the windows: "color" | "bw" | "none"
-    sheetImage = "cart",    -- picture of the spot sheet: "cart" | "swirl" | "fish" | "bobber"
+    sheetImage = "fish",    -- picture of the spot sheet: "fish" | "cart" | "swirl" | "bobber"
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots
     seenCreate = true,      -- ... and create new spots "to confirm" (approximate position)
     search = {
-        dimAlpha = 0.25,    -- opacity of the spots that do not match an active search
+        dimAlpha = 0.4,     -- opacity of the spots that do not match an active search
+        clearOnClose = true, -- closing the search window clears the search
     },
     -- A spot is considered true by default. It only becomes "doubtful" (red)
     -- when its community score drops under the threshold WITH enough votes. (v0.6)

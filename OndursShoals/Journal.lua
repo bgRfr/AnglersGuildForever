@@ -367,12 +367,6 @@ local PAGES = {
 ---------------------------------------------------------------------------
 -- Window
 ---------------------------------------------------------------------------
-local function UpdateModeButton()
-    if not win then return end
-    local on = ns.db.settings.fishing.keyActive
-    win.mode:SetText(on and L.J_MODE_ON or L.J_MODE_OFF)
-end
-
 local function Build()
     win = CreateFrame("Frame", "OndursShoalsJournal", UIParent, "BackdropTemplate")
     win:SetSize(W, H)
@@ -397,16 +391,6 @@ local function Build()
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -2, -2)
-    win.mode = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-    win.mode:SetSize(180, 24)
-    win.mode:SetPoint("RIGHT", close, "LEFT", -8, 0)
-    win.mode:SetScript("OnClick", function()
-        local f = ns.db.settings.fishing
-        f.keyActive = not f.keyActive
-        ns.Refresh()
-        UpdateModeButton()
-    end)
-
     -- left menu
     local nav = win:CreateTexture(nil, "BACKGROUND", nil, 2)
     nav:SetColorTexture(0, 0, 0, 0.45)
@@ -457,7 +441,6 @@ function J.Refresh()
         win.navButtons[def.key].text:SetTextColor(active and 1 or 0.7, active and 1 or 0.72, active and 1 or 0.76)
         if active then def.refresh(pages[def.key]) end
     end
-    UpdateModeButton()
 end
 
 function J.Show(key)

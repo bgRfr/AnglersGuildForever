@@ -202,6 +202,38 @@ def swap(size=32):
     save(img, size, "swap")
 
 
+def magnifier(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    d.ellipse([4 * SS, 4 * SS, 20 * SS, 20 * SS], outline=W, width=3 * SS)
+    d.line([18 * SS, 18 * SS, 28 * SS, 28 * SS], fill=W, width=4 * SS)
+    save(img, size, "magnifier")
+
+
+def gear(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    c = 16 * SS
+    for i in range(8):
+        a = math.pi / 4 * i
+        x, y = c + 12 * SS * math.cos(a), c + 12 * SS * math.sin(a)
+        d.ellipse([x - 3.2 * SS, y - 3.2 * SS, x + 3.2 * SS, y + 3.2 * SS], fill=W)
+    d.ellipse([c - 10 * SS, c - 10 * SS, c + 10 * SS, c + 10 * SS], fill=W)
+    d.ellipse([c - 4 * SS, c - 4 * SS, c + 4 * SS, c + 4 * SS], fill=(0, 0, 0, 0))
+    save(img, size, "gear")
+
+
+def plus(size=32):
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    W = (255, 255, 255, 255)
+    d.rectangle([13 * SS, 4 * SS, 19 * SS, 28 * SS], fill=W)
+    d.rectangle([4 * SS, 13 * SS, 28 * SS, 19 * SS], fill=W)
+    save(img, size, "plus")
+
+
 def logo(size=128):
     """Ondur's Shoals logo: a fish leaping from rippling water inside a gold ring."""
     s = size * SS
@@ -273,4 +305,7 @@ if __name__ == "__main__":
     book()
     reset()
     swap()
+    magnifier()
+    gear()
+    plus()
     logo()

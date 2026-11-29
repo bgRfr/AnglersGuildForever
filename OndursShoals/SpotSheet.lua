@@ -46,7 +46,7 @@ end
 local function CreateRow(i)
     local r = CreateFrame("Button", nil, win)
     r:SetSize(WIDTH - 32, 22)
-    r:SetPoint("TOPLEFT", 16, -202 - (i - 1) * 23)
+    r:SetPoint("TOPLEFT", 16, -216 - (i - 1) * 23)
     local bg = r:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.04 or 0)
@@ -110,7 +110,7 @@ end
 
 local function Build()
     win = CreateFrame("Frame", "OndursShoalsSpotSheet", UIParent, "BackdropTemplate")
-    win:SetSize(WIDTH, 470)
+    win:SetSize(WIDTH, 484)
     win:SetPoint("CENTER", 200, 20)
     win:SetFrameStrata("DIALOG")
     win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -134,7 +134,7 @@ local function Build()
     pic.text:SetPoint("RIGHT")
     pic.text:SetTextColor(0.6, 0.63, 0.67)
     pic:SetScript("OnClick", function()
-        local list, cur = ns.Look.SHEET_IMAGES, ns.db.settings.sheetImage or "cart"
+        local list, cur = ns.Look.SHEET_IMAGES, ns.db.settings.sheetImage or "fish"
         local i = 1
         for k, v in ipairs(list) do if v == cur then i = k end end
         ns.db.settings.sheetImage = list[i % #list + 1]
@@ -154,7 +154,7 @@ local function Build()
     win.title:SetWordWrap(false)
     win.title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     win.sub = Label(win, "", "GameFontHighlightSmall")
-    win.sub:SetPoint("TOPLEFT", 14, -32)
+    win.sub:SetPoint("TOPLEFT", 14, -48)
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -2, -2)
 
@@ -163,7 +163,7 @@ local function Build()
     for i, fam in ipairs(ns.FAMILIES) do
         local t = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
         t:SetSize(140, 24)
-        t:SetPoint("TOPLEFT", 16 + (i - 1) * 148, -56)
+        t:SetPoint("TOPLEFT", 16 + (i - 1) * 148, -70)
         t:SetText(L["FAM_" .. fam])
         t:SetScript("OnClick", function() state.fam = fam; Refresh() end)
         t.pct = Label(win, "", "GameFontHighlightSmall")
@@ -173,7 +173,7 @@ local function Build()
 
     -- filters
     local fl = Label(win, L.SHEET_SKILL, "GameFontNormalSmall")
-    fl:SetPoint("TOPLEFT", 16, -104)
+    fl:SetPoint("TOPLEFT", 16, -118)
     local prev
     for _, b in ipairs(Loot.BRACKETS) do
         local cb = SmallCheck(win, b.label, function(self) state.brackets[b.key] = self:GetChecked() and true or false; Refresh() end)
@@ -183,7 +183,7 @@ local function Build()
         win["br_" .. b.key] = cb
     end
     local ll = Label(win, L.SHEET_LURE, "GameFontNormalSmall")
-    ll:SetPoint("TOPLEFT", 16, -128)
+    ll:SetPoint("TOPLEFT", 16, -142)
     win.lureWith = SmallCheck(win, L.SHEET_WITH, function(self) state.lureWith = self:GetChecked() and true or false; Refresh() end)
     win.lureWith:SetPoint("LEFT", ll, "RIGHT", 6, 0)
     win.lureWithout = SmallCheck(win, L.SHEET_WITHOUT, function(self) state.lureWithout = self:GetChecked() and true or false; Refresh() end)
@@ -200,7 +200,7 @@ local function Build()
 
     -- scope + simple view
     win.scopeSpot = SmallCheck(win, L.SHEET_THIS_SPOT, function() state.scope = "spot"; Refresh() end)
-    win.scopeSpot:SetPoint("TOPLEFT", 14, -150)
+    win.scopeSpot:SetPoint("TOPLEFT", 14, -164)
     win.scopeType = SmallCheck(win, L.SHEET_ALL_TYPE, function() state.scope = "type"; Refresh() end)
     win.scopeType:SetPoint("LEFT", win.scopeSpot.label, "RIGHT", 12, 0)
     win.simple = SmallCheck(win, L.SHEET_SIMPLE, function(self) state.simple = self:GetChecked() and true or false; Refresh() end)
@@ -209,13 +209,13 @@ local function Build()
     local line = win:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35)
     line:SetSize(WIDTH - 32, 1)
-    line:SetPoint("TOPLEFT", 16, -178)
+    line:SetPoint("TOPLEFT", 16, -192)
     win.header = Label(win, L.SHEET_LOOT, "GameFontNormalSmall")
-    win.header:SetPoint("TOPLEFT", 18, -184)
+    win.header:SetPoint("TOPLEFT", 18, -198)
     local lh = Label(win, L.SHEET_LURE_COL, "GameFontNormalSmall")
-    lh:SetPoint("TOPLEFT", WIDTH - 16 - 176 - 22, -184)
+    lh:SetPoint("TOPLEFT", WIDTH - 16 - 176 - 22, -198)
     local vh = Label(win, L.SHEET_LVL_COL, "GameFontNormalSmall")
-    vh:SetPoint("TOPLEFT", WIDTH - 16 - 198 - 40, -184)
+    vh:SetPoint("TOPLEFT", WIDTH - 16 - 198 - 40, -198)
 
     -- "Go there"
     local go = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
@@ -232,7 +232,7 @@ local function Build()
     go:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     win.empty = Label(win, "", "GameFontDisable")
-    win.empty:SetPoint("TOPLEFT", 24, -214)
+    win.empty:SetPoint("TOPLEFT", 24, -228)
     win.empty:SetWidth(WIDTH - 48)
     win.empty:SetWordWrap(true)
     win.footer = Label(win, "", "GameFontHighlightSmall")
@@ -250,9 +250,9 @@ Refresh = function()
         L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
 
     -- background picture
-    local key = (state.fam == "debris") and "debris" or (ns.db.settings.sheetImage or "cart")
+    local key = (state.fam == "debris") and "debris" or (ns.db.settings.sheetImage or "fish")
     ns.Look.SetBackground(win, key)
-    win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. (ns.db.settings.sheetImage or "cart")]))
+    win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. (ns.db.settings.sheetImage or "fish")]))
     win.pic:SetShown((ns.db.settings.bgMode or "color") ~= "none" and state.fam ~= "debris")
 
     local share = Loot.FamilyShare(spot)

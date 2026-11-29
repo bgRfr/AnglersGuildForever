@@ -178,7 +178,28 @@ local function BuildGeneral(p)
         function(v) S().enabled = v; ns.Print(v and L.MSG_ON or L.MSG_OFF) end)
     y = Check(p, L.OPT_SHOW_DELETED, x, y,
         function() return S().showDeleted end, function(v) S().showDeleted = v end)
-    y = y - 12
+    y = Check(p, L.OPT_SEARCH_CLEAR_CLOSE, x, y,
+        function() return S().search.clearOnClose end, function(v) S().search.clearOnClose = v end)
+    -- fishing key on / off (green / grey)
+    local _, keyBtn = Button(p, "", x, y - 2, 300, function()
+        local f = S().fishing
+        f.keyActive = not f.keyActive
+        ns.Refresh()
+    end)
+    local function PaintKey()
+        local f = S().fishing
+        local keyName = f.key and (GetBindingText and GetBindingText(f.key) or f.key) or L.KEY_UNSET
+        keyBtn:SetText(L.OPT_KEY_TOGGLE:format(keyName,
+            f.keyActive and "|cff33ff55ON|r" or "|cff999999OFF|r"))
+    end
+    table.insert(refreshers, PaintKey)
+    keyBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.OPT_KEY_TOGGLE_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    keyBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    y = y - 38
     y = Header(p, L.OPT_RELIABILITY, x, y)
     local note = Text(p, L.OPT_RELIABILITY_NOTE, x + 4, y, "GameFontHighlightSmall")
     note:SetWidth(310)

@@ -451,6 +451,9 @@ local function BuildWindow()
     clear:SetScript("OnClick", function() Search.Clear() end)
 
     win:SetScript("OnShow", RefreshResults)
+    win:SetScript("OnHide", function()
+        if ns.db.settings.search.clearOnClose and Search.active then Search.Clear() end
+    end)
 end
 
 function Search.Toggle()

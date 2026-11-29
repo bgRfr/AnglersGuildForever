@@ -436,6 +436,8 @@ function Panel.OnCastFailed()
     if frame and not shownBeforeKey and GetTime() - keyAt < 2 then frame:Hide() end
 end
 
+function Panel.IsShown() return frame ~= nil and frame:IsShown() end
+
 function Panel.Toggle()
     if frame and frame:IsShown() then frame:Hide() else Panel.Show() end
 end

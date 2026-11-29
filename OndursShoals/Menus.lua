@@ -99,7 +99,7 @@ function Menus.AddHereMenu(map, mapID, x, y)
         return
     end
     Open(map, function(_, root)
-        root:CreateTitle(L.M_ADD_HERE)
+        root:CreateTitle(ns.ICON_PLUS .. " " .. L.M_ADD_HERE)
         for _, fam in ipairs(ns.FAMILIES) do
             root:CreateButton(L["FAM_" .. fam .. "_LONG"], function()
                 Data.Add(zoneID, zx, zy, fam, "manual")
@@ -117,11 +117,10 @@ function Menus.ButtonMenu(owner)
     local s = ns.db.settings
     Open(owner, function(_, root)
         root:CreateTitle(L.ADDON_NAME)
-        local book = "|T" .. ns.MEDIA .. "book:14:14:0:0:32:32:0:32:0:32:120:200:255|t"
-        root:CreateButton(book .. " |cff66ccff" .. L.M_JOURNAL .. "|r", function() ns.Journal.Show() end)
-        root:CreateButton(L.M_SEARCH, function() ns.Search.Open() end)
+        root:CreateButton(ns.ICON_BOOK .. " |cff66ccff" .. L.M_JOURNAL .. "|r", function() ns.Journal.Show() end)
+        root:CreateButton(ns.ICON_SEARCH .. " " .. L.M_SEARCH, function() ns.Search.Open() end)
         if ns.Search.active then
-            root:CreateButton("|cffffd133" .. L.SEARCH_ACTIVE:format(ns.Search.active.label) .. "|r  " .. ns.CROSS_ICON,
+            root:CreateButton(ns.ICON_SEARCH .. " |cffffd133" .. L.SEARCH_ACTIVE:format(ns.Search.active.label) .. "|r  " .. ns.CROSS_ICON,
                 function() ns.Search.Clear() end)
         end
         root:CreateDivider()
@@ -135,15 +134,15 @@ function Menus.ButtonMenu(owner)
             function() return s.showDeleted end,
             function() s.showDeleted = not s.showDeleted; ns.Refresh() end)
         root:CreateDivider()
-        root:CreateButton(L.M_PANEL, function() ns.Panel.Toggle() end)
+        root:CreateCheckbox(L.M_PANEL, function() return ns.Panel.IsShown() end, function() ns.Panel.Toggle() end)
         root:CreateCheckbox(L.M_SOUND, function() return ns.Sound.IsActive() end, function() ns.Sound.Toggle() end)
         root:CreateDivider()
-        local add = root:CreateButton(L.M_ADD_PLAYER)
+        local add = root:CreateButton(ns.ICON_PLUS .. " " .. L.M_ADD_PLAYER)
         for _, fam in ipairs(ns.FAMILIES) do
             add:CreateButton(L["FAM_" .. fam .. "_LONG"], function() ns.AddSpotAtPlayer(fam) end)
         end
         root:CreateDivider()
         if ns.History.AddMenuLines(root) then root:CreateDivider() end
-        root:CreateButton(L.M_OPTIONS, function() ns.OpenOptions() end)
+        root:CreateButton(ns.ICON_GEAR .. " " .. L.M_OPTIONS, function() ns.OpenOptions() end)
     end)
 end

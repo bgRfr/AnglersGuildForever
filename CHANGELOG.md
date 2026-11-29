@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.3 - 2026-11-29
+
+- **Correction** : les cercles pouvaient disparaître en zoomant / dézoomant ou en changeant de carte.
+  Ils sont redessinés automatiquement (et vérifiés tant que la carte est ouverte).
+- **Recherche active plus visible** : bandeau en haut de la carte "Recherche active : X" (clic = effacer),
+  la recherche s'efface en fermant sa fenêtre (option), spots hors recherche moins pâles (40 %).
+- **Fiche du butin** : les poissons multicolores en image par défaut, plus d'espace sous "S'y rendre".
+- **Touche de pêche ON / OFF** déplacée du journal vers l'onglet Général des options (vert / gris, infobulle).
+- **Menus** : loupe devant les recherches, engrenage devant Options, case à cocher pour le panneau de pêche,
+  "+" vert devant "Ajouter un banc", livre devant le journal.
+
 ## 0.4.2 - 2026-11-29
 
 - **Correction** : la base communautaire ne s'importait pas sur Forever ("world positions cannot be

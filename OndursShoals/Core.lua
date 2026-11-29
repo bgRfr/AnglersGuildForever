@@ -149,6 +149,12 @@ function ns.Migrate(db)
         if db.settings.worldmap then db.settings.worldmap.buttonCorner = nil end
         db.dbVersion = 2
     end
+    -- 0.4.3: the fish picture is the first choice of the spot sheet; dimmed spots less pale
+    if not db.state.v043 then
+        if db.settings.sheetImage == "cart" then db.settings.sheetImage = "fish" end
+        if db.settings.search and db.settings.search.dimAlpha == 0.25 then db.settings.search.dimAlpha = 0.4 end
+        db.state.v043 = true
+    end
     -- 0.4.2: the journal background setting becomes common to every window
     if db.settings.journalBg then
         db.settings.bgMode = db.settings.journalBg

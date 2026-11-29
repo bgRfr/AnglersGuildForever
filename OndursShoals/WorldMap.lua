@@ -200,6 +200,7 @@ end
 
 function Provider:RefreshAllData()
     self:RemoveAllData()
+    self.expected, self.mapID = 0, self:GetMap():GetMapID()
     if not ns.IsEnabled() then return end
     local s = ns.db.settings
     if not s.worldmap.show then return end
@@ -230,6 +231,7 @@ function Provider:RefreshAllData()
             end
         end
     end
+    self.expected = count
     ns.Debug("world map %d: %d pins (%s)", mapID, count, mode)
 end
 
@@ -296,10 +298,73 @@ local function Install()
         WorldMapFrame:AddCanvasClickHandler(CanvasClick, 1000)
     end
     if ns.MapButton then ns.MapButton.Create() end
+
+    -- Banner at the top of the map while a search is active (click = clear it)
+    local parent = (WorldMapFrame.GetCanvasContainer and WorldMapFrame:GetCanvasContainer()) or WorldMapFrame
+    local banner = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    banner:SetSize(260, 22)
+    banner:SetPoint("TOP", parent, "TOP", 0, -6)
+    banner:SetFrameLevel(parent:GetFrameLevel() + 60)
+    banner:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    banner:SetBackdropColor(0.05, 0.06, 0.08, 0.85)
+    banner:SetBackdropBorderColor(1, 0.82, 0.2, 0.8)
+    banner.text = banner:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    banner.text:SetPoint("CENTER")
+    banner:SetScript("OnClick", function() ns.Search.Clear() end)
+    banner:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L.SEARCH_BANNER_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    banner:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    WM.banner = banner
+    WM.UpdateBanner()
+
+    -- Safety net: some zoom / map changes clear our circles without telling the addon.
+    -- While the map is open, if circles are missing (or the map changed), draw them again.
+    if hooksecurefunc and WorldMapFrame.OnMapChanged then
+        hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+            if C_Timer then C_Timer.After(0, function() Provider:RefreshAllData() end) end
+        end)
+    end
+    local watch = CreateFrame("Frame", nil, WorldMapFrame)
+    local elapsed = 0
+    watch:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        if elapsed < 0.4 then return end
+        elapsed = 0
+        if not (WorldMapFrame:IsShown() and Provider:GetMap()) then return end
+        local map = Provider:GetMap()
+        if Provider.mapID ~= map:GetMapID() then Provider:RefreshAllData() return end
+        if (Provider.expected or 0) > 0 then
+            local n = 0
+            for pin in map:EnumeratePinsByTemplate(TEMPLATE) do
+                if pin:IsShown() then n = n + 1 end
+            end
+            if n < Provider.expected then
+                ns.Debug("world map: %d/%d circles left, redrawing", n, Provider.expected)
+                Provider:RefreshAllData()
+            end
+        end
+    end)
     ns.Debug("world map provider installed")
 end
 
+function WM.UpdateBanner()
+    local b = WM.banner
+    if not b then return end
+    local a = ns.Search and ns.Search.active
+    if a and ns.IsEnabled() then
+        b.text:SetText(ns.ICON_SEARCH .. " " .. L.SEARCH_ACTIVE:format(a.label) .. "   " .. ns.CROSS_ICON)
+        b:SetWidth(math.max(200, b.text:GetStringWidth() + 30))
+        b:Show()
+    else
+        b:Hide()
+    end
+end
+
 ns.On("LOGIN", Install)
+ns.On("REFRESH", function() WM.UpdateBanner() end)
 ns.On("REFRESH", function()
     if installed and WorldMapFrame:IsShown() then Provider:RefreshAllData() end
     if ns.MapButton then ns.MapButton.Update() end

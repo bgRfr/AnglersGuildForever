@@ -106,6 +106,12 @@ local enUS = {
     OPT_SEEN_CREATE = "Also create new circles from a distance (approximate position)",
     PANEL_LEFT = "~%d left",
     M_LOOT = "See the loot of this spot",
+    -- 0.4.3
+    OPT_SEARCH_CLEAR_CLOSE = "Clear the search when its window is closed",
+    KEY_UNSET = "no key",
+    OPT_KEY_TOGGLE = "Fishing key (%s): %s",
+    OPT_KEY_TOGGLE_TT = "ON: the key fishes (cast, lure, reel in). OFF: the key does its normal game action again. The key is chosen in the Fishing tab.",
+    SEARCH_BANNER_TT = "Matching circles are highlighted, the others are dimmed. Click to clear the search.",
     -- 0.4.2
     PREFILL_FAIL = "The community data could not be placed on the map (%s). Type /os debug then /os import and send me the messages.",
     BG_TT = "Click: background picture in colour, black & white, or none (all the windows)",
@@ -412,6 +418,12 @@ local frFR = {
     OPT_SEEN_CREATE = "Créer aussi de nouveaux cercles de loin (position approximative)",
     PANEL_LEFT = "reste ~%d",
     M_LOOT = "Voir le butin de ce spot",
+    -- 0.4.3
+    OPT_SEARCH_CLEAR_CLOSE = "Effacer la recherche en fermant sa fenêtre",
+    KEY_UNSET = "aucune touche",
+    OPT_KEY_TOGGLE = "Touche de pêche (%s) : %s",
+    OPT_KEY_TOGGLE_TT = "ON : la touche pêche (lancer, appât, ramasser). OFF : la touche reprend son action normale dans le jeu. La touche se choisit dans l'onglet Pêche.",
+    SEARCH_BANNER_TT = "Les cercles trouvés sont mis en évidence, les autres atténués. Cliquez pour effacer la recherche.",
     -- 0.4.2
     PREFILL_FAIL = "La base communautaire n'a pas pu être placée sur la carte (%s). Tapez /os debug puis /os import et envoyez-moi les messages.",
     BG_TT = "Clic : image de fond en couleur, en noir et blanc, ou aucune (toutes les fenêtres)",
