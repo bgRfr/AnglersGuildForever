@@ -123,6 +123,8 @@ local function Build()
     win:SetScript("OnDragStart", win.StartMoving)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsSpotSheet")
+    -- the options window moved for the sheet goes back to its place
+    win:SetScript("OnHide", function() Sheet.RestoreHost() end)
 
     -- background: debris picture on the Debris tab, else the picture chosen (cart by default)
     local bgBtn = ns.Look.BgButton(win)
@@ -223,8 +225,8 @@ local function Build()
     local go = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     go:SetSize(120, 22)
     go:SetPoint("TOPRIGHT", -34, -10)
-    go:SetText("|T" .. ns.MEDIA .. "swap:12:12:0:0:32:32:0:32:0:32:255:210:80|t " .. L.GO_THERE)
-    go:SetScript("OnClick", function() if state.spot then ns.Travel.GoTo(state.spot) end end)
+    go:SetScript("OnClick", function() if state.spot then ns.Travel.Toggle(state.spot) end end)
+    win.go = go
     go:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine(L.GO_THERE, 1, 0.82, 0.2)
@@ -250,6 +252,13 @@ Refresh = function()
     local lvl = Data.ZoneFishingLevel(spot.m)
     win.sub:SetText(("%s  %.1f, %.1f  ·  |cffffd100%s|r  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
         L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
+
+    -- "Go there" or "Stop tracking"
+    if ns.Travel.IsTracking(spot) then
+        win.go:SetText("|T" .. ns.MEDIA .. "cross:12:12:0:0:64:64:0:64:0:64:255:90:70|t " .. L.STOP_TRACKING)
+    else
+        win.go:SetText("|T" .. ns.MEDIA .. "swap:12:12:0:0:32:32:0:32:0:32:255:210:80|t " .. L.GO_THERE)
+    end
 
     -- background picture
     local key = ns.db.settings.sheetImages[state.fam] or ns.Look.SHEET_DEFAULT[state.fam]
@@ -324,6 +333,16 @@ Refresh = function()
     win.footer:SetText(foot)
 end
 
+function Sheet.RestoreHost()
+    local m = Sheet.moved
+    if not m or InCombatLockdown() then return end
+    Sheet.moved = nil
+    pcall(function()
+        m.frame:ClearAllPoints()
+        for _, p in ipairs(m.points) do m.frame:SetPoint(unpack(p)) end
+    end)
+end
+
 -- dockTo: a window to stick to (its right side), e.g. the search window
 -- dockTo: a window to stick to (its right side), e.g. the search window or the options.
 -- recenter: dockTo is one of our windows -> move it so that both windows are centred together.
@@ -331,11 +350,19 @@ function Sheet.Open(spot, dockTo, recenter)
     if not spot then return end
     if not win then Build() end
     if dockTo then
-        if recenter then
+        if recenter and not InCombatLockdown() then
             local dw, ww = dockTo:GetWidth() or 0, win:GetWidth() or 0
             local total = dw + 4 + ww
-            dockTo:ClearAllPoints()
-            dockTo:SetPoint("CENTER", UIParent, "CENTER", (dw - total) / 2, 20)
+            -- remember where a Blizzard window was, to put it back when the sheet closes
+            if recenter == "restore" and not Sheet.moved then
+                local points = {}
+                for i = 1, dockTo:GetNumPoints() do points[i] = { dockTo:GetPoint(i) } end
+                Sheet.moved = { frame = dockTo, points = points }
+            end
+            pcall(function()
+                dockTo:ClearAllPoints()
+                dockTo:SetPoint("CENTER", UIParent, "CENTER", (dw - total) / 2, 0)
+            end)
         end
         win:ClearAllPoints()
         win:SetPoint("TOPLEFT", dockTo, "TOPRIGHT", 4, 0)
@@ -351,6 +378,7 @@ end
 
 ns.On("FISHING_UPDATE", function() if win and win:IsShown() then Refresh() end end)
 ns.On("BG_CHANGED", function() if win and win:IsShown() then Refresh() end end)
+ns.On("TRAVEL_CHANGED", function() if win and win:IsShown() then Refresh() end end)
 ns.On("REFRESH", function()
     if win and win:IsShown() then
         if state.spot and not ns.db.spots[state.spot.id] then win:Hide() else Refresh() end

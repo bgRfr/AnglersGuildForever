@@ -457,7 +457,12 @@ C_Map.SetUserWaypoint = function() end
 UiMapPoint = { CreateFromCoordinates = function() return {} end }
 ns.Travel.GoTo(sp)
 check(printed[#printed]:find("épingle placée") ~= nil, "go there: map pin")
-C_Map.SetUserWaypoint, UiMapPoint = nil, nil
+check(ns.Travel.IsTracking(sp), "spot tracked")
+local cleared = false
+C_Map.ClearUserWaypoint = function() cleared = true end
+ns.Travel.Toggle(sp)
+check(cleared and not ns.Travel.IsTracking(sp) and printed[#printed]:find("Suivi arrêté") ~= nil, "stop tracking removes the pin")
+C_Map.SetUserWaypoint, UiMapPoint, C_Map.ClearUserWaypoint = nil, nil, nil
 ns.Search.Clear()
 
 -- 0.4.2: previous sessions are archived

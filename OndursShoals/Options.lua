@@ -519,7 +519,7 @@ local function BuildData(p)
                 -- the spot sheet, docked to the right of the options window (a Blizzard window:
                 -- it is not moved; the sheet stays on the screen)
                 local host = SettingsPanel or InterfaceOptionsFrame or p
-                ns.SpotSheet.Open(spot, host, false)
+                ns.SpotSheet.Open(spot, host, "restore")
             end
         end)
         r:SetScript("OnEnter", function(self)
@@ -737,6 +737,11 @@ local function Build()
     end
     SelectTab(currentTab)
 end
+
+panel:SetScript("OnHide", function()
+    -- the spot sheet docked to the options closes with them
+    if OndursShoalsSpotSheet and OndursShoalsSpotSheet:IsShown() and ns.SpotSheet.moved then OndursShoalsSpotSheet:Hide() end
+end)
 
 panel:SetScript("OnShow", function()
     Build()

@@ -1,15 +1,35 @@
--- Ondur's Shoals - "Go there": a waypoint towards a spot
+-- Ondur's Shoals - "Go there" / "Stop tracking": a waypoint towards a spot
 -- 1. the game's map pin (if this client allows it), tracked on screen
 -- 2. otherwise TomTom if installed
 -- 3. otherwise the map opens on the spot, highlighted
+-- Later (1.0): a smart itinerary on the map and the minimap.
 local ADDON, ns = ...
 local L = ns.L
 
 local T = {}
 ns.Travel = T
+T.spotId = nil -- spot currently tracked
+local tomtomUid
 
 local function Title(spot)
     return spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
+end
+
+function T.IsTracking(spot)
+    return spot ~= nil and T.spotId == spot.id
+end
+
+function T.Stop(silent)
+    if C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+        pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, false)
+    end
+    if tomtomUid and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, tomtomUid) end
+    tomtomUid = nil
+    local was = T.spotId
+    T.spotId = nil
+    if was and not silent then ns.Print(L.TRAVEL_STOP) end
+    ns.Fire("TRAVEL_CHANGED")
 end
 
 function T.GoTo(spot)
@@ -28,8 +48,8 @@ function T.GoTo(spot)
         end
     end
     if not done and TomTom and TomTom.AddWaypoint then
-        local ok = pcall(TomTom.AddWaypoint, TomTom, spot.m, spot.x, spot.y, { title = Title(spot), persistent = false })
-        done = ok
+        local ok, uid = pcall(TomTom.AddWaypoint, TomTom, spot.m, spot.x, spot.y, { title = Title(spot), persistent = false })
+        if ok then tomtomUid, done = uid, true end
     end
     -- always: the spot highlighted on the map
     ns.Search.Apply(ns.Data.ZoneName(spot.m), { [spot.id] = true })
@@ -39,6 +59,22 @@ function T.GoTo(spot)
         end
         pcall(WorldMapFrame.SetMapID, WorldMapFrame, spot.m)
     end
+    T.spotId = done and spot.id or nil
     ns.Print(L.TRAVEL_MSG:format(Title(spot), ns.Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
         done and L.TRAVEL_PIN or L.TRAVEL_MAP))
+    ns.Fire("TRAVEL_CHANGED")
 end
+
+function T.Toggle(spot)
+    if T.IsTracking(spot) then T.Stop() else T.GoTo(spot) end
+end
+
+-- The pin removed from the map by the player: no longer tracking
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("USER_WAYPOINT_UPDATED")
+ev:SetScript("OnEvent", function()
+    if T.spotId and C_Map and C_Map.HasUserWaypoint and not C_Map.HasUserWaypoint() and not tomtomUid then
+        T.spotId = nil
+        ns.Fire("TRAVEL_CHANGED")
+    end
+end)

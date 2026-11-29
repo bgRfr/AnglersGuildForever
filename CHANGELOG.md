@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 - 2026-11-29
+
+- **"S'y rendre" ↔ "Arrêter le suivi"** : une fois l'épingle posée, le bouton permet de l'enlever de la carte.
+- **Options + fiche du butin recentrées** à l'écran quand on clique sur une ligne de la liste des spots
+  (hors combat), la fenêtre des options reprend sa place quand la fiche se ferme.
+
 ## 0.4.4 - 2026-11-29
 
 - **Onglet Données** : un clic sur une ligne ouvre la fiche du butin du cercle, à droite de la fenêtre
