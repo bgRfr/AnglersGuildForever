@@ -277,6 +277,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
 | 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, dossiers renommés AnglersGuildForever (titre "Angler's Guild Forever"), renommer une source, statut "pêché par N", recherche et défilement de la liste des spots |
 | 1.0-beta | Tutoriel 4 pages au démarrage (case "ne plus afficher", bouton dans Options → Général, /os tuto) |
+| 1.0-beta2 | Correction : banc relié à un cercle lointain (survol imprécis) → prises en eau libre ; le cercle sous le bouchon devient le banc |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0-beta2 - 2026-11-29
+
+- Correction : en survolant un banc avec la souris haut sur l'écran (loin), l'addon pouvait le relier à un
+  autre cercle du même nom plus loin ; les prises partaient alors en "eau libre" (pas de quota, cercle resté blanc).
+  Maintenant, si un banc vient d'être survolé et que le bouchon tombe ailleurs que sur son cercle :
+  le cercle connu sous le bouchon devient ce banc ; s'il n'y en a pas, un nouveau cercle est créé au bouchon.
+  Validé (vert vif), quota et butin enregistrés.
+- Le clic sur la ligne "Type" du panneau ("dans le banc") place aussi le banc là où tombe le bouchon.
+
 ## 1.0-beta - 2026-11-29
 
 Première version complète, en test (bêta) avant la 1.0.
@@ -8,9 +17,6 @@ Première version complète, en test (bêta) avant la 1.0.
   Il s'ouvre au démarrage du jeu (pas après un /reload) tant que **"Ne plus afficher au démarrage"** n'est pas coché.
   Revoir : Options → Général → **Revoir le tutoriel**, ou `/os tuto`. Fermeture : croix, Échap ou "C'est parti !".
   S'il change un jour, il se réaffiche une fois pour tout le monde.
-- Correction : en survolant un banc avec la souris haut sur l'écran (loin), l'addon pouvait le relier à un
-  autre cercle du même nom plus loin ; les prises partaient alors en "eau libre" (pas de quota, cercle resté blanc).
-  Maintenant, si un banc vient d'être survolé, le cercle connu sous le bouchon devient ce banc (validé, quota, butin).
 
 ## 0.6.2 - 2026-11-29
 

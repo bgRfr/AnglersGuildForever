@@ -242,7 +242,7 @@ local function Seen(name, fromCursor)
     if spot then
         spot.hovered = time()
         D.forceWater = false
-        D.focus = { spotId = spot.id, t = time() }
+        D.focus = { spotId = spot.id, t = time(), rough = fromCursor and distance > 35, name = name, fam = fam }
         if not recently then
             Data.Observe(spot, fam, name)
             ns.Debug("seen %s -> spot %s (%.0f yd)", name, spot.id, distance)
@@ -281,12 +281,33 @@ end
 ---------------------------------------------------------------------------
 -- 2. A catch: which pool (if any) did the bobber land in?
 ---------------------------------------------------------------------------
+-- The pool `hovered` is really under the bobber: the known circle there (renamed), or a new circle.
+local function PoolAtBobber(mapID, bx, by, hovered)
+    local spot = Data.FindNear(mapID, bx, by, KNOWN_YARDS)
+    if spot and spot.mine == "deleted" then spot = nil end
+    local name = (D.focus and D.focus.name) or (hovered and hovered.tname)
+    local fam = (D.focus and D.focus.fam) or (hovered and hovered.fam) or "fish"
+    if spot then
+        if name then Data.Observe(spot, fam, name) end
+    else
+        spot = Data.Add(mapID, bx, by, fam, "seen", name)
+    end
+    spot.hovered = time()
+    D.focus = { spotId = spot.id, t = time(), name = name, fam = fam }
+    ns.Debug("focus moved to the circle under the bobber: %s", spot.id)
+    return spot
+end
+
 local function PoolOfCatch(mapID, bx, by)
     if D.forceWater then return nil end
-    if D.forcePool then -- forced by the player
+    if D.forcePool then -- forced by the player: this pool, here
         local spot = Data.Get(D.forcePool)
         D.forcePool = nil
-        if spot then return spot end
+        if spot then
+            local d = DistanceTo(spot, mapID, bx, by)
+            if d and d > FOCUS_YARDS and not spot.approx then return PoolAtBobber(mapID, bx, by, spot) end
+            return spot
+        end
     end
     -- still the pool being fished: keep it (no restart of the counter)
     local cur = D.current
@@ -307,15 +328,12 @@ local function PoolOfCatch(mapID, bx, by)
     local spot = Data.FindNear(mapID, bx, by, KNOWN_YARDS)
     if spot and spot.mine ~= "deleted" and spot.hovered and time() - spot.hovered < FOCUS_TIME then return spot end
     -- 1.0: a pool was hovered just before, but the mouse-over estimate (very rough when the cursor is
-    -- high on the screen) linked it to another circle of the same name, farther away. The known circle
-    -- under the bobber is that pool: the focus moves to it.
-    if f and time() - f.t < POOL_GAP and spot and spot.mine ~= "deleted" then
-        local hovered = Data.Get(f.spotId)
-        if hovered and hovered.tname then Data.Observe(spot, hovered.fam or "fish", hovered.tname) end
-        spot.hovered = time()
-        D.focus = { spotId = spot.id, t = time() }
-        ns.Debug("focus moved to the circle under the bobber: %s", spot.id)
-        return spot
+    -- high on the screen) linked it to another circle of the same name, farther away.
+    if f and time() - f.t < POOL_GAP then
+        -- a known circle under the bobber: that is the pool
+        if spot and spot.mine ~= "deleted" then return PoolAtBobber(mapID, bx, by, Data.Get(f.spotId)) end
+        -- no circle there, but the hover was too rough to be trusted: a new circle at the bobber
+        if f.rough then return PoolAtBobber(mapID, bx, by, Data.Get(f.spotId)) end
     end
     return nil
 end

@@ -359,6 +359,20 @@ check(Data.Status(nearB) == "fished" and nearB.tname == "Banc de sagerelles", "t
 check(D.focus.spotId == nearB.id, "focus moved to it")
 Loot(6362)
 check(D.current.catches == 2, "quota counts in it")
+-- no circle at all under the bobber, rough hover of a far circle: a new circle at the bobber
+clock = clock + 400
+D.current = nil
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.85, 0.60 end } end
+local farC = Data.Add(1446, 0.85, 0.52, "fish", nil, "Banc de vivaneaux")
+farC.mine = nil
+curY = 600
+Hover("Banc de vivaneaux")
+check(D.focus.spotId == farC.id and D.focus.rough, "rough hover remembered")
+curY = 432
+Loot(6362)
+local newC = D.current and ns.db.spots[D.current.spotId]
+check(newC and newC ~= farC and newC.tname == "Banc de vivaneaux" and math.abs(newC.y - 0.583) < 0.002, "new circle at the bobber")
+check(Data.Status(newC) == "fished" and Data.Status(farC) == "unverified", "new one validated, far one untouched")
 C_Map.GetPlayerMapPosition = pmap
 local nb = 0
 for _, sp in Data.All() do if sp.tname == "Banc de bouches-noires huileux" then nb = nb + 1 end end
