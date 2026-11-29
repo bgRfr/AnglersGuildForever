@@ -217,8 +217,9 @@ function MP.Lines()
         table.insert(list, { id = id, caught = n, bag = bag, qty = q, mode = mode, unit = unit,
             total = (on and unit) and unit * q or 0, on = on, max = maxQ, fromBag = fromBag })
     end
+    -- a fixed order (most fished first): choosing auction / vendor or a quantity never moves the lines
     table.sort(list, function(a, b)
-        if a.total ~= b.total then return a.total > b.total end
+        if a.caught ~= b.caught then return a.caught > b.caught end
         return a.id < b.id
     end)
     return list

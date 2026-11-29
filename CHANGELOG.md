@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1-beta4 (en préparation)
+
+- Calcul du marché : les lignes du butin restent **à leur place** (les plus pêchés d'abord) : choisir HV / marchand
+  ou changer une quantité ne les fait plus bouger.
+
 ## 1.1-beta3 - 2026-11-29
 
 - Calcul du marché : les prises faites **avant que les sessions soient enregistrées** (ou hors de toute session
