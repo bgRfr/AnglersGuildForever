@@ -296,6 +296,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 - [ ] Fiche du spot : le bouton "Arrêter le suivi" est trop étroit, "suivi" touche le bord. Agrandir le bouton
       (ou réduire le texte).
+- [ ] Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
+      (idées, style, couleurs).
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
