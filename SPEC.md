@@ -328,6 +328,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
 - [ ] v0.6.2 : barre de recherche de la liste des spots, flèches et barre de défilement décalée.
 - [ ] 1.0-beta : tutoriel (ouverture au démarrage, case, bouton Revoir, images, Échap).
+- [x] 1.1-beta2 : relevé automatique des prix à l'HV (testé par bgR : 14 prix relevés sur 33 objets demandés).
+- [ ] 1.1 : partage des prix HV avec un autre joueur.
 
 ## 13 bis. À faire (notés pendant les tests)
 
