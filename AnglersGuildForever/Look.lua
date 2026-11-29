@@ -272,30 +272,43 @@ function Look.ToggleBgLock(frame)
 end
 
 function Look.BgModeText()
-    local t = ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
-    if ns.db.settings.bgLock and Mode() ~= "none" then t = t .. " |cffffd100(" .. ns.L.J_BG_FIXED .. ")|r" end
-    return t
+    return ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
 end
 
--- Small button "Background: colour" that switches colour / black & white / none
+-- Small button "Background: random" (left-click: random / colour / black & white / none;
+-- right-click: keep the picture). A kept picture: the word "random" is struck through.
 function Look.BgButton(parent)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(130, 18)
     b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     b.text:SetPoint("LEFT")
-    b.text:SetTextColor(0.6, 0.63, 0.67)
+    b.word = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    b.word:SetPoint("LEFT", b.text, "RIGHT", 0, 0)
+    b.strike = b:CreateTexture(nil, "OVERLAY")
+    b.strike:SetHeight(1)
+    b.strike:SetPoint("LEFT", b.word, "LEFT", -1, 0)
+    b.strike:SetPoint("RIGHT", b.word, "RIGHT", 1, 0)
+    b.strike:SetColorTexture(1, 0.82, 0, 0.95)
+    local function color(r, g, bl) b.text:SetTextColor(r, g, bl); b.word:SetTextColor(r, g, bl) end
+    color(0.6, 0.63, 0.67)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function(_, btn)
         if btn == "RightButton" then Look.ToggleBgLock(parent) else Look.NextBgMode() end
     end)
     b:SetScript("OnEnter", function(self)
-        self.text:SetTextColor(1, 1, 1)
+        color(1, 1, 1)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(ns.L.BG_TT, 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function(self) self.text:SetTextColor(0.6, 0.63, 0.67); GameTooltip:Hide() end)
-    local function paint() b.text:SetText(Look.BgModeText()) end
+    b:SetScript("OnLeave", function() color(0.6, 0.63, 0.67); GameTooltip:Hide() end)
+    local function paint()
+        local full = Look.BgModeText()
+        local word = ns.L["J_BG_" .. Mode()]
+        b.text:SetText(full:sub(1, #full - #word))
+        b.word:SetText(word)
+        b.strike:SetShown(ns.db.settings.bgLock ~= nil and Mode() == "random")
+    end
     paint()
     ns.On("BG_CHANGED", paint)
     return b
