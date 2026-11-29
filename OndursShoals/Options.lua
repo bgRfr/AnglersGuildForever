@@ -716,6 +716,7 @@ end
 
 panel:SetScript("OnShow", function()
     Build()
+    if ns.Look.SetBackground then ns.Look.SetBackground(panel, "fisher") end
     RunRefreshers()
 end)
 

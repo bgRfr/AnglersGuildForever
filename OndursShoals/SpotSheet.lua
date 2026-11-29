@@ -124,6 +124,30 @@ local function Build()
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsSpotSheet")
 
+    -- background: debris picture on the Debris tab, else the picture chosen (cart by default)
+    local bgBtn = ns.Look.BgButton(win)
+    bgBtn:SetPoint("BOTTOMRIGHT", -16, 30)
+    local pic = CreateFrame("Button", nil, win)
+    pic:SetSize(110, 18)
+    pic:SetPoint("RIGHT", bgBtn, "LEFT", -6, 0)
+    pic.text = pic:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    pic.text:SetPoint("RIGHT")
+    pic.text:SetTextColor(0.6, 0.63, 0.67)
+    pic:SetScript("OnClick", function()
+        local list, cur = ns.Look.SHEET_IMAGES, ns.db.settings.sheetImage or "cart"
+        local i = 1
+        for k, v in ipairs(list) do if v == cur then i = k end end
+        ns.db.settings.sheetImage = list[i % #list + 1]
+        Refresh()
+    end)
+    pic:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.SHEET_PIC_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    pic:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    win.pic = pic
+
     win.title = Label(win, "", "GameFontNormalLarge")
     win.title:SetPoint("TOPLEFT", 14, -12)
     win.title:SetWidth(WIDTH - 190)
@@ -225,6 +249,12 @@ Refresh = function()
     win.sub:SetText(("%s  %.1f, %.1f  ·  |cffffd100%s|r  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
         L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
 
+    -- background picture
+    local key = (state.fam == "debris") and "debris" or (ns.db.settings.sheetImage or "cart")
+    ns.Look.SetBackground(win, key)
+    win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. (ns.db.settings.sheetImage or "cart")]))
+    win.pic:SetShown((ns.db.settings.bgMode or "color") ~= "none" and state.fam ~= "debris")
+
     local share = Loot.FamilyShare(spot)
     for fam, t in pairs(win.tabs) do
         if fam == state.fam then t:LockHighlight(); t:SetAlpha(1) else t:UnlockHighlight(); t:SetAlpha(share[fam] > 0 and 0.85 or 0.45) end
@@ -294,13 +324,16 @@ function Sheet.Open(spot, dockTo)
         win:SetPoint("TOPLEFT", dockTo, "TOPRIGHT", 4, 0)
     end
     state.spot = spot
-    -- open on the category last seen on this spot
+    -- open on the category last seen on this spot (a pool that is mostly debris opens on Debris)
     state.fam = spot.fam or "fish"
+    local t = spot.types or {}
+    if (t.debris or 0) > (t.fish or 0) and (t.debris or 0) >= (t.other or 0) then state.fam = "debris" end
     win:Show()
     Refresh()
 end
 
 ns.On("FISHING_UPDATE", function() if win and win:IsShown() then Refresh() end end)
+ns.On("BG_CHANGED", function() if win and win:IsShown() then Refresh() end end)
 ns.On("REFRESH", function()
     if win and win:IsShown() then
         if state.spot and not ns.db.spots[state.spot.id] then win:Hide() else Refresh() end

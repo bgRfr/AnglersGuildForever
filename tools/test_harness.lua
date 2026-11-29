@@ -402,29 +402,45 @@ check(Lo.FamiliesWithData() == 2, "families with data")
 -- quota follows when the pool lasts longer than expected
 check(D.ExpectedFor({ name = "X", catches = 17 }) == 17, "17 catches -> 17 / 17")
 
--- 0.4: pre-filled spots (community data)
+-- 0.4: pre-filled spots (community data), converted with the map maths (0.4.2)
 OndursShoals_PrefillData = { version = 1, source = "VMaNGOS",
     types = { [180582] = { "Oily Blackmouth School", "fish" }, [180662] = { "Floating Wreckage", "debris" } },
-    spawns = { { 0, -9460, 40, 180582, 180662 }, { 0, -9000, 100, 180582 } } }
-C_Map.GetMapPosFromWorldPos = function(cont, v)
-    -- fake: Elwynn (1429) for the anchor, Tanaris (1446) for the rest
-    if v.x == -9460 and v.y == 40 then return 1429, vec(0.4, 0.6) end
-    if v.x == -9000 then return 1446, vec(0.95, 0.05) end
-    return nil
+    spawns = { { 0, 4300, 2400, 180582, 180662 }, { 0, 4200, 2800, 180582 }, { 0, -4000, -6000, 180582 } } }
+Enum = Enum or {}
+Enum.UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5 }
+local oldWP, oldInfo2 = C_Map.GetWorldPosFromMapPos, C_Map.GetMapInfo
+C_Map.GetWorldPosFromMapPos = function(mapID, v)
+    if mapID == 1415 or mapID == 1414 then return 0, vec(5000 - v.y * 10000, 3000 - v.x * 10000) end
+    return oldWP(mapID, v)
+end
+C_Map.GetMapInfoAtPosition = function(cont, x, y)
+    if cont == 1415 and x >= 0 and x < 0.1 and y >= 0 and y < 0.1 then return { mapID = 1446, mapType = 3, parentMapID = 1415, name = "Tanaris" } end
+    return nil -- elsewhere: open sea, no zone
+end
+C_Map.GetMapInfo = function(id)
+    if id == 1446 then return { mapID = 1446, mapType = 3, parentMapID = 1415, name = "Tanaris" } end
+    return oldInfo2(id)
 end
 local before = Data.DetailedCounts().total
 local added = ns.Prefill.Import(false)
-check(added == 2 and Data.DetailedCounts().total == before + 2, "community spots imported")
-local pf = ns.db.spots["pf0_-9000_100"]
-check(pf and pf.src == "prefill" and Data.Status(pf) == "unverified" and pf.possible.fish, "imported 'to confirm', with possible types")
+check(added == 2 and Data.DetailedCounts().total == before + 2, "community spots imported (" .. tostring(added) .. "), the one at sea far from any zone skipped")
+local pf = ns.db.spots["pf0_4300_2400"]
+check(pf and pf.m == 1446 and math.abs(pf.x - 0.6) < 1e-6 and math.abs(pf.y - 0.7) < 1e-6, "world position converted to zone coordinates")
+check(pf.src == "prefill" and Data.Status(pf) == "unverified" and pf.possible.fish and pf.possible.debris, "imported 'to confirm', with possible types")
 check(ns.Prefill.Import(false) == 0, "not imported twice")
 check(ns.db.sources.prefill and ns.db.sources.prefill.count == 2, "source 'Community data' listed")
 Data.SetSourceEnabled("prefill", false)
 check(not Data.IsVisible(pf), "community source can be unticked")
 Data.SetSourceEnabled("prefill", true)
 Data.DeleteSource("prefill")
-check(ns.db.spots["pf0_-9000_100"] == nil and ns.db.state.prefillDeleted, "community source deleted, not re-imported automatically")
+check(ns.db.spots["pf0_4300_2400"] == nil and ns.db.state.prefillDeleted, "community source deleted, not re-imported automatically")
 check(ns.Prefill.Import(true) == 2, "re-import on demand")
+-- the other order of the coordinates is detected
+OndursShoals_PrefillData.version = 2
+OndursShoals_PrefillData.spawns = { { 0, 2400, 4300, 180582 } }
+for id, sp in pairs(ns.db.spots) do if sp.src == "prefill" then ns.db.spots[id] = nil end end
+check(ns.Prefill.Import(true) == 1 and ns.db.spots["pf0_2400_4300"].m == 1446, "swapped coordinates detected")
+C_Map.GetWorldPosFromMapPos, C_Map.GetMapInfo = oldWP, oldInfo2
 
 -- 0.4.1: zone fishing level (Les Paluns / Wetlands = area 11, base 55 -> 150)
 C_Map.GetAreaInfo = function(id) return ({ [11] = "Les Paluns", [440] = "Tanaris" })[id] end
@@ -443,6 +459,13 @@ ns.Travel.GoTo(sp)
 check(printed[#printed]:find("épingle placée") ~= nil, "go there: map pin")
 C_Map.SetUserWaypoint, UiMapPoint = nil, nil
 ns.Search.Clear()
+
+-- 0.4.2: previous sessions are archived
+F.session.first, F.session.last, F.session.casts, F.session.catches = 100, 400, 10, 8
+F.NewSession(true)
+check(ns.db.sessions and ns.db.sessions[1].catches == 8 and ns.db.sessions[1].casts == 10, "session archived")
+F.NewSession(true)
+check(#ns.db.sessions == 1, "empty sessions are not archived")
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

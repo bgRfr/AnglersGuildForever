@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.4.1"
+ns.VERSION = "0.4.2"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -43,7 +43,8 @@ ns.DEFAULTS = {
         buttonAngle = 200,  -- position of that button around the minimap (degrees)
     },
     showDeleted = false,
-    journalBg = "color",    -- background of the journal: "color" | "bw" | "none"
+    bgMode = "color",       -- background pictures of the windows: "color" | "bw" | "none"
+    sheetImage = "cart",    -- picture of the spot sheet: "cart" | "swirl" | "fish" | "bobber"
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots
     seenCreate = true,      -- ... and create new spots "to confirm" (approximate position)
     search = {

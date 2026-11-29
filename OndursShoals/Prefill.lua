@@ -10,32 +10,65 @@ ns.Prefill = P
 local SOURCE = "prefill"
 local NEAR_MINE = 15 -- a spot of mine closer than this is the same pool
 
--- A known place to check the order of the world coordinates: Goldshire, Elwynn Forest
-local ANCHOR = { continent = 0, x = -9460, y = 40, zone = 1429 }
+-- Continent maps of the original world (0 = Eastern Kingdoms, 1 = Kalimdor)
+local CONTINENT_MAP = { [0] = 1415, [1] = 1414 }
 
-local function ToMap(continent, a, b, swap)
-    if not (C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return nil end
-    local v = swap and CreateVector2D(b, a) or CreateVector2D(a, b)
-    local ok, mapID, pos = pcall(C_Map.GetMapPosFromWorldPos, continent, v)
-    if not ok or not mapID or not pos then return nil end
-    local x, y = pos:GetXY()
-    if not x or x < 0 or x > 1 or y < 0 or y > 1 then return nil end
-    return mapID, x, y
+local function IsZone(info)
+    local T = Enum and Enum.UIMapType
+    return info and T and info.mapType and info.mapType >= T.Zone
 end
 
--- Which order does this client use for world positions? (nil = cannot convert)
-local function DetectSwap()
-    local m = ToMap(ANCHOR.continent, ANCHOR.x, ANCHOR.y, false)
-    if m == ANCHOR.zone then return false end
-    m = ToMap(ANCHOR.continent, ANCHOR.x, ANCHOR.y, true)
-    if m == ANCHOR.zone then return true end
-    -- the anchor may be in a sub-map: accept any result whose parent is Elwynn
-    for _, swap in ipairs({ false, true }) do
-        local id = ToMap(ANCHOR.continent, ANCHOR.x, ANCHOR.y, swap)
-        local info = id and C_Map.GetMapInfo(id)
-        if info and info.parentMapID == ANCHOR.zone then return swap end
+-- World position -> (zone mapID, x, y), using the same maths as the minimap circles.
+-- swap: the database stores (x, y) in the other order than this client.
+local function ToMap(continent, a, b, swap)
+    local cont = CONTINENT_MAP[continent]
+    local wx, wy = a, b
+    if swap then wx, wy = b, a end
+    local cx, cy = ns.Geo.FromWorld(cont, wx, wy)
+    if not cx or cx < 0 or cx > 1 or cy < 0 or cy > 1 then return nil end
+    local zone = C_Map.GetMapInfoAtPosition and C_Map.GetMapInfoAtPosition(cont, cx, cy)
+    if not (zone and zone.mapID ~= cont and IsZone(zone)) then
+        -- pools out at sea are often just outside the zone drawing: look around a little
+        zone = nil
+        for _, r in ipairs({ 0.004, 0.008, 0.015 }) do
+            for _, d in ipairs({ { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r }, { r, r }, { -r, -r }, { r, -r }, { -r, r } }) do
+                local z = C_Map.GetMapInfoAtPosition(cont, cx + d[1], cy + d[2])
+                if z and z.mapID ~= cont and IsZone(z) then zone = z break end
+            end
+            if zone then break end
+        end
+        if not zone then return nil end
     end
-    return nil
+    -- the zone level (not a city district or a sub-map)
+    local T = Enum.UIMapType
+    while zone and zone.mapType and zone.mapType > T.Zone and zone.parentMapID do
+        zone = C_Map.GetMapInfo(zone.parentMapID)
+    end
+    if not zone then return nil end
+    local x, y = ns.Geo.FromWorld(zone.mapID, wx, wy)
+    if not x or x < 0 or x > 1 or y < 0 or y > 1 then return nil end
+    return zone.mapID, x, y
+end
+
+-- Which order of the world coordinates works on this client? The one that puts the most
+-- spawn points inside a zone wins. Returns swap (true/false), or nil + reason.
+local function DetectSwap(data)
+    if not (C_Map and C_Map.GetWorldPosFromMapPos and C_Map.GetMapInfoAtPosition) then
+        return nil, "API"
+    end
+    for c, m in pairs(CONTINENT_MAP) do
+        if not ns.Geo.GetBasis(m) then return nil, "MAP" .. m end
+    end
+    local ok = { [false] = 0, [true] = 0 }
+    for i = 1, math.min(#data.spawns, 120) do
+        local s = data.spawns[i]
+        for _, swap in ipairs({ false, true }) do
+            if ToMap(s[1], s[2], s[3], swap) then ok[swap] = ok[swap] + 1 end
+        end
+    end
+    ns.Debug("prefill: order test %d (x, y) / %d (y, x)", ok[false], ok[true])
+    if ok[false] == 0 and ok[true] == 0 then return nil, "ZONE" end
+    return ok[true] > ok[false]
 end
 
 function P.Import(force)
@@ -43,12 +76,12 @@ function P.Import(force)
     if not data then return 0 end
     local state = ns.db.state
     if not force and (state.prefillVersion == data.version or state.prefillDeleted) then return 0 end
-    local swap = DetectSwap()
+    local swap, why = DetectSwap(data)
     if swap == nil then
-        ns.Debug("prefill: world positions cannot be converted on this client")
+        ns.Print(L.PREFILL_FAIL:format(why or "?"))
         return 0
     end
-    local added, skipped = 0, 0
+    local added, skipped, failed = 0, 0, 0
     for _, s in ipairs(data.spawns) do
         local continent, wx, wy = s[1], s[2], s[3]
         local mapID, x, y = ToMap(continent, wx, wy, swap)
@@ -80,6 +113,8 @@ function P.Import(force)
                 }
                 added = added + 1
             end
+        else
+            failed = failed + 1
         end
     end
     ns.db.sources[SOURCE] = ns.db.sources[SOURCE] or { id = SOURCE, enabled = true }
@@ -91,7 +126,8 @@ function P.Import(force)
     state.prefillVersion = data.version
     state.prefillDeleted = nil
     if added > 0 then ns.Print(L.PREFILL_DONE:format(added)) end
-    ns.Debug("prefill: %d added, %d already known", added, skipped)
+    ns.Debug("prefill: %d added, %d already known, %d outside any zone", added, skipped, failed)
+    if added == 0 and skipped == 0 then ns.Print(L.PREFILL_FAIL:format("0/" .. #data.spawns)) end
     ns.Refresh()
     return added
 end

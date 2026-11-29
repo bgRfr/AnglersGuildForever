@@ -56,6 +56,16 @@ function Geo.WorldPos(mapID, x, y)
     return b.inst, b.ox + x * b.ux + y * b.vx, b.oy + x * b.uy + y * b.vy
 end
 
+-- Inverse: normalised map coordinates of a world position (ignores the instance)
+function Geo.FromWorld(mapID, wx, wy)
+    local b = GetBasis(mapID)
+    if not b then return nil end
+    local dx, dy = wx - b.ox, wy - b.oy
+    local det = b.ux * b.vy - b.vx * b.uy
+    if det == 0 then return nil end
+    return (dx * b.vy - dy * b.vx) / det, (b.ux * dy - b.uy * dx) / det
+end
+
 -- Converts a world displacement into (east, south) yards using a map's axes.
 function Geo.ToEastSouth(mapID, dwx, dwy)
     local b = GetBasis(mapID)

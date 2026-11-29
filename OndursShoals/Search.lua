@@ -267,6 +267,9 @@ local function BuildWindow()
     win:SetScript("OnDragStart", win.StartMoving)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsSearchFrame")
+    ns.Look.SetBackground(win, "fisher")
+    local bgBtn = ns.Look.BgButton(win)
+    bgBtn:SetPoint("BOTTOMRIGHT", -18, 46)
 
     local logo = win:CreateTexture(nil, "ARTWORK")
     logo:SetSize(22, 22)
@@ -338,13 +341,39 @@ local function BuildWindow()
     zoneBtn:SetPoint("LEFT", zl, "RIGHT", 8, 0)
     zoneBtn:SetScript("OnClick", function(self)
         if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+        -- every zone of the game, by continent (a library to fill), with the number of circles
+        local counts = {}
+        for _, z in ipairs(Data.Zones()) do counts[z.mapID] = z.count end
+        local listed = {}
         MenuUtil.CreateContextMenu(self, function(_, root)
             root:CreateRadio(L.SEARCH_ALL_ZONES, function() return crit.zone == nil end,
                 function() crit.zone = nil; RefreshResults() end)
+            local T = Enum and Enum.UIMapType
+            for _, cont in ipairs({ 1414, 1415 }) do
+                local info = C_Map.GetMapInfo(cont)
+                local zones = (T and C_Map.GetMapChildrenInfo) and C_Map.GetMapChildrenInfo(cont, T.Zone, false) or {}
+                if info and #zones > 0 then
+                    table.sort(zones, function(a, b) return a.name < b.name end)
+                    local total = 0
+                    for _, z in ipairs(zones) do total = total + (counts[z.mapID] or 0) end
+                    local sub = root:CreateButton(("%s (%d)"):format(info.name, total))
+                    if sub.SetScrollMode then pcall(sub.SetScrollMode, sub, 22 * 16) end
+                    for _, z in ipairs(zones) do
+                        listed[z.mapID] = true
+                        local n = counts[z.mapID] or 0
+                        local text = n > 0 and ("%s (%d)"):format(z.name, n) or ("|cff888888%s (0)|r"):format(z.name)
+                        sub:CreateRadio(text, function() return crit.zone == z.mapID end,
+                            function() crit.zone = z.mapID; RefreshResults() end)
+                    end
+                end
+            end
+            -- zones with circles that are not in these continents (new zones...)
             for _, z in ipairs(Data.Zones()) do
-                root:CreateRadio(("%s (%d)"):format(z.name, z.count),
-                    function() return crit.zone == z.mapID end,
-                    function() crit.zone = z.mapID; RefreshResults() end)
+                if not listed[z.mapID] then
+                    root:CreateRadio(("%s (%d)"):format(z.name, z.count),
+                        function() return crit.zone == z.mapID end,
+                        function() crit.zone = z.mapID; RefreshResults() end)
+                end
             end
         end)
     end)

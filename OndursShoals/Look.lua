@@ -128,3 +128,85 @@ function Look.TooltipLines(tt, spot, compact)
     end
     if spot.src == "prefill" then tt:AddLine(L.PREFILL_TT, 0.6, 0.6, 0.6, true) end
 end
+
+---------------------------------------------------------------------------
+-- Background pictures of the windows (journal, options, search, spot sheet)
+-- The picture fills the window without being distorted (cropped to fit).
+-- settings.bgMode: "color" | "bw" | "none" (one setting for every window)
+---------------------------------------------------------------------------
+Look.BG_ASPECT = { fisher = 1.279, cart = 1.152, swirl = 1.437, fish = 1.281, bobber = 1.088, debris = 1.304 }
+Look.SHEET_IMAGES = { "cart", "swirl", "fish", "bobber" }
+local bgFrames = {}
+local bgTex, bgKey = {}, {} -- frame -> background texture / picture name
+
+local function FitCover(frame)
+    local t = bgTex[frame]
+    local key = bgKey[frame]
+    local w, h = frame:GetWidth(), frame:GetHeight()
+    if not (t and key and w and h and w > 0 and h > 0) then return end
+    local a, f = Look.BG_ASPECT[key] or 1, w / h
+    if f > a then
+        local frac = a / f
+        t:SetTexCoord(0, 1, (1 - frac) / 2, 1 - (1 - frac) / 2)
+    else
+        local frac = f / a
+        t:SetTexCoord((1 - frac) / 2, 1 - (1 - frac) / 2, 0, 1)
+    end
+end
+
+-- Shows the picture `key` behind a window (or hides it, depending on the setting)
+function Look.SetBackground(frame, key)
+    local tex = bgTex[frame]
+    if not tex then
+        tex = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+        tex:SetPoint("TOPLEFT", 1, -1)
+        tex:SetPoint("BOTTOMRIGHT", -1, 1)
+        bgTex[frame] = tex
+        frame:HookScript("OnSizeChanged", FitCover)
+        table.insert(bgFrames, frame)
+    end
+    bgKey[frame] = key or bgKey[frame]
+    local mode = ns.db.settings.bgMode or "color"
+    if mode == "none" or not bgKey[frame] then
+        tex:Hide()
+        return
+    end
+    tex:SetTexture(ns.MEDIA .. "bg_" .. bgKey[frame] .. "_" .. mode)
+    tex:Show()
+    FitCover(frame)
+end
+
+local MODES = { "color", "bw", "none" }
+function Look.NextBgMode()
+    local cur = ns.db.settings.bgMode or "color"
+    local i = 1
+    for k, v in ipairs(MODES) do if v == cur then i = k end end
+    ns.db.settings.bgMode = MODES[i % #MODES + 1]
+    for _, f in ipairs(bgFrames) do Look.SetBackground(f) end
+    ns.Fire("BG_CHANGED")
+end
+
+function Look.BgModeText()
+    return ns.L.J_BG:format(ns.L["J_BG_" .. (ns.db.settings.bgMode or "color")])
+end
+
+-- Small button "Background: colour" that switches colour / black & white / none
+function Look.BgButton(parent)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(130, 18)
+    b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    b.text:SetPoint("LEFT")
+    b.text:SetTextColor(0.6, 0.63, 0.67)
+    b:SetScript("OnClick", function() Look.NextBgMode() end)
+    b:SetScript("OnEnter", function(self)
+        self.text:SetTextColor(1, 1, 1)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(ns.L.BG_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function(self) self.text:SetTextColor(0.6, 0.63, 0.67); GameTooltip:Hide() end)
+    local function paint() b.text:SetText(Look.BgModeText()) end
+    paint()
+    ns.On("BG_CHANGED", paint)
+    return b
+end

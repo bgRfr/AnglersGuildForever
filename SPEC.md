@@ -238,10 +238,18 @@ pas de réimport automatique si la source a été supprimée (bouton "Réimporte
   s'ouvre sur le spot mis en évidence.
 - Journal : image de fond (artwork officiel, à remplacer avant une publication), couleur / noir et blanc / aucun.
 
+## 10 ter. Arrière-plans et sessions (0.4.2)
+
+- Images (artworks fournis par bgR, à remplacer avant une publication publique) assombries, en couleur et
+  en noir et blanc, recadrées pour remplir chaque fenêtre (Look.SetBackground). Réglage commun bgMode.
+  Journal / options / recherche : pêcheur. Fiche : trésor par défaut (bassin, poissons, flotteur au choix),
+  débris pour l'onglet Débris ou un banc surtout de débris.
+- Sessions archivées à chaque nouvelle session (bouton, zone, connexion) : 50 dernières, onglet du journal.
+
 ## 11. Commandes
 
 `/os` (options), `/os on`, `/os off` (désactive tout, mémorisé), `/os add [poisson|debris|autre]`,
-`/os search`, `/os undo`, `/os redo`, `/os panneau`, `/os son`, `/os stats`, `/os debug`, `/os help`.
+`/os search`, `/os undo`, `/os redo`, `/os journal`, `/os import`, `/os panneau`, `/os son`, `/os stats`, `/os debug`, `/os help`.
 Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 ## 12. Plan des versions
@@ -252,6 +260,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.4.2 | Import de la base communautaire réparé, arrière-plans partout (réglage commun), filtre de zone complet, sessions d'avant |
 | 0.4.1 | Journal plus large + fond au choix, accès au journal partout, quota en prises (vert/orange/rouge), Région niv., colonne NIV., S'y rendre, recherche élargie + effacer + fiche collée |
 | 0.4.0 | Base communautaire (513 bancs connus, module séparé GPL), quota ~15 qui suit, ligne Type + interrupteur, recherche par cercle, colonne A, appât par objet |
 | 0.3.0 | Fiche du spot (butin par catégorie, filtres), journal, liste des spots, recherche par butin, lignes Banc + Quota |

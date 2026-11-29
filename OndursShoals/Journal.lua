@@ -8,7 +8,7 @@ ns.Journal = J
 
 local ACCENT = { 0.35, 0.75, 1.0 }
 local W, H = 800, 490
-local BG = { color = "journal_bg_color", bw = "journal_bg_bw" } -- background image (settings.journalBg)
+
 local win, current = nil, "session"
 local pages = {}
 
@@ -220,6 +220,77 @@ local function RefreshAll(p)
     p.foot:SetText(#catches > 0 and L.J_LOGGING_SINCE:format(date("%d/%m/%Y", catches[1].t)) or "")
 end
 
+-- Previous sessions: a list, then the detail of the session clicked
+local function SessionCatches(sess)
+    local list = {}
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.t >= sess.first and c.t <= (sess.last or sess.first) + 5 then table.insert(list, c) end
+    end
+    return list
+end
+
+local function BuildPast(p)
+    p.listView = CreateFrame("Frame", nil, p)
+    p.listView:SetAllPoints()
+    p.table = TableRows(p.listView, 0, {
+        { L.J_COL_DATE, 4, 110 }, { L.J_COL_ZONE, 118, 140 }, { L.J_COL_TIME, 262, 60 },
+        { L.J_CASTS, 326, 55 }, { L.J_CATCHES, 384, 55 }, { L.J_RATE, 442, 50 }, { L.J_COL_RARE, 496, 110 },
+    }, 18, function(sess) p.detail = sess; J.Refresh() end)
+    p.empty = Label(p.listView, L.J_NO_PAST, "GameFontDisable")
+    p.empty:SetPoint("TOPLEFT", 4, -26)
+    p.empty:SetWidth(W - 220)
+
+    p.detailView = CreateFrame("Frame", nil, p)
+    p.detailView:SetAllPoints()
+    BuildStatsPage(p.detailView, false)
+    local back = CreateFrame("Button", nil, p.detailView, "UIPanelButtonTemplate")
+    back:SetSize(120, 22)
+    back:SetPoint("BOTTOMLEFT", 0, 0)
+    back:SetText(L.J_BACK)
+    back:SetScript("OnClick", function() p.detail = nil; J.Refresh() end)
+    p.detailView.foot:ClearAllPoints()
+    p.detailView.foot:SetPoint("LEFT", back, "RIGHT", 12, 0)
+end
+
+local function RefreshPast(p)
+    local sessions = ns.db.sessions or {}
+    p.listView:SetShown(p.detail == nil)
+    p.detailView:SetShown(p.detail ~= nil)
+    if p.detail then
+        local sess = p.detail
+        FillStats(p.detailView, SessionCatches(sess), sess.casts, (sess.last or sess.first) - sess.first)
+        local txt = L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
+        if (sess.gain or 0) > 0 then txt = txt .. "  |cff33ff55" .. L.PANEL_LVL:format(sess.gain) .. "|r" end
+        p.detailView.foot:SetText(txt)
+        return
+    end
+    for i, r in ipairs(p.table.rows) do
+        local sess = sessions[i]
+        if sess then
+            local catches = SessionCatches(sess)
+            local rare, rq
+            for _, c in ipairs(catches) do
+                local q = Loot.Quality(c.i) or 1
+                if not rare or q > rq then rare, rq = c.i, q end
+            end
+            r.data, r.itemID = sess, rare
+            r.cells[1]:SetText(date("%d/%m  %H:%M", sess.first))
+            r.cells[2]:SetText(sess.zoneName or "?")
+            r.cells[3]:SetText(Clock((sess.last or sess.first) - sess.first))
+            r.cells[4]:SetText(sess.casts)
+            r.cells[5]:SetText(sess.catches)
+            r.cells[6]:SetText(sess.casts > 0 and (math.floor(sess.catches / sess.casts * 100 + 0.5) .. " %") or "—")
+            r.cells[7]:SetText(rare and Loot.ColoredName(rare) or "—")
+            r.full = L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
+            r:Show()
+        else
+            r.data, r.itemID = nil, nil
+            r:Hide()
+        end
+    end
+    p.empty:SetShown(#sessions == 0)
+end
+
 local function BuildZones(p)
     p.table = TableRows(p, 0, {
         { L.J_COL_ZONE, 4, 170 }, { L.J_CASTS, 178, 60 }, { L.J_CATCHES, 242, 60 },
@@ -287,6 +358,7 @@ end
 
 local PAGES = {
     { key = "session", label = "J_TAB_SESSION", build = function(p) BuildStatsPage(p, true) end, refresh = RefreshSession },
+    { key = "past", label = "J_TAB_PAST", build = BuildPast, refresh = RefreshPast },
     { key = "all", label = "J_TAB_ALL", build = function(p) BuildStatsPage(p, false) end, refresh = RefreshAll },
     { key = "zones", label = "J_TAB_ZONES", build = BuildZones, refresh = RefreshZones },
     { key = "best", label = "J_TAB_BEST", build = BuildBest, refresh = RefreshBest },
@@ -317,11 +389,8 @@ local function Build()
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsJournal")
 
-    -- background picture, darkened (settings: colour / black and white / none)
-    win.bg = win:CreateTexture(nil, "BACKGROUND", nil, 1)
-    win.bg:SetPoint("TOPLEFT", 1, -1)
-    win.bg:SetPoint("BOTTOMRIGHT", -1, 1)
-    win.bg:SetTexCoord(0, 1, 0, 647 / 1024)
+    -- background picture, darkened (common setting: colour / black and white / none)
+    ns.Look.SetBackground(win, "fisher")
 
     local title = Label(win, "ONDUR'S SHOALS  |cff9aa4ae" .. L.PANEL_JOURNAL .. "  v" .. ns.VERSION .. "|r", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -14)
@@ -368,21 +437,8 @@ local function Build()
         pages[def.key] = page
     end
     -- background choice
-    local bgBtn = CreateFrame("Button", nil, win)
-    bgBtn:SetSize(158, 22)
-    bgBtn:SetPoint("BOTTOMLEFT", 2, 36)
-    bgBtn.text = Label(bgBtn, "", "GameFontHighlightSmall")
-    bgBtn.text:SetPoint("LEFT", 14, 0)
-    bgBtn.text:SetTextColor(0.6, 0.63, 0.67)
-    local ORDER = { "color", "bw", "none" }
-    bgBtn:SetScript("OnClick", function()
-        local cur = ns.db.settings.journalBg or "color"
-        local i = 1
-        for k, v in ipairs(ORDER) do if v == cur then i = k end end
-        ns.db.settings.journalBg = ORDER[i % #ORDER + 1]
-        J.ApplyBackground()
-    end)
-    win.bgBtn = bgBtn
+    local bgBtn = ns.Look.BgButton(win)
+    bgBtn:SetPoint("BOTTOMLEFT", 16, 38)
 
     local settings = CreateFrame("Button", nil, win)
     settings:SetSize(158, 26)
@@ -390,18 +446,6 @@ local function Build()
     local st = Label(settings, L.J_SETTINGS, "GameFontHighlight")
     st:SetPoint("LEFT", 14, 0)
     settings:SetScript("OnClick", function() ns.OpenOptions(4) end)
-end
-
-function J.ApplyBackground()
-    if not win then return end
-    local mode = ns.db.settings.journalBg or "color"
-    if BG[mode] then
-        win.bg:SetTexture(ns.MEDIA .. BG[mode])
-        win.bg:Show()
-    else
-        win.bg:Hide()
-    end
-    win.bgBtn.text:SetText(L.J_BG:format(L["J_BG_" .. mode]))
 end
 
 function J.Refresh()
@@ -420,7 +464,7 @@ function J.Show(key)
     if not win then Build() end
     current = key or current
     win:Show()
-    J.ApplyBackground()
+    ns.Look.SetBackground(win)
     J.Refresh()
 end
 

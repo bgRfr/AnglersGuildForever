@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.2 - 2026-11-29
+
+- **Correction** : la base communautaire ne s'importait pas sur Forever ("world positions cannot be
+  converted"). Nouvelle conversion avec les mêmes calculs que la minicarte, sens des axes détecté
+  automatiquement, bancs en mer rattachés à la zone voisine, message clair si ça échoue, `/os import`.
+- **Arrière-plans** dans toutes les fenêtres, image ajustée à chaque fenêtre sans déformation :
+  pêcheur pour le journal, les options et la recherche ; trésor (ou bassin, poissons, flotteur au choix)
+  pour la fiche du butin, débris pour l'onglet Débris et les bancs surtout de débris.
+  Un seul réglage commun : couleur / noir et blanc / aucun (petit bouton dans chaque fenêtre).
+- **Filtre de zone** de la recherche : toutes les zones du jeu, par continent, avec le nombre de cercles.
+- **Journal → Sessions d'avant** : les sessions terminées sont archivées (50), clic = détail du butin.
+
 ## 0.4.1 - 2026-11-29
 
 Retours du test de la 0.4.0.

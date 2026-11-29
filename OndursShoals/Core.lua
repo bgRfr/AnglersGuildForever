@@ -112,6 +112,8 @@ local function SlashHandler(msg)
         ns.Panel.Toggle()
     elseif cmd == "sound" or cmd == "son" then
         ns.Sound.Toggle()
+    elseif cmd == "import" then
+        ns.Prefill.Import(true)
     elseif cmd == "journal" then
         ns.Journal.Toggle()
     elseif cmd == "search" or cmd == "recherche" then
@@ -146,6 +148,11 @@ function ns.Migrate(db)
         end
         if db.settings.worldmap then db.settings.worldmap.buttonCorner = nil end
         db.dbVersion = 2
+    end
+    -- 0.4.2: the journal background setting becomes common to every window
+    if db.settings.journalBg then
+        db.settings.bgMode = db.settings.journalBg
+        db.settings.journalBg = nil
     end
 end
 
