@@ -2,6 +2,9 @@
 
 ## 1.0-beta4 (en préparation)
 
+- Journal → Sessions : chaque banc du détail d'une session montre **l'heure de la première prise** ("15:20"),
+  et les bancs sont rangés dans l'ordre où ils ont été pêchés.
+
 - **Un seul cercle par point d'apparition** : les cercles à moins de 20 m l'un de l'autre sont regroupés, même si
   ce ne sont pas les mêmes poissons (un même endroit accueille plusieurs sortes de bancs), qu'ils viennent d'un
   autre joueur ou de la base communautaire. Tout est gardé dans le cercle restant : prises, butin partagé,

@@ -378,18 +378,20 @@ local function DetailLines(catches)
         local skey = c.sp or "water"
         local sp = z.spots[skey]
         if not sp then
-            sp = { id = c.sp, n = 0, items = {} }
+            sp = { id = c.sp, n = 0, items = {}, t = c.t }
             z.spots[skey] = sp
             table.insert(z.sorder, skey)
         end
         sp.n = sp.n + 1
+        if c.t and (not sp.t or c.t < sp.t) then sp.t = c.t end
         sp.items[c.i] = (sp.items[c.i] or 0) + (c.n or 1)
     end
     local lines = {}
     for _, zkey in ipairs(order) do
         local z = zones[zkey]
         table.insert(lines, { kind = "zone", text = ("|cffffd100%s|r  |cff9aa4ae%s|r"):format(z.name, ns.Plural(z.n, "N_CATCH", "N_CATCHES")) })
-        table.sort(z.sorder, function(a, b) return z.spots[a].n > z.spots[b].n end)
+        -- in the order they were fished, with the time of the first catch ("15:20")
+        table.sort(z.sorder, function(a, b) return (z.spots[a].t or 0) < (z.spots[b].t or 0) end)
         for _, skey in ipairs(z.sorder) do
             local sp = z.spots[skey]
             local spot = sp.id and ns.db.spots[sp.id]
@@ -400,7 +402,8 @@ local function DetailLines(catches)
             else
                 label = "|cff9aa4ae~|r " .. L.J_OPEN_WATER
             end
-            table.insert(lines, { kind = "spot", spot = spot, text = ("   %s  |cff9aa4ae— %s|r"):format(label, ns.Plural(sp.n, "N_CATCH", "N_CATCHES")) })
+            local hour = sp.t and ("|cffd9c88c%s|r  "):format(date("%H:%M", sp.t)) or ""
+            table.insert(lines, { kind = "spot", spot = spot, text = ("   %s%s  |cff9aa4ae— %s|r"):format(hour, label, ns.Plural(sp.n, "N_CATCH", "N_CATCHES")) })
             local items = {}
             for id, n in pairs(sp.items) do table.insert(items, { id = id, n = n }) end
             table.sort(items, function(a, b) return a.n > b.n end)

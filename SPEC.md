@@ -347,15 +347,22 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       en anglais ou en français : à choisir avec bgR pour la prochaine version. Garder le dossier et les données
       (OndursShoalsDB) pour ne rien perdre : seul le nom affiché change.
 
-- [ ] (idée de bgR, à discuter ensemble avant de faire) **Journal → onglet "Argent"** : ce qu'une session de pêche
-      peut rapporter. Sessions bien regroupées, heure et durée de pêche, butin, valeur au **marchand** (prix de vente
-      du jeu, connu de l'addon) et à l'**hôtel des ventes** (seulement via un addon d'enchères installé, comme
-      Auctionator ou TSM, ou un relevé fait à l'HV) ; or par heure, meilleurs spots / zones pour l'or.
-      Précisé par bgR : un **calculateur** avec une case à cocher par butin et une quantité à vendre
-      (ex. 3 sur 4 à l'HV, le reste au marchand), pour estimer ce que rapporterait la vente.
-      Faisable : prix marchand donné par le jeu ; prix HV relevé par l'addon quand la fenêtre de l'HV est ouverte
-      (bouton "relever les prix de mes poissons"), daté, ou lu dans Auctionator s'il est installé.
-      Commission de l'HV (5 %) déduite.
+- [ ] (1.1, plan validé par bgR, à faire après les tests de la beta4) **Calcul du marché** : ce que rapporterait
+      la vente du butin d'une ou plusieurs sessions.
+      - **Place** : journal, sous-onglet décalé **sous "Sessions"** ("↳ Calcul du marché"), dans la même fenêtre.
+      - **Étape 1, la sélection** : cocher une ou plusieurs sessions, et dans chacune ses bancs / l'eau libre par zone
+        (heure, nombre de prises). Une grande sélection ne pose pas de problème : les prix sont déjà enregistrés.
+      - **Étape 2, le butin** : une ligne par objet : case à cocher, "pêché N · en sac M", quantité à vendre proposée
+        (le plus petit des deux) réglable avec ▲▼, choix HV / marchand, prix unitaire, total de la ligne.
+        Bouton "meilleur prix pour tout". Total marchand + total HV (commission 5 % déduite) + total estimé.
+      - **Prix marchand** : donné par le jeu (GetItemInfo).
+      - **Prix HV** : relevé automatiquement en arrière-plan quand un joueur ouvre l'HV (tous les butins de pêche
+        connus : pêchés par moi, par les joueurs du partage, plus une liste de base), au rythme permis par l'HV,
+        en pause si le joueur fait sa propre recherche ; prix le plus bas + date. **Partagé** entre joueurs du
+        même royaume et de la même faction (le plus récent gagne). Couleur selon l'âge (vert récent, orange
+        vieux de plusieurs jours, gris "?" inconnu) ; l'info-bulle dit qui l'a relevé et quand, ou comment l'obtenir.
+      - À vérifier d'abord en jeu : l'API d'HV disponible sur Forever (commande donnée à bgR).
+      - Ensuite : or par heure, meilleurs spots / zones pour l'or.
 
 - [ ] (idée de bgR, à discuter ensemble avant de faire) **Cercles orange "eau libre"** : les prises faites hors
       des bancs regroupées par secteur (cercle orange d'environ 100 à 150 m de rayon pour commencer), avec leur
