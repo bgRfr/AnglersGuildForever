@@ -358,11 +358,12 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       À décider : grille fixe ou cercles centrés là où on a pêché, rayon, affichage (carte / minicarte),
       partage avec les autres joueurs.
 
-- [ ] (idée de bgR, à vérifier en jeu) **Repère visuel au-dessus du bouchon** (cercle / halo animé, coloré).
+- [-] (idée de bgR, testée : pas faisable sur Forever pour l'instant) **Repère visuel au-dessus du bouchon** (cercle / halo animé, coloré).
       Limites : un addon ne peut pas dessiner dans le monde 3D, ni savoir quand le poisson mord (aucun
       événement du jeu pour ça : c'est pour ça que le mode son existe). Piste : la "plaque de nom" de la cible
       douce d'interaction (CVar SoftTargetNameplateInteract), affichée par le jeu au-dessus du bouchon, sur
       laquelle un addon peut accrocher une animation. À tester sur Forever : /console SoftTargetNameplateInteract 1.
+      Testé par bgR (1.0-beta2) : la commande ne fait rien sur Forever. Abandonné ; le mode son reste l'avertisseur.
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
