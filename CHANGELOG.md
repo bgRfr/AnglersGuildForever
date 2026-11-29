@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0-beta4 (en préparation)
+
+- **Un seul cercle par point d'apparition** : les cercles à moins de 20 m l'un de l'autre sont regroupés, même si
+  ce ne sont pas les mêmes poissons (un même endroit accueille plusieurs sortes de bancs), qu'ils viennent d'un
+  autre joueur ou de la base communautaire. Tout est gardé dans le cercle restant : prises, butin partagé,
+  validations, votes, types possibles et noms des bancs vus. Le meilleur cercle est gardé (pêché par vous >
+  validé par vous > pêché par un autre > à confirmer). Fait une fois à la connexion pour l'existant, puis à
+  chaque première prise dans un banc ; les cercles reçus d'un autre joueur à moins de 20 m rejoignent le vôtre.
+
 ## 1.0-beta3 - 2026-11-29
 
 - **Butin partagé avec la compétence** : la fiche d'un spot montre maintenant le niveau de pêche moyen des autres

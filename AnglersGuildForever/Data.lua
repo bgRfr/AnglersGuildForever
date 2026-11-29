@@ -205,6 +205,67 @@ function Data.RenameSource(id, name)
     return true
 end
 
+-- 1.0: two circles of the same spawn point become one: everything of `drop` goes to `keep`
+-- (observations, validations, votes, my catches, the loot shared by others, possible types, names).
+function Data.MergeInto(keep, drop)
+    if keep == drop then return end
+    for fam, n in pairs(drop.types or {}) do
+        keep.types = keep.types or {}
+        keep.types[fam] = (keep.types[fam] or 0) + n
+    end
+    for name, v in pairs(drop.val or {}) do
+        keep.val = keep.val or {}
+        keep.val[name] = keep.val[name] or v
+    end
+    for key, v in pairs(drop.votesBy or {}) do
+        keep.votesBy = keep.votesBy or {}
+        local cur = keep.votesBy[key]
+        if cur == nil or v > cur then keep.votesBy[key] = v end -- "fished" wins over "seen"
+    end
+    if drop.possible then
+        keep.possible = keep.possible or {}
+        for k in pairs(drop.possible) do keep.possible[k] = true end
+    end
+    local names = {}
+    for _, n in ipairs(keep.pnames or {}) do names[n] = true end
+    for _, n in ipairs(drop.pnames or {}) do names[n] = true end
+    if drop.tname and drop.tname ~= keep.tname then names[drop.tname] = true end
+    if next(names) then
+        keep.pnames = {}
+        for n in pairs(names) do table.insert(keep.pnames, n) end
+        table.sort(keep.pnames)
+    end
+    keep.tname = keep.tname or drop.tname
+    keep.seen = math.max(keep.seen or 0, drop.seen or 0)
+    keep.hovered = math.max(keep.hovered or 0, drop.hovered or 0)
+    keep.obs = (keep.obs or 1) + (drop.obs or 0)
+    -- my catches, the loot of the others, the links of their spot ids
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.sp == drop.id then c.sp = keep.id end
+    end
+    for _, spots in pairs(ns.db.shared or {}) do
+        local from = spots[drop.id]
+        if from then
+            local to = spots[keep.id]
+            if to then
+                for _, e in ipairs(from) do table.insert(to, e) end
+                if from.sk then
+                    to.sk = to.sk or {}
+                    for i, v in pairs(from.sk) do to.sk[i] = to.sk[i] or v end
+                end
+            else
+                spots[keep.id] = from
+            end
+            spots[drop.id] = nil
+        end
+    end
+    for k, id in pairs(ns.db.aliases or {}) do
+        if id == drop.id then ns.db.aliases[k] = keep.id end
+    end
+    ns.db.spots[drop.id] = nil
+    if ns.Share and ns.Share.RecomputeVotes then ns.Share.RecomputeVotes(keep) end
+end
+
 -- Removes an imported source. My own spots and the spots I validated are kept.
 function Data.DeleteSource(id)
     for sid, spot in pairs(ns.db.spots) do

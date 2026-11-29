@@ -282,16 +282,20 @@ Hover("Flotteur")
 check(D.focus == nil, "hovering the bobber does nothing")
 local n0 = Data.DetailedCounts().total
 facing = 0
+-- 1.0: away from the circles made by the earlier tests (they would be merged: same spawn point)
+local origPos = C_Map.GetPlayerMapPosition
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.5, 0.3 end } end
 Hover("Banc de lutjans nagefeu")
 local focused = ns.db.spots[D.focus.spotId]
 check(Data.DetailedCounts().total == n0 + 1 and focused.approx and Data.Status(focused) == "unverified", "hovered pool added 'to confirm'")
-check(math.abs(focused.y - (0.5 - 0.0475)) < 0.002, "distance from the cursor height (" .. focused.y .. ")")
+check(math.abs(focused.y - (0.3 - 0.0475)) < 0.002, "distance from the cursor height (" .. focused.y .. ")")
 Loot(6362)
 check(D.current and D.current.spotId == focused.id and D.current.catches == 1, "catch near the hovered pool counts for it")
-check(Data.Status(focused) == "fished" and not focused.approx and math.abs(focused.y - 0.483) < 0.002, "pool validated and placed at the bobber")
+check(Data.Status(focused) == "fished" and not focused.approx and math.abs(focused.y - 0.283) < 0.002, "pool validated and placed at the bobber")
 Loot(6362); Loot(6362)
 check(D.current.catches == 3 and F.session.catches == catches0 + 3, "3 catches in this pool, counted once each")
 check(D.ExpectedCatches("Banc de lutjans nagefeu") == 15, "~15 by default (Forever pools last longer)")
+C_Map.GetPlayerMapPosition = origPos
 local pmap = C_Map.GetPlayerMapPosition
 C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.2, 0.8 end } end
 Loot(6362)
@@ -666,4 +670,22 @@ check(ns.L.SL_ST_others == "fished by %d", "language forced to English")
 ns.ApplyLanguage("frFR")
 check(ns.L.SL_ST_others == "pêché par %d", "language forced to French")
 ns.ApplyLanguage("auto")
+-- 1.0: circles of one spawn point (different pools, another player, community data) become one, with all their data
+local sA = Data.Add(1446, 0.15, 0.94, "fish", "fished", "Banc de lutjans nagefeu")
+local sB = Data.Add(1446, 0.15, 0.952, "fish", nil, "Banc de bouches-noires huileux"); sB.mine = nil
+sB.votesBy = { Zed = 2 }
+local sC = Data.Add(1446, 0.162, 0.94, "fish"); sC.mine = nil; sC.tname = nil; sC.src = "prefill"; sC.possible = { debris = true }
+table.insert(ns.db.catches, { t = 1, i = 4603, n = 1, m = 1446, sp = sB.id, sk = 250 })
+ns.db.shared = ns.db.shared or {}
+ns.db.shared.Zed = { [sB.id] = { { i = 4603, f = "fish", b = 3, l = 0, n = 4 }, sk = { [4603] = 260 } } }
+ns.db.aliases = ns.db.aliases or {}; ns.db.aliases["Zed:zz9"] = sB.id
+local nm = D.MergeDuplicates(25, sA)
+check(nm >= 2 and ns.db.spots[sA.id] and not ns.db.spots[sB.id] and not ns.db.spots[sC.id], "3 circles of one spawn point merged into mine (" .. nm .. ")")
+check(ns.db.catches[#ns.db.catches].sp == sA.id and ns.db.shared.Zed[sA.id] and ns.db.shared.Zed[sA.id].sk[4603] == 260, "catches and shared loot follow")
+check(ns.db.aliases["Zed:zz9"] == sA.id and sA.votesBy.Zed == 2 and sA.possible.debris, "links, votes and possible types follow")
+local hasName = false
+for _, n in ipairs(sA.pnames or {}) do if n == "Banc de bouches-noires huileux" then hasName = true end end
+check(hasName and sA.tname == "Banc de lutjans nagefeu", "the other pool name is kept in the list")
+local far = Data.Add(1446, 0.15, 0.99, "fish", nil, "Banc de saumons"); far.mine = nil
+check(D.MergeDuplicates(25, sA) == 0 and ns.db.spots[far.id], "a circle 50 yd away is another spawn point")
 print("all tests passed")

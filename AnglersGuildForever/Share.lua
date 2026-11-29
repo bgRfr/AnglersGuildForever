@@ -157,7 +157,7 @@ function Share.Receive(rec, key, src)
     ns.db.aliases = ns.db.aliases or {}
     local aliasKey = key .. ":" .. rec.id
     local spot = (ns.db.aliases[aliasKey] and ns.db.spots[ns.db.aliases[aliasKey]]) or ns.db.spots[rec.id]
-    if not spot then spot = Data.FindNear(rec.m, rec.x, rec.y, 15) end
+    if not spot then spot = Data.FindNear(rec.m, rec.x, rec.y, 20) end -- 1.0: same spawn point (was 15)
     if not spot then
         spot = {
             id = rec.id, m = rec.m, x = rec.x, y = rec.y, fam = rec.fam, tname = rec.tname,

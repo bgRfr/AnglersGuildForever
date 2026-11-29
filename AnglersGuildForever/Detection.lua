@@ -160,38 +160,36 @@ local function FindSameName(mapID, x, y, name, radius)
     return best
 end
 
-local RANK = { fished = 3, manual = 2 }
--- Merges circles of the same pool (same name, closer than `radius` yards) into one
+local RANK = { fished = 4, manual = 3 }
+local SPAWN_YARDS = 20 -- 1.0: circles this close are one spawn point, whatever the pool (fish change)
+local function Rank(s)
+    if RANK[s.mine] then return RANK[s.mine] end
+    if Data.FishedBy(s) > 0 then return 2 end -- fished by another player
+    return s.approx and 0 or 1
+end
+-- Merges circles of the same pool into one: same name closer than `radius` yards,
+-- or any two circles closer than SPAWN_YARDS (a spawn point hosts several kinds of pools)
 function D.MergeDuplicates(radius, onlyAround)
     radius = radius or 25
     local merged = 0
     local list = {}
     for _, s in Data.All() do
-        if s.tname and s.mine ~= "deleted" and (not onlyAround or s.m == onlyAround.m) then table.insert(list, s) end
+        if s.mine ~= "deleted" and (not onlyAround or s.m == onlyAround.m) then table.insert(list, s) end
     end
     for i = 1, #list do
         local a = list[i]
         if ns.db.spots[a.id] then
             for j = i + 1, #list do
                 local b = list[j]
-                if ns.db.spots[b.id] and a.m == b.m and a.tname == b.tname then
+                if ns.db.spots[b.id] and a.m == b.m then
                     local d = Geo.Distance(a.m, a.x, a.y, b.x, b.y)
-                    if d and d <= radius then
-                        -- keep the best one (fished > seen by hand > to confirm, then the most observed)
+                    local limit = (a.tname and a.tname == b.tname) and radius or math.min(radius, SPAWN_YARDS)
+                    if d and d <= limit then
+                        -- keep the best one (fished > seen by hand > fished by another > to confirm, then the most observed)
                         local keep, drop = a, b
-                        local ra, rb = RANK[a.mine] or (a.approx and 0 or 1), RANK[b.mine] or (b.approx and 0 or 1)
+                        local ra, rb = Rank(a), Rank(b)
                         if rb > ra or (rb == ra and (b.obs or 1) > (a.obs or 1)) then keep, drop = b, a end
-                        for fam, n in pairs(drop.types or {}) do
-                            keep.types = keep.types or {}
-                            keep.types[fam] = (keep.types[fam] or 0) + n
-                        end
-                        for name, v in pairs(drop.val or {}) do
-                            keep.val = keep.val or {}
-                            keep.val[name] = keep.val[name] or v
-                        end
-                        keep.seen = math.max(keep.seen or 0, drop.seen or 0)
-                        keep.hovered = math.max(keep.hovered or 0, drop.hovered or 0)
-                        ns.db.spots[drop.id] = nil
+                        Data.MergeInto(keep, drop)
                         if D.focus and D.focus.spotId == drop.id then D.focus.spotId = keep.id end
                         if D.current and D.current.spotId == drop.id then D.current.spotId = keep.id end
                         merged = merged + 1
@@ -461,6 +459,13 @@ ev:SetScript("OnEvent", function(_, event, _, newTarget)
             local n = D.CleanBobbers()
             ns.db.state.bobberCleaned = true
             if n > 0 then ns.Print(L.MSG_BOBBER_CLEAN:format(n)) end
+        end
+        if not ns.db.state.spawnMerged then
+            -- 1.0: circles of one spawn point (different pools, other players, community data) become one
+            local n = D.MergeDuplicates(25)
+            ns.db.state.spawnMerged = true
+            ns.db.state.duplicatesMerged = true
+            if n > 0 then ns.Print(L.MSG_DUP_MERGED:format(n)) end
         end
         if not ns.db.state.duplicatesMerged then
             -- 0.2.3 could create several circles for one pool: merge them once
