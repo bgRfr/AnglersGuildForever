@@ -296,7 +296,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.4 | Données pré-remplies |
 | 0.5 | Chronos, estimations apprises, couches |
 | 0.6 | Synchronisation, % communautaire, export / import, anonymat |
-| 1.0 | Finitions, tournée suggérée, **"S'y rendre" avec itinéraire intelligent affiché sur la carte et la minicarte**, publication CurseForge |
+| 1.0 | Finitions, tournée suggérée, publication CurseForge |
+| 2.0 | **"S'y rendre" avec itinéraire intelligent** sur la carte et la minicarte (bgR : pas prioritaire, la mise en évidence de la zone suffit) |
 
 ## 13. Tests en jeu à faire (inconnues techniques)
 
