@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -471,6 +471,18 @@ F.NewSession(true)
 check(ns.db.sessions and ns.db.sessions[1].catches == 8 and ns.db.sessions[1].casts == 10, "session archived")
 F.NewSession(true)
 check(#ns.db.sessions == 1, "empty sessions are not archived")
+
+-- 0.4.6: LayerSwap bridge
+check(not ns.LayerSwap.Available(), "LayerSwap absent")
+ns.LayerSwap.Swap()
+check(printed[#printed]:find("LayerSwap") ~= nil, "message when LayerSwap is missing")
+local swapped, opened = false, false
+LayerSwap_SwapKey = function() swapped = true end
+LayerSwap_PanelKey = function() opened = true end
+LayerSwapDB = { hosting = true }
+ns.LayerSwap.Swap(); ns.LayerSwap.Panel()
+check(swapped and opened and ns.LayerSwap.Hosting() == true, "swap and panel go through LayerSwap")
+LayerSwap_SwapKey, LayerSwap_PanelKey, LayerSwapDB = nil, nil, nil
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

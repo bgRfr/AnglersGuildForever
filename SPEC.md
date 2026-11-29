@@ -260,6 +260,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.4.6 | Logo A, bouton "Couche" via LayerSwap (licence ARR : pas de copie, appel de ses fonctions publiques LayerSwap_SwapKey / LayerSwap_PanelKey), bouton suivi plus large |
 | 0.4.5 | S'y rendre / Arrêter le suivi, options + fiche recentrées |
 | 0.4.4 | Fiche ouverte depuis la liste des spots, recherche + fiche recentrées, une image par onglet de la fiche |
 | 0.4.3 | Cercles redessinés après zoom, bandeau de recherche active, poissons par défaut, touche ON/OFF dans Général, icônes des menus |
@@ -294,13 +295,14 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 ## 13 bis. À faire (notés pendant les tests)
 
-- [ ] Fiche du spot : le bouton "Arrêter le suivi" est trop étroit, "suivi" touche le bord. Agrandir le bouton
+- [x] Fiche du spot : le bouton "Arrêter le suivi" est trop étroit, "suivi" touche le bord. Agrandir le bouton
       (ou réduire le texte).
-- [ ] Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
+- [x] (0.4.6, logo A) Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
       (idées, style, couleurs).
 - [ ] Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
       cette fenêtre". Contenu à définir avec bgR : en reparler ensemble avant de le faire.
-- [ ] Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)
+- [~] (0.4.6 : bouton "Couche" qui passe par LayerSwap s'il est installé ; détection de la couche à faire en 0.5)
+      Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)
       avec la 0.5 (couches) : en reparler ensemble (fonctionnement, ce qui est permis par Blizzard).
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)

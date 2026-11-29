@@ -308,4 +308,4 @@ if __name__ == "__main__":
     magnifier()
     gear()
     plus()
-    logo()
+    # the logo is made by tools/make_logo.py (design A chosen by bgR)

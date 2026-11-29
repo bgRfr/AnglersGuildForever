@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.6 - 2026-11-29
+
+- **Nouveau logo** (choix A) : poisson blanc qui mord un hameçon doré, badge rond turquoise et doré.
+- **Bouton discret "⇄ Couche"** dans le panneau de pêche, si l'addon **LayerSwap** est installé :
+  clic = demander un changement de couche à un hôte LayerSwap, clic droit = fenêtre LayerSwap.
+  Fonctionne avec tous les joueurs qui ont LayerSwap (utilise ses fonctions publiques, sans copier son code).
+- Fiche du spot : bouton "S'y rendre / Arrêter le suivi" plus large.
+
 ## 0.4.5 - 2026-11-29
 
 - **"S'y rendre" ↔ "Arrêter le suivi"** : une fois l'épingle posée, le bouton permet de l'enlever de la carte.

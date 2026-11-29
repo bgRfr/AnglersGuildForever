@@ -278,6 +278,32 @@ local function Build()
 
     local book = IconButton(frame, ns.MEDIA .. "book", 18)
     book:SetPoint("RIGHT", speaker, "LEFT", -8, 0)
+
+    -- discreet "⇄ Layer" text button (only when LayerSwap is installed)
+    local layer = CreateFrame("Button", nil, frame)
+    layer:SetSize(52, 16)
+    layer:SetPoint("RIGHT", book, "LEFT", -8, 0)
+    layer:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    layer.text = layer:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    layer.text:SetPoint("RIGHT")
+    layer.text:SetText("|T" .. ns.MEDIA .. "swap:11:11:0:0:32:32:0:32:0:32:150:160:175|t " .. L.LS_BUTTON)
+    layer.text:SetTextColor(0.6, 0.63, 0.67)
+    layer:SetScript("OnClick", function(_, btn)
+        if btn == "RightButton" then ns.LayerSwap.Panel() else ns.LayerSwap.Swap() end
+    end)
+    layer:SetScript("OnEnter", function(self)
+        self.text:SetTextColor(1, 1, 1)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.LS_TT_TITLE, 1, 1, 1)
+        GameTooltip:AddLine(L.LS_TT_LEFT, 0.8, 0.8, 0.8)
+        GameTooltip:AddLine(L.LS_TT_RIGHT, 0.8, 0.8, 0.8)
+        local h = ns.LayerSwap.Hosting()
+        if h ~= nil then GameTooltip:AddLine(L.LS_TT_HOST:format(h and "|cff33ff55ON|r" or "|cff999999OFF|r"), 0.8, 0.8, 0.8) end
+        GameTooltip:AddLine(L.LS_TT_CREDIT, 0.5, 0.5, 0.5, true)
+        GameTooltip:Show()
+    end)
+    layer:SetScript("OnLeave", function(self) self.text:SetTextColor(0.6, 0.63, 0.67); GameTooltip:Hide() end)
+    frame.layer = layer
     book.icon:SetVertexColor(0.75, 0.78, 0.82)
     book:SetScript("OnClick", function() ns.Journal.Toggle() end)
     book:SetScript("OnEnter", function(self)
@@ -420,6 +446,7 @@ end
 function Panel.Show()
     if not (ns.IsEnabled() and P().enabled) then return end
     if not frame then Build(); Panel.Layout() end
+    frame.layer:SetShown(ns.LayerSwap and ns.LayerSwap.Available() or false)
     lastActivity = GetTime()
     frame:Show()
     Panel.UpdateValues()

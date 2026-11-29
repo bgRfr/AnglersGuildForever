@@ -106,6 +106,14 @@ local enUS = {
     OPT_SEEN_CREATE = "Also create new circles from a distance (approximate position)",
     PANEL_LEFT = "~%d left",
     M_LOOT = "See the loot of this spot",
+    -- 0.4.6
+    LS_BUTTON = "Layer",
+    LS_TT_TITLE = "Change layer (LayerSwap)",
+    LS_TT_LEFT = "Click: ask a LayerSwap host to take you to his layer",
+    LS_TT_RIGHT = "Right-click: open the LayerSwap window (host on / off...)",
+    LS_TT_HOST = "Hosting: %s",
+    LS_TT_CREDIT = "Uses the LayerSwap addon (by Adam5288): works with every player who has LayerSwap.",
+    LS_MISSING = "The LayerSwap addon is not installed or not enabled.",
     -- 0.4.3
     OPT_SEARCH_CLEAR_CLOSE = "Clear the search when its window is closed",
     KEY_UNSET = "no key",
@@ -420,6 +428,14 @@ local frFR = {
     OPT_SEEN_CREATE = "Créer aussi de nouveaux cercles de loin (position approximative)",
     PANEL_LEFT = "reste ~%d",
     M_LOOT = "Voir le butin de ce spot",
+    -- 0.4.6
+    LS_BUTTON = "Couche",
+    LS_TT_TITLE = "Changer de couche (LayerSwap)",
+    LS_TT_LEFT = "Clic : demander à un hôte LayerSwap de vous emmener sur sa couche",
+    LS_TT_RIGHT = "Clic droit : ouvrir la fenêtre LayerSwap (hôte ON / OFF...)",
+    LS_TT_HOST = "Hôte : %s",
+    LS_TT_CREDIT = "Utilise l'addon LayerSwap (par Adam5288) : marche avec tous les joueurs qui ont LayerSwap.",
+    LS_MISSING = "L'addon LayerSwap n'est pas installé ou pas activé.",
     -- 0.4.3
     OPT_SEARCH_CLEAR_CLOSE = "Effacer la recherche en fermant sa fenêtre",
     KEY_UNSET = "aucune touche",

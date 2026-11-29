@@ -3,13 +3,13 @@
 ## Notes: Fishing pools (fish, debris, special) on your world map and minimap, with validation and sharing.
 ## Notes-frFR: Les bancs de pêche (poissons, débris, spéciaux) sur la carte et la minicarte, avec validation et partage.
 ## Author: bgR
-## Version: 0.4.5
+## Version: 0.4.6
 ## X-License: MIT
 ## Category: Map
 ## Category-frFR: Carte
 ## IconTexture: Interface\AddOns\OndursShoals\Media\logo
 ## SavedVariables: OndursShoalsDB
-## OptionalDeps: OndursShoals_Data
+## OptionalDeps: OndursShoals_Data, LayerSwap
 
 Locales\Locales.lua
 Config.lua
@@ -30,6 +30,7 @@ SpotSheet.lua
 Journal.lua
 Prefill.lua
 Travel.lua
+LayerSwapBridge.lua
 Minimap.lua
 MinimapButton.lua
 MapButton.lua
