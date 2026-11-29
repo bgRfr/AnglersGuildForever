@@ -1,6 +1,6 @@
 -- Offline smoke test: runs the addon's data logic with a fake WoW API.
 -- Usage: lua5.1 tools/test_harness.lua   (from the repository root)
-local ADDON_DIR = "AnglersGuild/"
+local ADDON_DIR = "AnglersGuildForever/"
 
 -- ---------------------------------------------------------------- fake API
 local printed = {}
@@ -93,13 +93,13 @@ OndursShoalsDB = {
 local ns = {}
 local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
-    chunk("AnglersGuild", ns)
+    chunk("AnglersGuildForever", ns)
 end
 for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
-    if f.scripts.OnEvent then f.scripts.OnEvent(f, "ADDON_LOADED", "AnglersGuild") end
+    if f.scripts.OnEvent then f.scripts.OnEvent(f, "ADDON_LOADED", "AnglersGuildForever") end
 end
 
 local function check(cond, msg)

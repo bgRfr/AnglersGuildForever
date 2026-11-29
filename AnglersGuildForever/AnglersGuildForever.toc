@@ -7,9 +7,9 @@
 ## X-License: MIT
 ## Category: Map
 ## Category-frFR: Carte
-## IconTexture: Interface\AddOns\AnglersGuild\Media\logo
+## IconTexture: Interface\AddOns\AnglersGuildForever\Media\logo
 ## SavedVariables: OndursShoalsDB
-## OptionalDeps: AnglersGuild_Data, LayerSwap
+## OptionalDeps: AnglersGuildForever_Data, LayerSwap
 
 Locales\Locales.lua
 Config.lua

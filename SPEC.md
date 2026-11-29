@@ -6,7 +6,7 @@ Il est mis à jour à chaque changement de fonctionnement. À relire avant toute
 - **Jeu** : World of Warcraft **Forever** (client 1.60.1, interface `16001`), sorti le 4 novembre 2026.
   Client Classic moderne, avec les mêmes restrictions d'addons que Retail (Midnight) : pas d'automatisation,
   et pas de messages entre addons en instance.
-- **Dossier d'installation** : `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\AnglersGuild` (dossier `OndursShoals` jusqu'à la 0.6.1)
+- **Dossier d'installation** : `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\AnglersGuildForever` (dossier `OndursShoals` jusqu'à la 0.6.1)
 - **Auteur affiché** : bgR. **Licence** : MIT. **Langues** : français et anglais (selon le client).
 - **Règle d'or** : l'addon affiche, mémorise et partage. Il n'agit jamais à la place du joueur :
   chaque action en jeu demande un appui du joueur.
@@ -275,7 +275,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
 | 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
-| 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, dossiers renommés AnglersGuild, renommer une source, statut "pêché par N", recherche et défilement de la liste des spots |
+| 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, dossiers renommés AnglersGuildForever (titre "Angler's Guild Forever"), renommer une source, statut "pêché par N", recherche et défilement de la liste des spots |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

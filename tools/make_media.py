@@ -11,7 +11,7 @@ import os
 
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "AnglersGuild", "Media")
+OUT = os.path.join(os.path.dirname(__file__), "..", "AnglersGuildForever", "Media")
 SS = 4  # supersampling factor
 
 

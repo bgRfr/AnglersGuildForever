@@ -55,7 +55,7 @@ local enUS = {
     BTN_TOOLTIP_SHIFT = "Shift + right-click on the map: add a pool",
     -- messages
     MSG_LOADED = "v%s loaded. Type |cffffd100/os help|r for commands.",
-    MSG_OLD_DATA = "No saved data yet. If you used the addon under its old folder \"OndursShoals\": quit the game, and in WTF\\Account\\(account)\\SavedVariables copy |cffffd100OndursShoals.lua|r as |cffffd100AnglersGuild.lua|r.",
+    MSG_OLD_DATA = "No saved data yet. If you used the addon under its old folder \"OndursShoals\": quit the game, and in WTF\\Account\\(account)\\SavedVariables copy |cffffd100OndursShoals.lua|r as |cffffd100AnglersGuildForever.lua|r.",
     MSG_ON = "enabled.",
     MSG_OFF = "disabled. Type |cffffd100/os on|r to enable it again.",
     MSG_ADDED = "Spot added (%s) in %s.",
@@ -444,7 +444,7 @@ local frFR = {
     BTN_TOOLTIP_R = "Clic droit : menu",
     BTN_TOOLTIP_SHIFT = "Maj + clic droit sur la carte : ajouter un banc",
     MSG_LOADED = "v%s chargé. Tapez |cffffd100/os help|r pour les commandes.",
-    MSG_OLD_DATA = "Aucune donnée sauvegardée. Si vous utilisiez l'addon sous son ancien dossier \"OndursShoals\" : quittez le jeu, et dans WTF\\Account\\(compte)\\SavedVariables copiez |cffffd100OndursShoals.lua|r sous le nom |cffffd100AnglersGuild.lua|r.",
+    MSG_OLD_DATA = "Aucune donnée sauvegardée. Si vous utilisiez l'addon sous son ancien dossier \"OndursShoals\" : quittez le jeu, et dans WTF\\Account\\(compte)\\SavedVariables copiez |cffffd100OndursShoals.lua|r sous le nom |cffffd100AnglersGuildForever.lua|r.",
     MSG_ON = "activé.",
     MSG_OFF = "désactivé. Tapez |cffffd100/os on|r pour le réactiver.",
     MSG_ADDED = "Spot ajouté (%s) : %s.",

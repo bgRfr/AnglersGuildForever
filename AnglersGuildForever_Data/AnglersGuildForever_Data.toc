@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Angler's Guild Forever - Data
+## Notes: Known fishing pool spawn points (community data) for Angler's Guild Forever. Optional.
+## Notes-frFR: Emplacements connus des bancs de pêche (données communautaires) pour Angler's Guild Forever. Optionnel.
+## Author: bgR (data: VMaNGOS project)
+## Version: 1
+## X-License: GPL-2.0 (data from VMaNGOS)
+## Category: Map
+## Dependencies: AnglersGuildForever
+## IconTexture: Interface\AddOns\AnglersGuildForever\Media\logo
+
+PoolData.lua

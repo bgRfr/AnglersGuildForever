@@ -1,7 +1,7 @@
-# Angler's Guild - Data
+# Angler's Guild Forever - Data
 
 Optional module: the known fishing pool spawn points of Kalimdor and the Eastern Kingdoms,
-shown in Angler's Guild as circles "to confirm" (source "Community data" in the Data tab).
+shown in Angler's Guild Forever as circles "to confirm" (source "Community data" in the Data tab).
 
 - Positions extracted from the database of the **VMaNGOS** project (https://github.com/vmangos/core),
   licensed under the **GNU General Public License version 2** (see LICENSE.txt).

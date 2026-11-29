@@ -65,6 +65,6 @@ a = save(A, "A")
 
 import os
 root = os.path.join(os.path.dirname(__file__), "..")
-a.save(os.path.join(root, "AnglersGuild", "Media", "logo.tga"))
+a.save(os.path.join(root, "AnglersGuildForever", "Media", "logo.tga"))
 a.save(os.path.join(root, "docs", "logo.png"))
 print("logo A written")

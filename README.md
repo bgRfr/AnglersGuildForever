@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/logo.png" width="96" alt="Angler's Guild logo"></p>
+<p align="center"><img src="docs/logo.png" width="96" alt="Angler's Guild Forever logo"></p>
 
-# Angler's Guild
+# Angler's Guild Forever
 
-*(anciennement Ondur's Shoals ; dossiers `AnglersGuild` et `AnglersGuild_Data` depuis la 0.6.2)*
+*(anciennement Ondur's Shoals ; dossiers `AnglersGuildForever` et `AnglersGuildForever_Data` depuis la 0.6.2)*
 
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
@@ -36,15 +36,15 @@ Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
 
 ### Installation
 
-Le zip contient **deux dossiers** : `AnglersGuild` (l'addon) et `AnglersGuild_Data` (optionnel : les
+Le zip contient **deux dossiers** : `AnglersGuildForever` (l'addon) et `AnglersGuildForever_Data` (optionnel : les
 emplacements de bancs connus, pour avoir une carte déjà remplie).
 
-1. Téléchargez le fichier `AnglersGuild-x.y.z.zip`.
+1. Téléchargez le fichier `AnglersGuildForever-x.y.z.zip`.
 2. Décompressez-le dans
    `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
-   Vous devez obtenir le dossier `...\AddOns\AnglersGuild\` qui contient `AnglersGuild.toc`.
+   Vous devez obtenir le dossier `...\AddOns\AnglersGuildForever\` qui contient `AnglersGuildForever.toc`.
    **Mise à jour depuis une version ≤ 0.6.1** : supprimez les anciens dossiers `OndursShoals` et `OndursShoals_Data`, puis,
-   jeu fermé, dans `WTF\Account\<compte>\SavedVariables\` copiez `OndursShoals.lua` sous le nom `AnglersGuild.lua`
+   jeu fermé, dans `WTF\Account\<compte>\SavedVariables\` copiez `OndursShoals.lua` sous le nom `AnglersGuildForever.lua`
    pour garder vos spots et votre journal.
 3. Relancez le jeu, ou tapez `/reload` s'il est déjà lancé.
 4. Si l'addon n'apparaît pas, cochez **"Charger les add-ons périmés"** dans la liste des add-ons.
@@ -92,7 +92,7 @@ emplacements de bancs connus, pour avoir une carte déjà remplie).
 
 ### Options
 
-Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre onglets :
+Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Quatre onglets :
 - **Général** : activer / désactiver l'addon, spots supprimés, seuil de fiabilité, langue, couleurs
 - **Carte** : affichage, icône du type, points sur les continents, taille, voile intérieur,
   position du bouton, opacité des spots hors recherche
@@ -108,7 +108,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre ongl
 
 ### Crédits
 
-- Emplacements des bancs connus (`AnglersGuild_Data`) : base de données du projet
+- Emplacements des bancs connus (`AnglersGuildForever_Data`) : base de données du projet
   [VMaNGOS](https://github.com/vmangos/core), licence GPL-2.0.
 - Bouton "Couche" : utilise l'addon LayerSwap (par Adam5288)
   s'il est installé ; aucun code de LayerSwap n'est inclus.
@@ -130,9 +130,9 @@ Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre ongl
 
 ### Install
 
-Unzip `AnglersGuild-x.y.z.zip` into `World of Warcraft\_forever_\Interface\AddOns\`
-(you must get `AddOns\AnglersGuild\AnglersGuild.toc`). Updating from 0.6.1 or older: delete the old
-`OndursShoals` folders and, game closed, copy `WTF\Account\<account>\SavedVariables\OndursShoals.lua` to `AnglersGuild.lua`. Restart the game or type `/reload`.
+Unzip `AnglersGuildForever-x.y.z.zip` into `World of Warcraft\_forever_\Interface\AddOns\`
+(you must get `AddOns\AnglersGuildForever\AnglersGuildForever.toc`). Updating from 0.6.1 or older: delete the old
+`OndursShoals` folders and, game closed, copy `WTF\Account\<account>\SavedVariables\OndursShoals.lua` to `AnglersGuildForever.lua`. Restart the game or type `/reload`.
 Tick **"Load out of date AddOns"** if needed.
 
 ### Usage
@@ -149,14 +149,14 @@ Tick **"Load out of date AddOns"** if needed.
 
 ### Options
 
-Game Menu → Options → AddOns → **Angler's Guild** (or `/os`), with four tabs:
+Game Menu → Options → AddOns → **Angler's Guild Forever** (or `/os`), with four tabs:
 General (enable, deleted spots, reliability threshold, language, colours), Map, Minimap and Data (spot counter, import / export soon).
 
 ---
 
 ## Pour les développeurs / For developers
 
-- `AnglersGuild/` : le dossier de l'addon. `Config.lua` regroupe tous les réglages visuels par défaut.
+- `AnglersGuildForever/` : le dossier de l'addon. `Config.lua` regroupe tous les réglages visuels par défaut.
 - `tools/make_media.py` : génère les textures et le logo (`python3 tools/make_media.py`).
 - `tools/test_harness.lua` : tests hors jeu de la logique (`lua5.1 tools/test_harness.lua`).
 - `tools/build_zip.sh` : construit le zip installable dans `dist/`.
