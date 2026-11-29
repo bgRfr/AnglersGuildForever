@@ -363,7 +363,7 @@ end
 
 local GLYPH = { fish = "glyph_fish", debris = "glyph_debris", other = "glyph_other" }
 
--- Lines of the detail: { kind = "zone"|"spot"|"items", text, spot, items }
+-- Lines of the detail: { kind = "zone"|"spot"|"item", text, spot, id, n }
 local function DetailLines(catches)
     local zones, order = {}, {}
     for _, c in ipairs(catches) do
@@ -397,7 +397,7 @@ local function DetailLines(catches)
             local spot = sp.id and ns.db.spots[sp.id]
             local label
             if spot then
-                local icon = ("|T%s%s:13:13:0:0:32:32:0:32:0:32:120:200:255|t"):format(ns.MEDIA, GLYPH[spot.fam] or GLYPH.other)
+                local icon = ("|T%s%s:16:16:0:0:32:32:0:32:0:32:120:200:255|t"):format(ns.MEDIA, GLYPH[spot.fam] or GLYPH.other)
                 label = ("%s %s |cff9aa4ae(%.1f, %.1f)|r"):format(icon, spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"], spot.x * 100, spot.y * 100)
             else
                 label = "|cff9aa4ae~|r " .. L.J_OPEN_WATER
@@ -407,11 +407,10 @@ local function DetailLines(catches)
             local items = {}
             for id, n in pairs(sp.items) do table.insert(items, { id = id, n = n }) end
             table.sort(items, function(a, b) return a.n > b.n end)
-            local parts = {}
+            -- 1.2: one line per loot, big icon, name and number (easier to read)
             for _, it in ipairs(items) do
-                table.insert(parts, ("|T%s:13:13:0:0|t %s x%d"):format(F.ItemIcon(it.id), Loot.ColoredName(it.id), it.n))
+                table.insert(lines, { kind = "item", id = it.id, n = it.n, text = Loot.ColoredName(it.id) })
             end
-            table.insert(lines, { kind = "items", items = items, text = "        " .. table.concat(parts, "   ") })
         end
     end
     return lines
@@ -448,18 +447,23 @@ local function BuildPast(p)
         rate = StatBox(d, 268, L.J_RATE), hour = StatBox(d, 402, L.J_PER_HOUR),
     }
     d.rows = {}
-    local NLINES = 15
+    local NLINES = 13
     for i = 1, NLINES do
         local r = CreateFrame("Button", nil, d)
-        r:SetSize(W - 200, 20)
-        r:SetPoint("TOPLEFT", 0, -62 - (i - 1) * 20)
+        r:SetSize(W - 200, 24)
+        r:SetPoint("TOPLEFT", 0, -62 - (i - 1) * 24)
         local hl = r:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
         hl:SetColorTexture(0.35, 0.75, 1, 0.10)
-        r.text = Label(r, "", "GameFontHighlightSmall")
+        r.icon = r:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(20, 20)
+        r.icon:SetPoint("LEFT", 44, 0)
+        r.text = Label(r, "", "GameFontHighlight")
         r.text:SetPoint("LEFT", 4, 0)
         r.text:SetWidth(W - 210)
         r.text:SetWordWrap(false)
+        r.count = Label(r, "", "GameFontNormal")
+        r.count:SetPoint("LEFT", 330, 0)
         r:SetScript("OnClick", function(self)
             -- the spot sheet, docked to the right of the journal, both centred
             if self.line and self.line.spot then ns.SpotSheet.Toggle(self.line.spot, win, true) end
@@ -471,8 +475,8 @@ local function BuildPast(p)
             if line.kind == "spot" and line.spot then
                 ns.Look.TooltipLines(GameTooltip, line.spot, false)
                 GameTooltip:AddLine(L.J_SPOT_CLICK, 0.4, 0.8, 1)
-            elseif line.kind == "items" then
-                for _, it in ipairs(line.items) do GameTooltip:AddDoubleLine(Loot.ColoredName(it.id), "x" .. it.n) end
+            elseif line.kind == "item" then
+                GameTooltip:SetItemByID(line.id)
             else
                 GameTooltip:AddLine(line.text)
             end
@@ -497,10 +501,11 @@ end
 
 local function RefreshPast(p)
     local sessions = AllSessions()
-    p.listView:SetShown(p.detail == nil)
-    p.detailView:SetShown(p.detail ~= nil)
-    if p.detail then
-        local sess = p.detail
+    local detail = type(p.detail) == "table" and p.detail or nil
+    p.listView:SetShown(detail == nil)
+    p.detailView:SetShown(detail ~= nil)
+    if detail then
+        local sess = detail
         if sess.current then sess = CurrentAsSession() or sess end -- the current one keeps growing
         local d = p.detailView
         local catches = SessionCatches(sess)
@@ -516,7 +521,28 @@ local function RefreshPast(p)
         for i, r in ipairs(d.rows) do
             local line = lines[off + i]
             r.line = line
-            if line then r.text:SetText(line.text); r:Show() else r:Hide() end
+            if line then
+                r.text:ClearAllPoints()
+                if line.kind == "item" then
+                    r.icon:SetTexture(F.ItemIcon(line.id))
+                    r.icon:Show()
+                    r.text:SetFontObject("GameFontHighlight")
+                    r.text:SetPoint("LEFT", 70, 0)
+                    r.text:SetWidth(250)
+                    r.text:SetText(line.text)
+                    r.count:SetText("x" .. line.n)
+                else
+                    r.icon:Hide()
+                    r.count:SetText("")
+                    r.text:SetFontObject(line.kind == "zone" and "GameFontNormalLarge" or "GameFontHighlight")
+                    r.text:SetPoint("LEFT", 4, 0)
+                    r.text:SetWidth(W - 210)
+                    r.text:SetText(line.text)
+                end
+                r:Show()
+            else
+                r:Hide()
+            end
         end
         local txt = sess.current and L.J_CURRENT_OF:format(date("%H:%M", sess.first))
             or L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
