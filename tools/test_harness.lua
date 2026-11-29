@@ -565,6 +565,11 @@ check(bobSpot.val.Bob and Data.ValidatorsText(bobSpot):find("Bob") ~= nil and Da
 Sy._OnMessage("L|bobspot1|6362.f.4.1.6+7.f.4.0.2", "Bob")
 local its, tot = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish" })
 check(tot == 8 and its[1].id == 6362 and its[1].count == 6, "Bob's loot appears in the spot sheet")
+check(its[1].skAvg == nil, "no skill known before the K line (older versions)")
+Sy._OnMessage("K|bobspot1|6362.310+7.290", "Bob")
+local its2, tot2, avg2 = ns.Loot.Items({ scope = "spot", spot = ns.db.spots["bobspot1"], fam = "fish" })
+check(its2[1].skAvg == 310 and avg2 == math.floor((310 * 6 + 290 * 2) / 8 + 0.5), "Bob's fishing skill shown (" .. tostring(avg2) .. ")")
+check(#Sh.DecodeLoot("6362.f.4.1.6+7.f.4.0.2") == 2, "L lines unchanged: older versions still read them")
 local _, totMine = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish", mine = true })
 check(totMine == 0, "'My fishing' hides Bob's loot")
 -- votes: one voice per player, a spot becomes doubtful only with enough voices

@@ -108,8 +108,15 @@ function Loot.Items(filter)
                             if Loot.EntryMatch(e, filter) then
                                 total = total + e.n
                                 byItem[e.i] = (byItem[e.i] or 0) + e.n
-                                per[e.i] = per[e.i] or { lures = {}, skMin = nil, skSum = 0, skN = 0 }
+                                local p = per[e.i] or { lures = {}, skMin = nil, skSum = 0, skN = 0 }
+                                per[e.i] = p
                                 if e.l == 1 then withLure = withLure + e.n end
+                                -- 1.0: the average skill of that player for this item (if his version sends it)
+                                local sk = entries.sk and entries.sk[e.i]
+                                if sk then
+                                    skSum = skSum + sk * e.n; skN = skN + e.n
+                                    p.skMin = math.min(p.skMin or sk, sk); p.skSum = p.skSum + sk * e.n; p.skN = p.skN + e.n
+                                end
                             end
                         end
                     end

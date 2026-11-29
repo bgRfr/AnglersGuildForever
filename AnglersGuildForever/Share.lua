@@ -80,6 +80,39 @@ function Share.MyLoot(spotId)
     return list
 end
 
+-- 1.0: my average fishing skill per item on a spot: { [itemID] = skill } (sent as "K" lines, ignored by
+-- older versions, so that their "L" lines stay readable)
+function Share.MySkills(spotId)
+    local sum, n, out = {}, {}, {}
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.sp == spotId and not c.src and c.sk then
+            sum[c.i] = (sum[c.i] or 0) + c.sk * (c.n or 1)
+            n[c.i] = (n[c.i] or 0) + (c.n or 1)
+        end
+    end
+    for i, s in pairs(sum) do out[i] = math.floor(s / n[i] + 0.5) end
+    return out
+end
+
+function Share.EncodeSkills(t)
+    local parts = {}
+    for i, s in pairs(t) do table.insert(parts, ("%d.%d"):format(i, s)) end
+    table.sort(parts)
+    return table.concat(parts, "+")
+end
+
+function Share.DecodeSkills(text)
+    local t = {}
+    for i, s in (text or ""):gmatch("(%d+)%.(%d+)") do t[tonumber(i)] = tonumber(s) end
+    return t
+end
+
+-- Skills said by `key` for a spot: kept with its loot list (field sk)
+function Share.ReceiveSkills(spotId, key, t)
+    local list = ns.db.shared and ns.db.shared[key] and ns.db.shared[key][spotId]
+    if list then list.sk = t end
+end
+
 function Share.EncodeLoot(list)
     local parts = {}
     for _, e in ipairs(list) do

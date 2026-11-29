@@ -232,7 +232,8 @@ function Provider:RefreshAllData()
         end
     end
     self.expected = count
-    ns.Debug("world map %d: %d pins (%s)", mapID, count, mode)
+    local msg = ("world map %d: %d pins (%s)"):format(mapID, count, mode)
+    if msg ~= self.lastDebug then ns.Debug(msg); self.lastDebug = msg end
 end
 
 ---------------------------------------------------------------------------

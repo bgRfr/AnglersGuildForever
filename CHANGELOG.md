@@ -2,6 +2,11 @@
 
 ## 1.0-beta3 (en préparation)
 
+- **Butin partagé avec la compétence** : la fiche d'un spot montre maintenant le niveau de pêche moyen des autres
+  joueurs (colonne NIV. et "compétence moyenne"), en direct et dans les exports. Il faut que l'autre joueur ait
+  aussi la 1.0-beta3 ; les versions précédentes continuent de lire le butin (sans le niveau).
+- Mode debug moins bavard : le nombre de cercles de la carte n'est écrit que quand il change.
+
 - **Nouveau statut "pêché par un autre joueur" (vert clair)** : quand l'addon d'un autre joueur a détecté sa pêche
   dans un banc, le cercle passe en vert clair chez vous tout de suite, sans attendre d'autres votes. Le blanc
   reste pour les spots seulement repérés (survol, ajout à la main, base communautaire). Couleur réglable

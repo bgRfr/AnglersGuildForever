@@ -30,7 +30,11 @@ function IE.BuildText(which)
     for _, s in ipairs(spots) do table.insert(lines, "S|" .. Share.EncodeSpot(s)) end
     for _, s in ipairs(spots) do
         local loot = Share.MyLoot(s.id)
-        if #loot > 0 then table.insert(lines, "L|" .. s.id .. "|" .. Share.EncodeLoot(loot)) end
+        if #loot > 0 then
+            table.insert(lines, "L|" .. s.id .. "|" .. Share.EncodeLoot(loot))
+            local sk = Share.EncodeSkills(Share.MySkills(s.id))
+            if sk ~= "" then table.insert(lines, "K|" .. s.id .. "|" .. sk) end
+        end
     end
     return table.concat(lines, "\n"), #spots
 end
@@ -50,6 +54,9 @@ function IE.Parse(text)
         elseif kind == "L" then
             local sid, entries = rest:match("^([^|]+)|(.*)$")
             if sid then res.loot[sid] = Share.DecodeLoot(entries) end
+        elseif kind == "K" then
+            local sid, text = rest:match("^([^|]+)|(.*)$")
+            if sid then res.skills = res.skills or {}; res.skills[sid] = Share.DecodeSkills(text) end
         end
     end
     if #res.spots == 0 then return nil, L.IE_EMPTY end
@@ -69,7 +76,10 @@ function IE.Import(res, name)
     end
     local nLoot = 0
     for sid, list in pairs(res.loot) do
-        if map[sid] then Share.ReceiveLoot(map[sid], key, list); nLoot = nLoot + 1 end
+        if map[sid] then
+            if res.skills and res.skills[sid] then list.sk = res.skills[sid] end
+            Share.ReceiveLoot(map[sid], key, list); nLoot = nLoot + 1
+        end
     end
     local count = 0
     for _, s in pairs(ns.db.spots) do if s.src == id then count = count + 1 end end

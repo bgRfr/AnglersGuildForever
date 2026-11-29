@@ -6,6 +6,7 @@
 --   H|ver|anon|count       hello: "I am here" (at login, then every 15 min)
 --   S|rec;rec;rec          spots (Share.EncodeSpot)
 --   L|spotId|entries       loot of a spot (Share.EncodeLoot), split if long
+--   K|spotId|item.skill+.. average fishing skill per item on that spot (1.0, ignored before)
 -- A newcomer receives (by whisper) every spot I can share; then only the changes are sent.
 local ADDON, ns = ...
 local L = ns.L
@@ -111,6 +112,8 @@ local function PushLoot(spot, dist, target)
         len = len + #part + 1
     end
     if #chunk > 0 then Push(head .. table.concat(chunk, "+"), dist, target) end
+    local sk = Share.EncodeSkills(Share.MySkills(spot.id))
+    if sk ~= "" then Push("K|" .. spot.id .. "|" .. sk:sub(1, MAX_LEN - #spot.id - 3), dist, target) end
 end
 
 -- Spots I can share: those I have an opinion on (validated, fished, deleted / fake)
@@ -217,6 +220,13 @@ local function OnMessage(msg, sender)
                 end
                 peer.lootBatch, peer.lootAt = localId, time()
             end
+        end
+    elseif kind == "K" then -- 1.0: average skill per item (after the "L" lines of the spot)
+        local sid, text = rest:match("^([^|]+)|(.*)$")
+        if sid then
+            ns.db.aliases = ns.db.aliases or {}
+            local localId = ns.db.aliases[peer.key .. ":" .. sid] or (ns.db.spots[sid] and sid)
+            if localId then Share.ReceiveSkills(localId, peer.key, Share.DecodeSkills(text)) end
         end
     end
 end
