@@ -2,6 +2,9 @@
 
 ## 1.1-beta2 (en préparation)
 
+- Calcul du marché : case **"sac"** sur chaque ligne : cochée, on vend à partir de tout le stock du sac
+  (les flèches montent jusqu'au stock du sac, proposé : tout), pas seulement ce que les sessions ont pêché.
+
 - Calcul du marché : chaque banc a un bouton **[+] / [-]** pour déplier son butin ; chaque butin a sa case à cocher
   (décoché = ces prises de ce banc ne comptent pas). Les quantités restent dans "2. Butin".
 

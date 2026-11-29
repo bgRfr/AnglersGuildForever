@@ -21,6 +21,7 @@ local state = {
     off = {},      -- [itemID] = true when the item is unticked
     qty = {},      -- [itemID] = quantity chosen with the arrows
     mode = {},     -- [itemID] = "ah" | "vendor" (else the best price)
+    useBag = {},   -- [itemID] = true: sell from the whole bag stock (not only what these sessions caught)
     selOffset = 0, itemOffset = 0, initialised = false,
 }
 MP.state = state
@@ -170,15 +171,17 @@ function MP.Lines()
     local list = {}
     for id, n in pairs(Caught()) do
         local bag = BagCount(id)
-        local maxQ = n
+        -- the bag box ticked: everything in the bags can be sold (max = bag stock, proposed = all of it)
+        local fromBag = state.useBag[id] and true or false
+        local maxQ = fromBag and bag or n
         local q = state.qty[id]
-        if q == nil then q = math.min(n, bag) end
+        if q == nil then q = fromBag and bag or math.min(n, bag) end
         q = math.max(0, math.min(q, maxQ))
         local mode = state.mode[id] or BestMode(id)
         local unit = UnitNet(id, mode)
         local on = not state.off[id]
         table.insert(list, { id = id, caught = n, bag = bag, qty = q, mode = mode, unit = unit,
-            total = (on and unit) and unit * q or 0, on = on, max = maxQ })
+            total = (on and unit) and unit * q or 0, on = on, max = maxQ, fromBag = fromBag })
     end
     table.sort(list, function(a, b)
         if a.total ~= b.total then return a.total > b.total end
@@ -322,7 +325,17 @@ function MP.Build(p)
         r.itemBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
         r.have = Label(r, "", "GameFontHighlightSmall")
         r.have:SetPoint("LEFT", 210, 0)
-        r.have:SetWidth(88)
+        r.have:SetWidth(66)
+        -- tick = sell from the whole bag stock
+        r.bagCheck = SmallCheck(r)
+        r.bagCheck:SetSize(16, 16)
+        r.bagCheck:SetPoint("LEFT", 276, 0)
+        r.bagCheck:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(L.MKT_BAG_TT, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        r.bagCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
         r.down = Arrow(r, "Down")
         r.down:SetPoint("LEFT", 298, 0)
         r.qty = Label(r, "", "GameFontHighlight")
@@ -496,6 +509,13 @@ function MP.Refresh(p)
                 MP.Refresh(p)
             end)
             r.have:SetText(HaveText(l))
+            r.bagCheck:SetChecked(l.fromBag)
+            r.bagCheck:SetEnabled(l.on)
+            r.bagCheck:SetScript("OnClick", function(self)
+                state.useBag[l.id] = self:GetChecked() or nil
+                state.qty[l.id] = nil -- proposed again: all the bag, or the catches
+                MP.Refresh(p)
+            end)
             r.qty:SetText(l.on and l.qty or ("|cff777777" .. l.qty .. "|r"))
             r.down:SetEnabled(l.on and l.qty > 0)
             r.up:SetEnabled(l.on and l.qty < l.max)
