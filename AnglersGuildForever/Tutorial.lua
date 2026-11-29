@@ -1,12 +1,12 @@
 -- Angler's Guild - tutorial: 4 short pages shown when the game starts, until "do not show again" is ticked.
--- Raise TUTO_VERSION when the tutorial changes: it is shown once more to everybody.
+-- "Do not show again" is final: the tutorial never comes back by itself (Options > General to see it again).
 local ADDON, ns = ...
 local L = ns.L
 
 local T = {}
 ns.Tutorial = T
 
-T.VERSION = 2 -- 1.3: language flags on the first page: shown once more
+T.VERSION = 1
 local ACCENT = { 0.35, 0.75, 1.0 }
 local W, H = 560, 580
 local IMG_W, IMG_H = 512, 256
@@ -30,7 +30,7 @@ local function Label(parent, text, template)
 end
 
 local function Hidden()
-    return (ns.db.settings.tutoHidden or 0) >= T.VERSION
+    return (ns.db.settings.tutoHidden or 0) > 0 -- whatever version of the tutorial it was
 end
 
 local function Build()

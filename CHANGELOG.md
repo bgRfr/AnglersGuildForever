@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3-beta3 - 2026-11-29
+
+- Tutoriel : "Ne plus afficher au démarrage" est **définitif**, il ne revient jamais tout seul, même quand il
+  change (Options → Général → Revoir le tutoriel, ou /os tuto).
+
 ## 1.3-beta2 - 2026-11-29
 
 - **Nouvelles images de fond** (créées par bgR) à la place de l'ancien pêcheur : journal, options et recherche
@@ -8,7 +13,7 @@
   l'image affichée** (le mot "aléatoire" est barré), nouveau clic droit pour la laisser changer. La fiche d'un
   spot garde ses images par onglet.
 - **Choix de la langue dans le tutoriel** : drapeaux English / Français en haut de la première page (rechargement
-  de l'interface). Le tutoriel se réaffiche une fois pour le montrer.
+  de l'interface).
 - **Cercles orange placés au large** : le long d'une côte, au-delà de l'endroit où tombe le bouchon et sans toucher
   les bancs ; pour un lac pêché tout autour, au milieu. Les prises notent maintenant la position du bouchon ; pour
   les anciennes, le côté de l'eau est deviné grâce aux bancs voisins.
