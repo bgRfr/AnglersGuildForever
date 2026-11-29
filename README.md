@@ -7,13 +7,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.6.1** - par **bgR** - licence MIT
+Version **0.6.2** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.6.1)
+### Ce que fait l'addon (v0.6.2)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -90,11 +90,11 @@ emplacements de bancs connus, pour avoir une carte déjà remplie).
 ### Options
 
 Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre onglets :
-- **Général** : activer / désactiver l'addon, spots supprimés, fiabilité communautaire (bientôt), couleurs
+- **Général** : activer / désactiver l'addon, spots supprimés, seuil de fiabilité, langue, couleurs
 - **Carte** : affichage, icône du type, points sur les continents, taille, voile intérieur,
   position du bouton, opacité des spots hors recherche
 - **Minicarte** : affichage, taille, voile, bouton de la minicarte
-- **Données** : nombre de spots et de joueurs, import / export et sources importées (bientôt)
+- **Données** : nombre de spots et de joueurs, import / export et sources importées (renommables)
 
 ### En cas de problème
 
@@ -115,7 +115,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre ongl
 
 ## English
 
-### What it does (v0.6.1)
+### What it does (v0.6.2)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
@@ -146,7 +146,7 @@ Tick **"Load out of date AddOns"** if needed.
 ### Options
 
 Game Menu → Options → AddOns → **Angler's Guild** (or `/os`), with four tabs:
-General (enable, deleted spots, colours), Map, Minimap and Data (spot counter, import / export soon).
+General (enable, deleted spots, reliability threshold, language, colours), Map, Minimap and Data (spot counter, import / export soon).
 
 ---
 

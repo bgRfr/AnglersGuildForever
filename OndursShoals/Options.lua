@@ -207,10 +207,32 @@ local function BuildGeneral(p)
     local sl
     y, sl = Slider(p, L.OPT_RELIABILITY_THRESHOLD, x, y, 0.05, 0.8, 0.05,
         function(v) return ("%d %%"):format(math.floor(v * 100 + 0.5)) end,
-        function() return S().reliability.threshold end, function(v) S().reliability.threshold = v end)
-    sl:Disable()
-    sl.label:SetFontObject("GameFontDisable")
-    SoonTooltip(sl, L.SOON_RELIABLE)
+        function() return S().reliability.threshold end,
+        function(v) S().reliability.threshold = v; ns.Refresh() end)
+    sl:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.OPT_RELIABILITY_TT:format(S().reliability.minVotes), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    sl:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
+    -- language (needs a reload: every text is built when the interface loads)
+    y = y - 6
+    y = Header(p, L.OPT_LANGUAGE, x, y)
+    local LANGS = { "auto", "frFR", "enUS" }
+    local langBtn
+    local function LangLabel()
+        local v = S().language or "auto"
+        return L.OPT_LANGUAGE_BTN:format(L["LANG_" .. v] or v)
+    end
+    y, langBtn = Button(p, LangLabel(), x + 4, y, 220, function()
+        local cur, nextV = S().language or "auto", "auto"
+        for i, v in ipairs(LANGS) do if v == cur then nextV = LANGS[i % #LANGS + 1] end end
+        S().language = nextV
+        langBtn:SetText(LangLabel())
+        StaticPopup_Show("ONDURSSHOALS_RELOAD_LANG")
+    end)
+    table.insert(refreshers, function() langBtn:SetText(LangLabel()) end)
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)
@@ -447,12 +469,24 @@ local function BuildData(p)
             h:SetScript("OnLeave", function() GameTooltip:Hide() end)
         end
     end
-    local STATUS_ORDER = { fished = 1, manual = 2, unverified = 3, low = 4, deleted = 5 }
+    local STATUS_ORDER = { fished = 1, others = 2, manual = 3, unverified = 4, low = 5, deleted = 6 }
+    -- status shown in the list: like the map, plus "fished by N" (other players) in yellow
+    local function ListStatus(s)
+        local st = Data.Status(s)
+        if st ~= "deleted" and st ~= "fished" then
+            local n = Data.FishedBy(s)
+            if n > 0 then return "others", n end
+        end
+        return st, 0
+    end
     local function SortValue(s, key)
         if key == "zone" then return Data.ZoneName(s.m) end
         if key == "coord" then return s.x end
         if key == "type" then return s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"] end
-        if key == "status" then return STATUS_ORDER[Data.Status(s)] or 9 end
+        if key == "status" then
+            local st, n = ListStatus(s)
+            return (STATUS_ORDER[st] or 9) * 1000 - n
+        end
         if key == "rare" then return -(ns.Loot.Quality(ns.Loot.RarestOnSpot(s) or 0) or -1) end
         if key == "lure" then
             local l = ns.Loot.BestLureOnSpot(s)
@@ -578,7 +612,12 @@ local function BuildData(p)
                 r.cells[2]:SetText(Data.ZoneName(s.m))
                 r.cells[3]:SetText(("%.1f, %.1f"):format(s.x * 100, s.y * 100))
                 r.cells[4]:SetText(s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"])
-                r.cells[5]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
+                local lst, nby = ListStatus(s)
+                if lst == "others" then
+                    r.cells[5]:SetText("|cffffd633" .. L.SL_ST_others:format(nby) .. "|r")
+                else
+                    r.cells[5]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
+                end
                 r.cells[6]:SetText(rare and ns.Loot.ColoredName(rare) or "|cff888888—|r")
                 r:Show()
             else
@@ -635,6 +674,27 @@ local function BuildData(p)
         r.date:SetPoint("LEFT", 390, 0)
         r.spots = r:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         r.spots:SetPoint("LEFT", 470, 0)
+        -- rename: click on the name, or on the pencil
+        local function Hint(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(L.DATA_RENAME_TT, 1, 1, 1, true)
+            GameTooltip:Show()
+        end
+        r.nameBtn = CreateFrame("Button", nil, r)
+        r.nameBtn:SetPoint("TOPLEFT", r.name, "TOPLEFT", -2, 4)
+        r.nameBtn:SetPoint("BOTTOMRIGHT", r.name, "BOTTOMRIGHT", 2, -4)
+        r.nameBtn:SetHighlightTexture(ns.MEDIA .. "glow")
+        r.nameBtn:SetScript("OnEnter", Hint)
+        r.nameBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        r.ren = CreateFrame("Button", nil, r)
+        r.ren:SetSize(16, 16)
+        r.ren:SetPoint("LEFT", 516, 0)
+        local pt = r.ren:CreateTexture(nil, "ARTWORK")
+        pt:SetAllPoints()
+        pt:SetTexture("Interface\\Buttons\\UI-GuildButton-PublicNote-Up")
+        r.ren:SetHighlightTexture(ns.MEDIA .. "glow")
+        r.ren:SetScript("OnEnter", Hint)
+        r.ren:SetScript("OnLeave", function() GameTooltip:Hide() end)
         r.del = CreateFrame("Button", nil, r)
         r.del:SetSize(16, 16)
         r.del:SetPoint("LEFT", 540, 0)
@@ -658,6 +718,11 @@ local function BuildData(p)
             r.spots:SetText(src.count or 0)
             r.check:SetChecked(src.enabled ~= false)
             r.check:SetScript("OnClick", function(self) Data.SetSourceEnabled(src.id, self:GetChecked()) end)
+            local function Rename()
+                StaticPopup_Show("ONDURSSHOALS_RENAME_SOURCE", src.name or "?", nil, src.id)
+            end
+            r.nameBtn:SetScript("OnClick", Rename)
+            r.ren:SetScript("OnClick", Rename)
             r.del:SetScript("OnClick", function()
                 StaticPopup_Show("ONDURSSHOALS_DELETE_SOURCE", src.name or "?", nil, src.id)
             end)
@@ -666,6 +731,39 @@ local function BuildData(p)
         for i = #list + 1, #rows do rows[i]:Hide() end
     end)
 end
+
+local function PopupEdit(self) return self.editBox or self.EditBox or (self.GetEditBox and self:GetEditBox()) end
+StaticPopupDialogs["ONDURSSHOALS_RENAME_SOURCE"] = {
+    text = "Angler's Guild\n\n" .. L.DATA_RENAME,
+    button1 = ACCEPT or "OK",
+    button2 = CANCEL or "Cancel",
+    hasEditBox = true,
+    maxLetters = 40,
+    OnShow = function(self, id)
+        local eb = PopupEdit(self)
+        local src = ns.db.sources[id or self.data]
+        if eb then eb:SetText(src and src.name or ""); eb:HighlightText(); eb:SetFocus() end
+    end,
+    OnAccept = function(self, id)
+        local eb = PopupEdit(self)
+        if eb and Data.RenameSource(id or self.data, eb:GetText()) then RunRefreshers() end
+    end,
+    EditBoxOnEnterPressed = function(self)
+        local parent = self:GetParent()
+        if Data.RenameSource(parent.data, self:GetText()) then RunRefreshers() end
+        parent:Hide()
+    end,
+    EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+StaticPopupDialogs["ONDURSSHOALS_RELOAD_LANG"] = {
+    text = "Angler's Guild\n\n" .. L.OPT_LANGUAGE_RELOAD,
+    button1 = RELOADUI or "Reload",
+    button2 = LATER or "Later",
+    OnAccept = function() ReloadUI() end,
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
 
 StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"] = {
     text = "Angler's Guild\n\n" .. L.DATA_DELETE_CONFIRM,
@@ -846,4 +944,11 @@ end
 -- keep the panel in sync when settings change from elsewhere (buttons, menus, /os)
 ns.On("REFRESH", function()
     if panel:IsShown() then RunRefreshers() end
+end)
+
+-- texts of the popups, again once the chosen language is applied
+ns.On("DB_READY", function()
+    StaticPopupDialogs["ONDURSSHOALS_RENAME_SOURCE"].text = "Angler's Guild\n\n" .. L.DATA_RENAME
+    StaticPopupDialogs["ONDURSSHOALS_RELOAD_LANG"].text = "Angler's Guild\n\n" .. L.OPT_LANGUAGE_RELOAD
+    StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"].text = "Angler's Guild\n\n" .. L.DATA_DELETE_CONFIRM
 end)

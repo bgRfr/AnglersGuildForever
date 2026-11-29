@@ -605,4 +605,23 @@ SlashCmdList.ONDURSSHOALS("on")
 check(ns.IsEnabled(), "/os on")
 SlashCmdList.ONDURSSHOALS("stats")
 print("    " .. printed[#printed])
+-- 0.6.2: fished by N players, reliable-only search, source rename, language
+local fb = Data.Add(1446, 0.61, 0.61, "fish")
+fb.votesBy = { Alice = 2, Bob = 2, Carl = 1, Dan = -1 }
+check(Data.FishedBy(fb) == 2, "fished by 2 other players")
+fb.votesBy = { A = -1, B = -1, C = -1, D = -1, E = -1, F = 1 }
+ns.Share.RecomputeVotes(fb)
+check(Data.IsDoubtful(fb), "doubtful with 5 no / 1 yes")
+local res1 = #ns.Search.Run({ query = "", fams = { fish = true, debris = true, other = true } })
+local res2 = #ns.Search.Run({ query = "", fams = { fish = true, debris = true, other = true }, reliableOnly = true })
+check(res2 < res1, "reliable-only hides the doubtful spot (" .. res1 .. " -> " .. res2 .. ")")
+ns.db.sources.impTest = { id = "impTest", name = "Old", enabled = true }
+check(Data.RenameSource("impTest", "  Ma liste  ") and ns.db.sources.impTest.name == "Ma liste", "source renamed")
+check(not Data.RenameSource("impTest", "   "), "empty name refused")
+ns.db.sources.impTest = nil
+ns.ApplyLanguage("enUS")
+check(ns.L.SL_ST_others == "fished by %d", "language forced to English")
+ns.ApplyLanguage("frFR")
+check(ns.L.SL_ST_others == "pêché par %d", "language forced to French")
+ns.ApplyLanguage("auto")
 print("all tests passed")

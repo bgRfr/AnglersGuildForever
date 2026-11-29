@@ -275,6 +275,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
 | 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
+| 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, renommer une source, statut "pêché par N" |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -301,18 +302,23 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 
 ## 13. Tests en jeu à faire (inconnues techniques)
 
-- [ ] v0.1 : affichage des cercles avec l'addon **OpenMap** installé.
-- [ ] v0.1 : Maj + clic sur la carte (gauche et droit) ouvre bien le menu d'ajout.
 - [x] v0.1 : l'addon se charge, `/os` et les options fonctionnent, les cercles s'affichent sur la carte et la minicarte.
+- [x] v0.1 : affichage des cercles avec l'addon **OpenMap** installé.
 - [x] v0.1.1 : déplacement des boutons, fenêtre de recherche, halo / atténuation, onglets des options.
-- [ ] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, Maj + clic droit pour ajouter, Annuler / Rétablir.
-- [ ] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap) et sur une minicarte tournante.
-- [x] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, menu, Annuler.
-- [ ] v0.2a : la touche lance, pose l'appât, équipe la canne ; la fenêtre de choix d'appât.
-- [ ] v0.2a : la touche ramasse quand le bouchon bouge (ciblage doux) — point le plus incertain.
-- [ ] v0.2a : panneau (apparition, fermeture auto si pas d'eau, 3 min) et mode son (restauration).
-- [ ] v0.2b : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
-- [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?
+- [x] v0.1.2 : Maj + clic gauche et clic droit sur un cercle, menu, Maj + clic droit pour ajouter, Annuler / Rétablir.
+- [x] v0.1 : position des cercles sur une minicarte **carrée** (AggeMinimap).
+- [ ] v0.1 : position des cercles sur une minicarte **tournante**.
+- [x] v0.2a : la touche lance, pose l'appât, équipe la canne ; la fenêtre de choix d'appât.
+- [x] v0.2a : la touche ramasse quand le bouchon bouge (ciblage doux).
+- [x] v0.2a : panneau (apparition, fermeture auto, 3 min) et mode son "film" (restauration).
+- [x] v0.2b : GetLootSourceInfo donne le **bouchon** (objet 35591), pas le banc → plan B (survol / ciblage doux + proximité).
+- [x] v0.2 : le survol et le ciblage doux détectent les bancs.
+- [ ] v0.6 : partage en direct entre deux joueurs qui ont l'addon (canal caché, guilde, groupe).
+- [ ] v0.6 : export puis import d'une liste (texte copié-collé), source visible dans l'onglet Données.
+- [ ] v0.6.2 : choix de la langue (Automatique / Français / English) + rechargement.
+- [ ] v0.6.2 : curseur du seuil de fiabilité, filtre "Seulement les spots fiables" de la recherche.
+- [ ] v0.6.2 : renommer une source importée (clic sur le nom ou le crayon).
+- [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
 
 ## 13 bis. À faire (notés pendant les tests)
 

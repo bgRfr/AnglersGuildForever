@@ -187,6 +187,11 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         db.stats = db.stats or { casts = 0, zoneCasts = {} } -- casts counted since 0.3
         db.settings.panel.lines = CopyDefaults(ns.DEFAULTS.panel.lines, db.settings.panel.lines)
         ns.db = db
+        -- language chosen in the options ("auto" = game language), then the texts set at load time
+        if ns.ApplyLanguage then ns.ApplyLanguage(db.settings.language) end
+        BINDING_NAME_ONDURSSHOALS_UNDO = L.BIND_UNDO
+        BINDING_NAME_ONDURSSHOALS_REDO = L.BIND_REDO
+        BINDING_NAME_ONDURSSHOALS_SEARCH = L.BIND_SEARCH
         ns.Migrate(db)
         ns.Fire("DB_READY")
     elseif event == "PLAYER_LOGIN" then

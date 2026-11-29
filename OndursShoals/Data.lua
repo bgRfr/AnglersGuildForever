@@ -148,6 +148,15 @@ function Data.IsDoubtful(spot)
     return n >= r.minVotes and score < r.threshold
 end
 
+-- Number of OTHER players (sharing / imports) who said they fished this spot.
+function Data.FishedBy(spot)
+    local n = 0
+    for _, v in pairs(spot.votesBy or {}) do
+        if v == 2 then n = n + 1 end
+    end
+    return n
+end
+
 -- Status from the point of view of the current player.
 function Data.Status(spot)
     if spot.mine == "deleted" then return "deleted" end
@@ -183,6 +192,15 @@ end
 function Data.SetSourceEnabled(id, on)
     local s = ns.db.sources[id]
     if s then s.enabled = on and true or false; ns.Refresh() end
+end
+
+function Data.RenameSource(id, name)
+    local s = ns.db.sources[id]
+    name = name and name:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if not s or name == "" then return false end
+    s.name = name:sub(1, 40)
+    ns.Fire("SOURCE_RENAMED", id)
+    return true
 end
 
 -- Removes an imported source. My own spots and the spots I validated are kept.

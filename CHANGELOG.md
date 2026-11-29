@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.2 - 2026-11-29
+
+- **Choix de la langue** : Options → Général → Langue (Automatique / Français / English), avec rechargement.
+- **Fiabilité activée** : curseur du seuil (Options → Général) et case "Seulement les spots fiables" de la recherche
+  (vos propres spots validés restent toujours affichés).
+- **Renommer une source importée** : onglet Données, clic sur son nom ou sur le crayon.
+- Onglet Données, colonne Statut : nouveau statut **"pêché par N"** (jaune) quand d'autres joueurs l'ont pêché
+  et pas vous ; tri par statut puis par nombre de pêcheurs.
+
 ## 0.6.1 - 2026-11-29
 
 - **Nouveau nom : Angler's Guild** (fenêtres, panneau, options, menus, messages, liste des addons).

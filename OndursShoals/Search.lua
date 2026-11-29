@@ -36,13 +36,14 @@ local function HasAll(text, words)
 end
 Search.Words, Search.HasAll = Words, HasAll
 
--- crit = { query, fams = { fish = true, ... }, zone = mapID|nil, mineOnly, maxSkill }
+-- crit = { query, fams = { fish = true, ... }, zone = mapID|nil, mineOnly, reliableOnly, maxSkill }
 -- returns matched, % chance (search by loot), matching item
 function Search.Match(spot, crit)
     if not Data.IsVisible(spot) or spot.mine == "deleted" then return false end
     if not crit.fams[spot.fam or "other"] then return false end
     if crit.zone and spot.m ~= crit.zone then return false end
     if crit.mineOnly and not (spot.mine == "manual" or spot.mine == "fished") then return false end
+    if crit.reliableOnly and Data.IsDoubtful(spot) and not (spot.mine == "manual" or spot.mine == "fished") then return false end
     local words = Words(crit.query)
     if #words == 0 then return true end
     local fam = spot.fam or "other"
@@ -403,13 +404,17 @@ local function BuildWindow()
         RefreshResults()
     end)
     mine:SetPoint("TOPLEFT", 14, -152)
-    local reliable = SmallCheck(win, L.SEARCH_RELIABLE)
+    local reliable = SmallCheck(win, L.SEARCH_RELIABLE, function(self)
+        crit.reliableOnly = self:GetChecked() and true or false
+        RefreshResults()
+    end)
     reliable:SetPoint("LEFT", mine.label, "RIGHT", 18, 0)
-    reliable:Disable()
-    reliable.label:SetFontObject("GameFontDisable")
-    reliable:SetMotionScriptsWhileDisabled(true)
-    reliable.soonText = L.SOON_RELIABLE
-    SoonTooltip(reliable)
+    reliable:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.SEARCH_RELIABLE_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    reliable:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- results header
     local line = win:CreateTexture(nil, "ARTWORK")

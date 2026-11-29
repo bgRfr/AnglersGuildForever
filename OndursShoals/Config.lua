@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.6.1"
+ns.VERSION = "0.6.2"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -29,6 +29,7 @@ ns.DEFAULT_COLORS = {
 ns.DEFAULTS = {
     enabled = true,
     debug = false,
+    language = "auto",      -- "auto" (game language) | "frFR" | "enUS"
     worldmap = {
         show = true,
         size = 22,          -- circle size in pixels at the default zoom
