@@ -385,6 +385,7 @@ local function LogCatch()
                 sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
                 pn = pool and pool.name or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
                 ly = ns.Layer and ns.Layer.current or nil,
+                who = ns.PlayerName(), -- my catches: no "src" (catches shared by other players will have one)
             })
         end
     end

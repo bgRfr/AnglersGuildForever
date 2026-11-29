@@ -265,6 +265,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
 | 0.5.1 | Quota remis à zéro avec la session, lettres de couche A→Z puis A, fiche collée au journal |
 | 0.5.0 | Couche lue (lettre sous le bouton Couche), sessions : 5 min sans pêcher / connexion / bouton, journal des sessions par zone puis spot. Chronos et réapparitions reportés |
 | 0.4.6 | Logo A, bouton "Couche" via LayerSwap (licence ARR : pas de copie, appel de ses fonctions publiques LayerSwap_SwapKey / LayerSwap_PanelKey), bouton suivi plus large |

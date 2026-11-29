@@ -45,6 +45,8 @@ local function Match(c, filter)
     if not InBrackets(c.sk, filter.brackets) then return false end
     if filter.lure == "with" and not c.lu then return false end
     if filter.lure == "without" and c.lu then return false end
+    -- "My fishing": only the catches made by this player (on any of his characters), not shared ones
+    if filter.mine and c.src then return false end
     return true
 end
 

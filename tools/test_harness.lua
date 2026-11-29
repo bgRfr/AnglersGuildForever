@@ -398,6 +398,11 @@ local items2 = Lo.Items({ scope = "spot", spot = sp, fam = "fish" })
 check(items2[1].lure == 6530 and items2[1].skMin == 260, "lure and skill per item")
 check(Lo.BestLureOnSpot(sp) ~= nil or Lo.RarestOnSpot(sp) ~= nil, "best lure on spot")
 check(Lo.FamiliesWithData() == 2, "families with data")
+table.insert(ns.db.catches, { t = 7, i = 500, n = 1, sp = sp.id, pn = sp.tname, f = "fish", src = "bob" })
+local _, tAll = Lo.Items({ scope = "spot", spot = sp, fam = "fish" })
+local _, tMine = Lo.Items({ scope = "spot", spot = sp, fam = "fish", mine = true })
+check(tAll == 4 and tMine == 3, "'My fishing' hides the catches shared by others")
+table.remove(ns.db.catches)
 
 -- quota follows when the pool lasts longer than expected
 check(D.ExpectedFor({ name = "X", catches = 17 }) == 17, "17 catches -> 17 / 17")

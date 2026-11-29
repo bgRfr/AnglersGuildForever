@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 - 2026-11-29
+
+- **Fiche du butin** : case **"Ma pêche"** à droite de "Vue simple" : seulement le butin pêché par vous
+  (tous vos personnages). Décochée : le butin de tout le monde (quand le partage entre joueurs arrivera).
+  Chaque prise enregistre maintenant le personnage qui l'a faite.
+- (inclut la 0.5.1 : Quota remis à zéro avec la session, lettres de couche A→Z puis A, fiche collée au journal)
+
 ## 0.5.1 - 2026-11-29
 
 - **Nouvelle session** (↺) : le **Quota** repart aussi à zéro.

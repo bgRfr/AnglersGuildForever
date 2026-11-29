@@ -40,7 +40,7 @@ local function Filter()
     if state.lureWith and not state.lureWithout then lure = "with" end
     if state.lureWithout and not state.lureWith then lure = "without" end
     return { scope = state.scope, spot = state.spot, fam = state.fam,
-             brackets = (not all) and state.brackets or nil, lure = lure }
+             brackets = (not all) and state.brackets or nil, lure = lure, mine = state.mine }
 end
 
 local function CreateRow(i)
@@ -209,6 +209,16 @@ local function Build()
     win.scopeType:SetPoint("LEFT", win.scopeSpot.label, "RIGHT", 12, 0)
     win.simple = SmallCheck(win, L.SHEET_SIMPLE, function(self) state.simple = self:GetChecked() and true or false; Refresh() end)
     win.simple:SetPoint("LEFT", win.scopeType.label, "RIGHT", 16, 0)
+    -- "My fishing": only my own catches (others' catches will come with the sharing)
+    win.mine = SmallCheck(win, L.SHEET_MINE, function(self) state.mine = self:GetChecked() and true or false; Refresh() end)
+    win.mine:SetPoint("LEFT", win.simple.label, "RIGHT", 16, 0)
+    win.mine:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L.SHEET_MINE, 1, 1, 1)
+        GameTooltip:AddLine(L.SHEET_MINE_TT, 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    win.mine:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local line = win:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35)
@@ -284,6 +294,7 @@ Refresh = function()
     win.scopeSpot:SetChecked(state.scope == "spot")
     win.scopeType:SetChecked(state.scope == "type")
     win.simple:SetChecked(state.simple)
+    win.mine:SetChecked(state.mine)
 
     local items, total, avgSkill, lurePct = Loot.Items(Filter())
     local families = Loot.ItemFamilies()
