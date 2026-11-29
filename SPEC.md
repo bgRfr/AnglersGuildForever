@@ -346,6 +346,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       en anglais ou en français : à choisir avec bgR pour la prochaine version. Garder le dossier et les données
       (OndursShoalsDB) pour ne rien perdre : seul le nom affiché change.
 
+- [ ] (idée de bgR, à discuter ensemble avant de faire) **Journal → onglet "Argent"** : ce qu'une session de pêche
+      peut rapporter. Sessions bien regroupées, heure et durée de pêche, butin, valeur au **marchand** (prix de vente
+      du jeu, connu de l'addon) et à l'**hôtel des ventes** (seulement via un addon d'enchères installé, comme
+      Auctionator ou TSM, ou un relevé fait à l'HV) ; or par heure, meilleurs spots / zones pour l'or.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```
