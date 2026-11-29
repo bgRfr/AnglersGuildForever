@@ -3,7 +3,7 @@
 ## 1.2-beta3 (en préparation)
 
 - Journal → détail d'une session : **plus gros et plus lisible** : nom de la zone en grand, bancs en texte normal,
-  et **une ligne par butin** avec une grande icône, son nom et son nombre ("x4") ; survol = info-bulle de l'objet.
+  et le butin avec une **grande icône**, son nom et son nombre ("x4"), **2 par ligne** ; survol = info-bulle de l'objet.
 
 ## 1.2-beta2 - 2026-11-29
 

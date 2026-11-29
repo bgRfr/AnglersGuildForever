@@ -407,9 +407,9 @@ local function DetailLines(catches)
             local items = {}
             for id, n in pairs(sp.items) do table.insert(items, { id = id, n = n }) end
             table.sort(items, function(a, b) return a.n > b.n end)
-            -- 1.2: one line per loot, big icon, name and number (easier to read)
-            for _, it in ipairs(items) do
-                table.insert(lines, { kind = "item", id = it.id, n = it.n, text = Loot.ColoredName(it.id) })
+            -- 1.2: big icon, name and number, two loots per line (easier to read)
+            for k = 1, #items, 2 do
+                table.insert(lines, { kind = "item", a = items[k], b = items[k + 1] })
             end
         end
     end
@@ -455,15 +455,35 @@ local function BuildPast(p)
         local hl = r:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
         hl:SetColorTexture(0.35, 0.75, 1, 0.10)
-        r.icon = r:CreateTexture(nil, "ARTWORK")
-        r.icon:SetSize(20, 20)
-        r.icon:SetPoint("LEFT", 44, 0)
         r.text = Label(r, "", "GameFontHighlight")
         r.text:SetPoint("LEFT", 4, 0)
         r.text:SetWidth(W - 210)
         r.text:SetWordWrap(false)
-        r.count = Label(r, "", "GameFontNormal")
-        r.count:SetPoint("LEFT", 330, 0)
+        -- two loots per line: icon, name, number; each one with its own tooltip
+        r.cells = {}
+        for k, x in ipairs({ 40, 320 }) do
+            local c = CreateFrame("Frame", nil, r)
+            c:SetSize(270, 24)
+            c:SetPoint("LEFT", x, 0)
+            c.icon = c:CreateTexture(nil, "ARTWORK")
+            c.icon:SetSize(20, 20)
+            c.icon:SetPoint("LEFT", 0, 0)
+            c.name = Label(c, "", "GameFontHighlight")
+            c.name:SetPoint("LEFT", 26, 0)
+            c.name:SetWidth(200)
+            c.name:SetWordWrap(false)
+            c.count = Label(c, "", "GameFontNormal")
+            c.count:SetPoint("LEFT", 230, 0)
+            c:EnableMouse(true)
+            c:SetScript("OnEnter", function(self)
+                if not self.id then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetItemByID(self.id)
+                GameTooltip:Show()
+            end)
+            c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            r.cells[k] = c
+        end
         r:SetScript("OnClick", function(self)
             -- the spot sheet, docked to the right of the journal, both centred
             if self.line and self.line.spot then ns.SpotSheet.Toggle(self.line.spot, win, true) end
@@ -476,7 +496,8 @@ local function BuildPast(p)
                 ns.Look.TooltipLines(GameTooltip, line.spot, false)
                 GameTooltip:AddLine(L.J_SPOT_CLICK, 0.4, 0.8, 1)
             elseif line.kind == "item" then
-                GameTooltip:SetItemByID(line.id)
+                GameTooltip:Hide()
+                return
             else
                 GameTooltip:AddLine(line.text)
             end
@@ -524,16 +545,22 @@ local function RefreshPast(p)
             if line then
                 r.text:ClearAllPoints()
                 if line.kind == "item" then
-                    r.icon:SetTexture(F.ItemIcon(line.id))
-                    r.icon:Show()
-                    r.text:SetFontObject("GameFontHighlight")
-                    r.text:SetPoint("LEFT", 70, 0)
-                    r.text:SetWidth(250)
-                    r.text:SetText(line.text)
-                    r.count:SetText("x" .. line.n)
+                    r.text:SetText("")
+                    for k, it in ipairs({ line.a, line.b or false }) do
+                        local c = r.cells[k]
+                        if it then
+                            c.id = it.id
+                            c.icon:SetTexture(F.ItemIcon(it.id))
+                            c.name:SetText(Loot.ColoredName(it.id))
+                            c.count:SetText("x" .. it.n)
+                            c:Show()
+                        else
+                            c.id = nil
+                            c:Hide()
+                        end
+                    end
                 else
-                    r.icon:Hide()
-                    r.count:SetText("")
+                    for _, c in ipairs(r.cells) do c.id = nil; c:Hide() end
                     r.text:SetFontObject(line.kind == "zone" and "GameFontNormalLarge" or "GameFontHighlight")
                     r.text:SetPoint("LEFT", 4, 0)
                     r.text:SetWidth(W - 210)
