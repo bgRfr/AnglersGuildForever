@@ -361,7 +361,9 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
         en pause si le joueur fait sa propre recherche ; prix le plus bas + date. **Partagé** entre joueurs du
         même royaume et de la même faction (le plus récent gagne). Couleur selon l'âge (vert récent, orange
         vieux de plusieurs jours, gris "?" inconnu) ; l'info-bulle dit qui l'a relevé et quand, ou comment l'obtenir.
-      - À vérifier d'abord en jeu : l'API d'HV disponible sur Forever (commande donnée à bgR).
+      - API d'HV de Forever vérifiée par bgR : **moderne** (C_AuctionHouse ; pas de QueryAuctionItems).
+        Relevé : C_AuctionHouse.SendSearchQuery par objet (ItemKey), en attendant les événements de résultats
+        (COMMODITY_SEARCH_RESULTS_UPDATED / ITEM_SEARCH_RESULTS_UPDATED), au rythme permis.
       - Ensuite : or par heure, meilleurs spots / zones pour l'or.
 
 - [ ] (idée de bgR, à discuter ensemble avant de faire) **Cercles orange "eau libre"** : les prises faites hors
