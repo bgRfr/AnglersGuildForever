@@ -354,6 +354,24 @@ function Sheet.RestoreHost()
     end)
 end
 
+-- Same spot clicked again: the sheet closes; otherwise it opens (lists, map circles)
+function Sheet.IsShownFor(spot)
+    return win ~= nil and win:IsShown() and state.spot ~= nil and spot ~= nil and state.spot.id == spot.id
+end
+
+function Sheet.Toggle(spot, dockTo, recenter)
+    if Sheet.IsShownFor(spot) then
+        win:Hide()
+        return false
+    end
+    Sheet.Open(spot, dockTo, recenter)
+    return true
+end
+
+function Sheet.Hide()
+    if win then win:Hide() end
+end
+
 -- dockTo: a window to stick to (its right side), e.g. the search window
 -- dockTo: a window to stick to (its right side), e.g. the search window or the options.
 -- recenter: dockTo is one of our windows -> move it so that both windows are centred together.

@@ -106,6 +106,12 @@ local enUS = {
     OPT_SEEN_CREATE = "Also create new circles from a distance (approximate position)",
     PANEL_LEFT = "~%d left",
     M_LOOT = "See the loot of this spot",
+    -- 0.5.3
+    J_POP_TITLE = "fished on %s",
+    J_POP_CLICK_ON = "Click: its loot sheet + a pin on the map",
+    J_POP_CLICK_OFF = "Click again: remove the pin and close the sheet",
+    J_POP_WATER_TT = "Fished in open water (no pool): no spot to show.",
+    J_ITEM_TT = "Click: where was it fished? · Shift + click: link in the chat",
     -- 0.5
     MSG_SESSION_IDLE = "5 min without fishing: new fishing session (the previous one is in the journal).",
     LAYER_TT = "Your layer: %s (game number %s)",
@@ -439,6 +445,12 @@ local frFR = {
     OPT_SEEN_CREATE = "Créer aussi de nouveaux cercles de loin (position approximative)",
     PANEL_LEFT = "reste ~%d",
     M_LOOT = "Voir le butin de ce spot",
+    -- 0.5.3
+    J_POP_TITLE = "pêché sur %s",
+    J_POP_CLICK_ON = "Clic : sa fiche de butin + une épingle sur la carte",
+    J_POP_CLICK_OFF = "Recliquer : retirer l'épingle et fermer la fiche",
+    J_POP_WATER_TT = "Pêché en eau libre (pas de banc) : pas de spot à montrer.",
+    J_ITEM_TT = "Clic : où a-t-il été pêché ? · Maj + clic : lien dans le chat",
     -- 0.5
     MSG_SESSION_IDLE = "5 min sans pêcher : nouvelle session de pêche (la précédente est dans le journal).",
     LAYER_TT = "Votre couche : %s (numéro du jeu %s)",

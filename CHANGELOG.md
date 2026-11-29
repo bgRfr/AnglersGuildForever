@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3 - 2026-11-29
+
+- **Recliquer sur un spot referme sa fiche**, partout (journal, recherche, liste des spots, cercles de la carte).
+- **Journal → "D'où vient ce butin ?"** : clic sur un objet ("Cette session", "Depuis toujours", "Sessions")
+  = petite fenêtre des spots où il a été pêché (zone, coordonnées, type, nombre, %, eau libre en dernier).
+  Clic sur un spot = sa fiche + une épingle sur la carte ; recliquer = épingle retirée et fiche fermée.
+
 ## 0.5.2 - 2026-11-29
 
 - **Fiche du butin** : case **"Ma pêche"** à droite de "Vue simple" : seulement le butin pêché par vous

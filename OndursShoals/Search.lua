@@ -199,11 +199,11 @@ local function CreateRow(i)
         local r = results[row.index]
         if not r then return end
         if btn == "RightButton" then
-            ns.SpotSheet.Open(r.spot, win, true)
+            ns.SpotSheet.Toggle(r.spot, win, true)
         else
             Search.Apply(r.zone, { [r.spot.id] = true })
             OpenMapOn(r.spot.m)
-            ns.SpotSheet.Open(r.spot, win, true) -- its loot, docked to the right, both centred
+            ns.SpotSheet.Toggle(r.spot, win, true) -- its loot, docked to the right, both centred
         end
     end)
     row:SetScript("OnEnter", function(self)

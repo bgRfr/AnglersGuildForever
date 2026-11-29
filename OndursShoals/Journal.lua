@@ -84,13 +84,17 @@ local function ItemList(parent, x, y, width, n, nameWidth)
             if not self.itemID then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetItemByID(self.itemID)
+            GameTooltip:AddLine(L.J_ITEM_TT, 0.4, 0.8, 1, true)
             GameTooltip:Show()
         end)
         r:SetScript("OnLeave", function() GameTooltip:Hide() end)
         r:SetScript("OnClick", function(self)
-            if self.itemID and IsShiftKeyDown() then
+            if not self.itemID then return end
+            if IsShiftKeyDown() then
                 local link = Loot.Link(self.itemID)
                 if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+            else
+                J.ShowItemSpots(self.itemID) -- where was it fished?
             end
         end)
         list.rows[i] = r
@@ -157,6 +161,116 @@ local function TableRows(parent, y, cols, n, onClick)
         t.rows[i] = r
     end
     return t
+end
+
+---------------------------------------------------------------------------
+-- "Where was it fished?": small window over the journal, one line per spot
+-- click = the spot sheet + a pin on the map; click again = pin removed, sheet closed
+---------------------------------------------------------------------------
+local itemPop
+local GLYPH_POP = { fish = "glyph_fish", debris = "glyph_debris", other = "glyph_other" }
+
+local function BuildItemPop()
+    itemPop = CreateFrame("Frame", nil, win, "BackdropTemplate")
+    itemPop:SetSize(400, 60)
+    itemPop:SetPoint("TOPRIGHT", win, "TOPRIGHT", -14, -50)
+    itemPop:SetFrameLevel((win:GetFrameLevel() or 0) + 30)
+    itemPop:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    itemPop:SetBackdropColor(0.04, 0.05, 0.07, 0.97)
+    itemPop:SetBackdropBorderColor(1, 0.82, 0.2, 0.7)
+    itemPop:EnableMouse(true)
+    itemPop.title = Label(itemPop, "", "GameFontNormal")
+    itemPop.title:SetPoint("TOPLEFT", 10, -10)
+    itemPop.title:SetWidth(350)
+    itemPop.title:SetWordWrap(false)
+    local close = CreateFrame("Button", nil, itemPop, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", 2, 2)
+    itemPop.rows = {}
+    for i = 1, 12 do
+        local r = CreateFrame("Button", nil, itemPop)
+        r:SetSize(380, 20)
+        r:SetPoint("TOPLEFT", 10, -32 - (i - 1) * 21)
+        local hl = r:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(0.35, 0.75, 1, 0.12)
+        r.mark = r:CreateTexture(nil, "BACKGROUND")
+        r.mark:SetAllPoints()
+        r.mark:SetColorTexture(1, 0.82, 0.2, 0.12)
+        r.text = Label(r, "", "GameFontHighlightSmall")
+        r.text:SetPoint("LEFT", 2, 0)
+        r.text:SetWidth(280)
+        r.text:SetWordWrap(false)
+        r.count = Label(r, "", "GameFontHighlightSmall")
+        r.count:SetPoint("RIGHT", -4, 0)
+        r:SetScript("OnClick", function(self)
+            local spot = self.entry and self.entry.spot
+            if not spot then return end
+            if ns.Travel.IsTracking(spot) and ns.SpotSheet.IsShownFor(spot) then
+                ns.Travel.Stop()
+                ns.SpotSheet.Hide()
+            else
+                ns.SpotSheet.Open(spot, win, true)
+                ns.Travel.GoTo(spot)
+            end
+            J.RefreshItemPop()
+        end)
+        r:SetScript("OnEnter", function(self)
+            local e = self.entry
+            if not e then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            if e.spot then
+                ns.Look.TooltipLines(GameTooltip, e.spot, false)
+                GameTooltip:AddLine(ns.Travel.IsTracking(e.spot) and L.J_POP_CLICK_OFF or L.J_POP_CLICK_ON, 0.4, 0.8, 1, true)
+            else
+                GameTooltip:AddLine(L.J_POP_WATER_TT, 1, 1, 1, true)
+            end
+            GameTooltip:Show()
+        end)
+        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        itemPop.rows[i] = r
+    end
+end
+
+function J.RefreshItemPop()
+    if not (itemPop and itemPop:IsShown() and itemPop.itemID) then return end
+    local list = Loot.ItemSpots(itemPop.itemID)
+    local nSpots = 0
+    for _, e in ipairs(list) do if e.spot then nSpots = nSpots + 1 end end
+    itemPop.title:SetText(("|T%s:14:14:0:0|t %s  |cff9aa4ae%s|r"):format(F.ItemIcon(itemPop.itemID),
+        Loot.ColoredName(itemPop.itemID), L.J_POP_TITLE:format(ns.Plural(nSpots, "N_SPOT", "N_SPOTS"))))
+    local shown = 0
+    for i, r in ipairs(itemPop.rows) do
+        local e = list[i]
+        r.entry = e
+        if e then
+            shown = i
+            if e.spot then
+                local icon = ("|T%s%s:12:12:0:0:32:32:0:32:0:32:120:200:255|t"):format(ns.MEDIA, GLYPH_POP[e.spot.fam] or GLYPH_POP.other)
+                r.text:SetText(("%s %s |cff9aa4ae%.1f, %.1f|r  %s"):format(icon, Data.ZoneName(e.spot.m), e.spot.x * 100, e.spot.y * 100,
+                    e.spot.tname or L["FAM_" .. (e.spot.fam or "fish") .. "_LONG"]))
+                local pct = e.total and e.total > 0 and math.floor(e.n / e.total * 100 + 0.5) or nil
+                r.count:SetText(ns.Plural(e.n, "N_CATCH", "N_CATCHES") .. (pct and (" · " .. pct .. " %") or ""))
+                r.mark:SetShown(ns.Travel.IsTracking(e.spot))
+            else
+                r.text:SetText(("|cff9aa4ae~ %s — %s|r"):format(e.m and Data.ZoneName(e.m) or "?", L.J_OPEN_WATER))
+                r.count:SetText(ns.Plural(e.n, "N_CATCH", "N_CATCHES"))
+                r.mark:Hide()
+            end
+            r:Show()
+        else
+            r:Hide()
+        end
+    end
+    itemPop:SetHeight(40 + math.max(1, shown) * 21)
+end
+
+function J.ShowItemSpots(itemID)
+    if not win then return end
+    if not itemPop then BuildItemPop() end
+    if itemPop:IsShown() and itemPop.itemID == itemID then itemPop:Hide() return end -- same item: close
+    itemPop.itemID = itemID
+    itemPop:Show()
+    J.RefreshItemPop()
 end
 
 ---------------------------------------------------------------------------
@@ -342,7 +456,7 @@ local function BuildPast(p)
         r.text:SetWordWrap(false)
         r:SetScript("OnClick", function(self)
             -- the spot sheet, docked to the right of the journal, both centred
-            if self.line and self.line.spot then ns.SpotSheet.Open(self.line.spot, win, true) end
+            if self.line and self.line.spot then ns.SpotSheet.Toggle(self.line.spot, win, true) end
         end)
         r:SetScript("OnEnter", function(self)
             local line = self.line
@@ -598,4 +712,5 @@ function J.Toggle()
 end
 
 ns.On("FISHING_UPDATE", J.Refresh)
+ns.On("TRAVEL_CHANGED", function() J.RefreshItemPop() end)
 ns.On("REFRESH", J.Refresh)

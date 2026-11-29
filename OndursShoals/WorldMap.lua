@@ -174,7 +174,7 @@ function Pin:HandleClick(button)
     elseif button == "LeftButton" and self.mode == "dot" then
         self:GetMap():SetMapID(self.spot.m)
     elseif button == "LeftButton" then
-        ns.SpotSheet.Open(self.spot)
+        ns.SpotSheet.Toggle(self.spot)
     end
 end
 function Pin:OnMouseUp(button, upInside)

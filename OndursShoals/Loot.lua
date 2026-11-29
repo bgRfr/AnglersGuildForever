@@ -173,6 +173,31 @@ function Loot.BestLureOnSpot(spot)
     return best
 end
 
+-- Where was an item fished? { { spot = spot|nil, m = mapID, n = count, total = catches on that spot }, ... }
+function Loot.ItemSpots(itemID)
+    local by, order = {}, {}
+    local totals = {}
+    for _, c in ipairs(Catches()) do
+        if c.sp then totals[c.sp] = (totals[c.sp] or 0) + 1 end
+        if c.i == itemID then
+            local key = c.sp or ("water:" .. tostring(c.m))
+            local e = by[key]
+            if not e then
+                e = { spot = c.sp and ns.db.spots[c.sp] or nil, m = c.m, n = 0 }
+                by[key] = e
+                table.insert(order, e)
+            end
+            e.n = e.n + (c.n or 1)
+        end
+    end
+    for _, e in ipairs(order) do e.total = e.spot and totals[e.spot.id] or nil end
+    table.sort(order, function(a, b)
+        if (a.spot ~= nil) ~= (b.spot ~= nil) then return a.spot ~= nil end -- spots first, open water last
+        return a.n > b.n
+    end)
+    return order
+end
+
 -- Catches of the current session (since its start)
 function Loot.SessionCatches()
     local first = F.session.first

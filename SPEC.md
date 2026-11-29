@@ -265,6 +265,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
 | 0.5.1 | Quota remis à zéro avec la session, lettres de couche A→Z puis A, fiche collée au journal |
 | 0.5.0 | Couche lue (lettre sous le bouton Couche), sessions : 5 min sans pêcher / connexion / bouton, journal des sessions par zone puis spot. Chronos et réapparitions reportés |
@@ -307,15 +308,15 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (ou réduire le texte).
 - [x] (0.4.6, logo A) Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
       (idées, style, couleurs).
-- [ ] Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
+- [ ] (avant la publication) Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
       cette fenêtre". Contenu à définir avec bgR : en reparler ensemble avant de le faire.
 - [~] (0.4.6 : bouton "Couche" qui passe par LayerSwap s'il est installé ; détection de la couche à faire en 0.5)
       Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)
       avec la 0.5 (couches) : en reparler ensemble (fonctionnement, ce qui est permis par Blizzard).
 
-- [ ] Fiche du spot : recliquer sur le même spot doit **refermer** la fiche — **partout** (journal, recherche,
+- [x] (0.5.3) Fiche du spot : recliquer sur le même spot doit **refermer** la fiche — **partout** (journal, recherche,
       liste des spots de l'onglet Données).
-- [ ] Journal → "Depuis toujours" : clic sur un objet pêché = petite fenêtre avec les spots où il a été pêché
+- [x] (0.5.3) Journal → "Depuis toujours" : clic sur un objet pêché = petite fenêtre avec les spots où il a été pêché
       (zone, coordonnées, type, nombre, %) ; clic sur un spot = sa fiche + épingle sur la carte ;
       recliquer = retire l'épingle (et referme la fiche).
 
