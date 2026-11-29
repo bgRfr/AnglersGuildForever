@@ -764,7 +764,18 @@ local frFR = {
     DATA_DELETE_CONFIRM = "Supprimer la source « %s » ?\nVos propres spots et ceux que vous avez validés sont conservés.",
 }
 
-for k, v in pairs(enUS) do L[k] = v end
-if GetLocale() == "frFR" then
-    for k, v in pairs(frFR) do L[k] = v end
+ns.LOCALE_TABLES = { enUS = enUS, frFR = frFR }
+
+-- lang: "auto" (game language), "frFR" or "enUS". Re-applied once the saved settings are known.
+function ns.ApplyLanguage(lang)
+    if lang ~= "frFR" and lang ~= "enUS" then lang = (GetLocale() == "frFR") and "frFR" or "enUS" end
+    for k in pairs(L) do L[k] = nil end
+    for k, v in pairs(enUS) do L[k] = v end
+    if lang == "frFR" then
+        for k, v in pairs(frFR) do L[k] = v end
+    end
+    ns.LANG = lang
+    return lang
 end
+
+ns.ApplyLanguage("auto")
