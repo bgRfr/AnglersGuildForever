@@ -351,6 +351,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       peut rapporter. Sessions bien regroupées, heure et durée de pêche, butin, valeur au **marchand** (prix de vente
       du jeu, connu de l'addon) et à l'**hôtel des ventes** (seulement via un addon d'enchères installé, comme
       Auctionator ou TSM, ou un relevé fait à l'HV) ; or par heure, meilleurs spots / zones pour l'or.
+      Précisé par bgR : un **calculateur** avec une case à cocher par butin et une quantité à vendre
+      (ex. 3 sur 4 à l'HV, le reste au marchand), pour estimer ce que rapporterait la vente.
+      Faisable : prix marchand donné par le jeu ; prix HV relevé par l'addon quand la fenêtre de l'HV est ouverte
+      (bouton "relever les prix de mes poissons"), daté, ou lu dans Auctionator s'il est installé.
+      Commission de l'HV (5 %) déduite.
 
 - [ ] (idée de bgR, à discuter ensemble avant de faire) **Cercles orange "eau libre"** : les prises faites hors
       des bancs regroupées par secteur (cercle orange d'environ 100 à 150 m de rayon pour commencer), avec leur
