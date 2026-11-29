@@ -5,7 +5,7 @@ local ADDON, ns = ...
 
 ns.VERSION = "0.6.2"
 ns.DB_VERSION = 2
-ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
+ns.MEDIA = "Interface\\AddOns\\AnglersGuild\\Media\\"
 
 ns.FAMILIES = { "fish", "debris", "other" }
 -- small red cross usable inside texts

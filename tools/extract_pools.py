@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds OndursShoals_Data/PoolData.lua from the VMaNGOS database migrations.
+"""Builds AnglersGuild_Data/PoolData.lua from the VMaNGOS database migrations.
 
 Usage:
   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/vmangos/core vmangos-core
@@ -66,7 +66,7 @@ def main(core):
     for s in sorted(spawns.values(), key=lambda s: (s["map"], s["x"], s["y"])):
         out.append("        { %d, %.1f, %.1f, %s }," % (s["map"], s["x"], s["y"], ", ".join(map(str, sorted(s["e"])))))
     out += ["    },", "}"]
-    dest = os.path.join(os.path.dirname(__file__), "..", "OndursShoals_Data", "PoolData.lua")
+    dest = os.path.join(os.path.dirname(__file__), "..", "AnglersGuild_Data", "PoolData.lua")
     open(dest, "w").write("\n".join(out) + "\n")
     print(len(spawns), "spawn points,", len(used), "pool types ->", dest)
 

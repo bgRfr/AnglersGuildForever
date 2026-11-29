@@ -6,7 +6,7 @@
 ## Version: 1
 ## X-License: GPL-2.0 (data from VMaNGOS)
 ## Category: Map
-## Dependencies: OndursShoals
-## IconTexture: Interface\AddOns\OndursShoals\Media\logo
+## Dependencies: AnglersGuild
+## IconTexture: Interface\AddOns\AnglersGuild\Media\logo
 
 PoolData.lua

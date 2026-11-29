@@ -175,6 +175,9 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
+        -- 0.6.2: the folder became "AnglersGuild": the saved file of the old "OndursShoals" folder is not read
+        -- any more. Empty data -> tell how to get it back (once).
+        if OndursShoalsDB == nil then ns.freshDB = true end
         OndursShoalsDB = OndursShoalsDB or {}
         local db = OndursShoalsDB
         db.dbVersion = db.dbVersion or 1
@@ -198,5 +201,6 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         ns.Fire("LOGIN")
         ns.Print(L.MSG_LOADED, ns.VERSION)
         if not ns.IsEnabled() then ns.Print(L.MSG_OFF) end
+        if ns.freshDB then ns.Print(L.MSG_OLD_DATA) end
     end
 end)

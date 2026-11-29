@@ -2,6 +2,10 @@
 
 ## 0.6.2 - 2026-11-29
 
+- **Dossiers renommés** : `AnglersGuild` et `AnglersGuild_Data` (au lieu de `OndursShoals...`).
+  Supprimez les anciens dossiers. Pour garder vos données : jeu fermé, dans `WTF\Account\<compte>\SavedVariables`,
+  copiez `OndursShoals.lua` sous le nom `AnglersGuild.lua` (l'addon le rappelle en jeu si ses données sont vides).
+  Le partage reste compatible avec les versions précédentes.
 - **Choix de la langue** : Options → Général → Langue (Automatique / Français / English), avec rechargement.
 - **Fiabilité activée** : curseur du seuil (Options → Général) et case "Seulement les spots fiables" de la recherche
   (vos propres spots validés restent toujours affichés).
