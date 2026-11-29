@@ -393,6 +393,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       groupe celui qui demande ; on rejoint sa couche, puis on quitte le groupe). Il ne marcherait qu'entre
       joueurs d'Angler's Guild (pas avec ceux de LayerSwap). LayerSwap reste utilisé s'il est installé.
 
+- [ ] (idée de bgR, à discuter) **Contenu des coffres pêchés** (Malle étanche, coffres...) : le jeu ne donne pas
+      leur contenu d'avance, mais l'addon peut l'apprendre quand le joueur en ouvre un (butin reçu juste après
+      que le coffre a disparu du sac). Affichage sous la ligne du coffre (journal, fiche du spot, calcul du marché),
+      avec %, partagé entre joueurs ; valeur moyenne d'un coffre pour le calcul du marché.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```
