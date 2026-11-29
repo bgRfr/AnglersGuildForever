@@ -330,7 +330,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (zone, coordonnées, type, nombre, %) ; clic sur un spot = sa fiche + épingle sur la carte ;
       recliquer = retire l'épingle (et referme la fiche).
 
-- [ ] Nouveau nom d'addon, plus explicite (bibliothèque communautaire, amis pêcheurs, passion, partage d'infos),
+- [ ] **Nom choisi par bgR : "Angler's Guild"** (prochaine version). Nouveau nom d'addon, plus explicite (bibliothèque communautaire, amis pêcheurs, passion, partage d'infos),
       en anglais ou en français : à choisir avec bgR pour la prochaine version. Garder le dossier et les données
       (OndursShoalsDB) pour ne rien perdre : seul le nom affiché change.
 
