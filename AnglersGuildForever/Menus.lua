@@ -134,6 +134,7 @@ function Menus.ButtonMenu(owner)
             function() return s.showDeleted end,
             function() s.showDeleted = not s.showDeleted; ns.Refresh() end)
         root:CreateDivider()
+        root:CreateButton(L.M_FISH_KEY:format(ns.KeyPicker.KeyText()), function() ns.KeyPicker.Open() end)
         root:CreateCheckbox(L.M_PANEL, function() return ns.Panel.IsShown() end, function() ns.Panel.Toggle() end)
         root:CreateCheckbox(L.M_SOUND, function() return ns.Sound.IsActive() end, function() ns.Sound.Toggle() end)
         root:CreateDivider()

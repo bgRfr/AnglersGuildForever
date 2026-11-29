@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0-beta3 (en préparation)
+
+- **Touche de pêche en 2 clics** : clic droit sur le logo → **"Touche de pêche : ..."** ouvre une petite fenêtre,
+  il suffit d'appuyer sur la touche voulue (Échap = annuler, bouton "Retirer la touche"). Plus besoin d'aller dans
+  les options. Le tutoriel l'indique.
+
 ## 1.0-beta2 - 2026-11-29
 
 - Correction : en survolant un banc avec la souris haut sur l'écran (loin), l'addon pouvait le relier à un

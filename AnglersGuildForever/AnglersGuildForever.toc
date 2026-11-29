@@ -24,6 +24,7 @@ Fishing.lua
 Layer.lua
 Detection.lua
 LureChoice.lua
+KeyPicker.lua
 Sound.lua
 Panel.lua
 Loot.lua
