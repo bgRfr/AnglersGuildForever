@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1-beta3 (en préparation)
+## 1.1-beta3 - 2026-11-29
 
 - Calcul du marché : les prises faites **avant que les sessions soient enregistrées** (ou hors de toute session
   gardée) apparaissent aussi, regroupées par jour et par zone, "(avant les sessions)".
