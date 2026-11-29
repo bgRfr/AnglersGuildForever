@@ -477,6 +477,11 @@ local Ly = ns.Layer
 check(Ly.FromGUID("Creature-0-6843-0-1519-1234-0000ABCD") == "6843" and Ly.FromGUID("Player-123-ABC") == nil, "layer read from a creature GUID")
 ns.db.state.layers = nil
 check(Ly.Letter("6843") == "A" and Ly.Letter("7001") == "B" and Ly.Letter("6843") == "A", "layers get letters A, B...")
+for i = 3, 26 do Ly.Letter("L" .. i) end
+check(Ly.Letter("L26") == "Z" and Ly.Letter("9999") == "A" and ns.db.state.layers.letters["6843"] == nil, "after Z: back to A")
+ns.Detection.current = { spotId = "x", catches = 6 }
+F.NewSession(true)
+check(ns.Detection.current == nil, "a new session resets the quota")
 F.NewSession(true)
 F.session.first, F.session.last, F.session.casts, F.session.catches = time() - 900, time() - 600, 3, 2
 local nSess = #(ns.db.sessions or {})

@@ -341,7 +341,8 @@ local function BuildPast(p)
         r.text:SetWidth(W - 210)
         r.text:SetWordWrap(false)
         r:SetScript("OnClick", function(self)
-            if self.line and self.line.spot then ns.SpotSheet.Open(self.line.spot) end
+            -- the spot sheet, docked to the right of the journal, both centred
+            if self.line and self.line.spot then ns.SpotSheet.Open(self.line.spot, win, true) end
         end)
         r:SetScript("OnEnter", function(self)
             local line = self.line

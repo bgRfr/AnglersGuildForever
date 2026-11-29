@@ -20,13 +20,12 @@ function Layer.Letter(id)
     if not id then return "?" end
     local st = State()
     if not st.letters[id] then
-        st.count = st.count + 1
-        local n = st.count
-        local letter = ""
-        repeat
-            letter = string.char(64 + ((n - 1) % 26) + 1) .. letter
-            n = math.floor((n - 1) / 26)
-        until n == 0
+        -- A, B, ... Z, then A again (the layer that had this letter loses it)
+        st.count = st.count % 26 + 1
+        local letter = string.char(64 + st.count)
+        for other, l in pairs(st.letters) do
+            if l == letter then st.letters[other] = nil end
+        end
         st.letters[id] = letter
     end
     return st.letters[id]

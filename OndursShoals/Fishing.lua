@@ -183,6 +183,8 @@ function F.NewSession(silent)
     Archive(F.session)
     F.session = { casts = 0, catches = 0, first = nil, last = nil }
     F.session.startRank = F.Skill()
+    -- the pool counter ("Quota") starts again too
+    if ns.Detection then ns.Detection.current = nil end
     if ns.db and ns.db.state then ns.db.state.session = F.session end
     if not silent then ns.Print(L.MSG_NEW_SESSION) end
     ns.Fire("FISHING_UPDATE")

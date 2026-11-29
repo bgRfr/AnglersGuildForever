@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 - 2026-11-29
+
+- **Nouvelle session** (↺) : le **Quota** repart aussi à zéro.
+- **Lettres de couche** : après Z, retour à A.
+- **Journal → Sessions** : clic sur un spot = sa fiche collée à droite du journal, les deux recentrés.
+
 ## 0.5.0 - 2026-11-29
 
 - **Couche actuelle** affichée en petit sous le bouton "⇄ Couche" du panneau : une lettre (A, B, C...)
