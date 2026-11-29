@@ -144,13 +144,21 @@ end
 ---------------------------------------------------------------------------
 -- Background pictures of the windows (journal, options, search, spot sheet)
 -- The picture fills the window without being distorted (cropped to fit).
--- settings.bgMode: "color" | "bw" | "none" (one setting for every window)
+-- settings.bgMode: "random" | "color" | "bw" | "none" (one setting for every window)
+-- 1.3: the journal, options and search show one of bgR's pictures ("random"), drawn again each time the
+-- window opens and every 5 minutes while it stays open; in "random" mode, colour or black and white too.
 ---------------------------------------------------------------------------
-Look.BG_ASPECT = { fisher = 1.279, cart = 1.152, swirl = 1.437, fish = 1.281, bobber = 1.088, debris = 1.304 }
+Look.PICS = { "pic1", "pic2", "pic3", "pic4", "pic5", "pic6" }
+Look.BG_ASPECT = { cart = 1.152, swirl = 1.437, fish = 1.281, bobber = 1.088, debris = 1.304,
+    pic1 = 1.327, pic2 = 1.327, pic3 = 1.327, pic4 = 1.327, pic5 = 1.327, pic6 = 1.327 }
 Look.SHEET_IMAGES = { "fish", "cart", "debris", "swirl", "bobber" }
 Look.SHEET_DEFAULT = { fish = "fish", debris = "debris", other = "cart" } -- picture of each tab
+local PIC = {}
+for _, k in ipairs(Look.PICS) do PIC[k] = true end
+local REDRAW_EVERY = 5 * 60
 local bgFrames = {}
-local bgTex, bgKey = {}, {} -- frame -> background texture / picture name
+local bgTex, bgKey, bgRandom, bgBW, bgAt = {}, {}, {}, {}, {} -- frame -> texture / picture / random? / b&w / drawn at
+local lastPic
 
 local function FitCover(frame)
     local t = bgTex[frame]
@@ -167,7 +175,39 @@ local function FitCover(frame)
     end
 end
 
--- Shows the picture `key` behind a window (or hides it, depending on the setting)
+-- one of the pictures, never the same twice in a row
+local function DrawPic()
+    local k
+    repeat k = Look.PICS[math.random(#Look.PICS)] until k ~= lastPic or #Look.PICS < 2
+    lastPic = k
+    return k
+end
+
+local function Mode() return ns.db.settings.bgMode or "random" end
+
+-- draws again the picture (and colour / black and white) of a "random" window
+local function Redraw(frame)
+    if bgRandom[frame] then bgKey[frame] = DrawPic() end
+    bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
+    bgAt[frame] = GetTime()
+end
+
+local function Paint(frame)
+    local tex, key = bgTex[frame], bgKey[frame]
+    if Mode() == "none" or not key then tex:Hide() return end
+    if PIC[key] then
+        tex:SetTexture(ns.MEDIA .. "bg_" .. key)
+        if tex.SetDesaturated then tex:SetDesaturated(bgBW[frame] and true or false) end
+    else
+        -- the pictures of the spot sheet have their own black and white file
+        if tex.SetDesaturated then tex:SetDesaturated(false) end
+        tex:SetTexture(ns.MEDIA .. "bg_" .. key .. "_" .. (bgBW[frame] and "bw" or "color"))
+    end
+    tex:Show()
+    FitCover(frame)
+end
+
+-- Shows a picture behind a window: `key` = a picture name, or "random" (one of bgR's pictures)
 function Look.SetBackground(frame, key)
     local tex = bgTex[frame]
     if not tex then
@@ -176,31 +216,44 @@ function Look.SetBackground(frame, key)
         tex:SetPoint("BOTTOMRIGHT", -1, 1)
         bgTex[frame] = tex
         frame:HookScript("OnSizeChanged", FitCover)
+        -- a new picture each time the window opens
+        frame:HookScript("OnShow", function(self) Redraw(self); Paint(self) end)
         table.insert(bgFrames, frame)
     end
-    bgKey[frame] = key or bgKey[frame]
-    local mode = ns.db.settings.bgMode or "color"
-    if mode == "none" or not bgKey[frame] then
-        tex:Hide()
-        return
+    if key == "random" then
+        if not bgRandom[frame] then bgRandom[frame] = true; Redraw(frame) end
+    elseif key then
+        bgRandom[frame] = nil
+        bgKey[frame] = key
+        bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
     end
-    tex:SetTexture(ns.MEDIA .. "bg_" .. bgKey[frame] .. "_" .. mode)
-    tex:Show()
-    FitCover(frame)
+    Paint(frame)
 end
 
-local MODES = { "color", "bw", "none" }
+-- every 5 minutes, the open windows change their picture
+local ticker = CreateFrame("Frame")
+local acc = 0
+ticker:SetScript("OnUpdate", function(_, dt)
+    acc = acc + dt
+    if acc < 10 then return end
+    acc = 0
+    for _, f in ipairs(bgFrames) do
+        if f:IsShown() and GetTime() - (bgAt[f] or 0) >= REDRAW_EVERY then Redraw(f); Paint(f) end
+    end
+end)
+
+local MODES = { "random", "color", "bw", "none" }
 function Look.NextBgMode()
-    local cur = ns.db.settings.bgMode or "color"
+    local cur = Mode()
     local i = 1
     for k, v in ipairs(MODES) do if v == cur then i = k end end
     ns.db.settings.bgMode = MODES[i % #MODES + 1]
-    for _, f in ipairs(bgFrames) do Look.SetBackground(f) end
+    for _, f in ipairs(bgFrames) do Redraw(f); Paint(f) end
     ns.Fire("BG_CHANGED")
 end
 
 function Look.BgModeText()
-    return ns.L.J_BG:format(ns.L["J_BG_" .. (ns.db.settings.bgMode or "color")])
+    return ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
 end
 
 -- Small button "Background: colour" that switches colour / black & white / none

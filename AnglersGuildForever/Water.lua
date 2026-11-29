@@ -163,4 +163,90 @@ function W.Mine()
     return list
 end
 
+---------------------------------------------------------------------------
+-- Where to draw an orange circle (1.3): out in the open water, clear of the pools
+--  * the water side is given by the bobbers (player -> bobber), or for older catches by the pools nearby
+--    (they are in the water);
+--  * catches all around (a lake): in the middle of the water points;
+--  * catches along a shore: beyond the water points, pushed out until no pool circle is touched.
+---------------------------------------------------------------------------
+local OFFSET, CLEAR, STEP, MAX_PUSH = 30, 55, 8, 140
+local scale = {}
+local function Scale(m) -- yards per map unit, x and y
+    if not scale[m] then
+        local sx, sy = Geo.Distance(m, 0, 0, 1, 0), Geo.Distance(m, 0, 0, 0, 1)
+        scale[m] = { sx or 1000, sy or 1000 }
+    end
+    return scale[m][1], scale[m][2]
+end
+
+local function NearestPool(m, x, y, within, sx, sy)
+    local best, bestD
+    for _, s in pairs(ns.db.spots) do
+        if s.m == m and s.mine ~= "deleted" then
+            local dx, dy = (s.x - x) * sx, (s.y - y) * sy
+            local d = math.sqrt(dx * dx + dy * dy)
+            if d <= within and (not bestD or d < bestD) then best, bestD = s, d end
+        end
+    end
+    return best, bestD
+end
+
+function W.DisplayPos(w, catches)
+    local m = w.m
+    local sx, sy = Scale(m)
+    local dirX, dirY, n, wx, wy = 0, 0, 0, 0, 0
+    for _, c in ipairs(catches or {}) do
+        local tx, ty
+        if c.bx and c.by then
+            tx, ty = c.bx, c.by
+        elseif c.x then
+            local pool = NearestPool(m, c.x, c.y, 60, sx, sy)
+            if pool then tx, ty = pool.x, pool.y end
+        end
+        if tx and c.x then
+            local dx, dy = (tx - c.x) * sx, (ty - c.y) * sy
+            local len = math.sqrt(dx * dx + dy * dy)
+            if len > 1 then
+                dirX, dirY, n = dirX + dx / len, dirY + dy / len, n + 1
+                wx, wy = wx + tx, wy + ty
+            end
+        end
+    end
+    if n == 0 then return w.x, w.y end
+    wx, wy = wx / n, wy / n
+    local rx, ry = dirX / n, dirY / n
+    local r = math.sqrt(rx * rx + ry * ry)
+    if r < 0.45 then return wx, wy end -- fished from all sides: the middle of the water
+    local ux, uy = rx / r, ry / r
+    local push = OFFSET
+    local px, py = wx + ux * push / sx, wy + uy * push / sy
+    while push < MAX_PUSH do
+        local _, d = NearestPool(m, px, py, CLEAR, sx, sy)
+        if not d then break end
+        push = push + STEP
+        px, py = wx + ux * push / sx, wy + uy * push / sy
+    end
+    return px, py
+end
+
+-- display positions of the orange circles of a map: { [id] = { x, y } }
+function W.DisplayPositions(mapID)
+    local byW = {}
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.ws then
+            byW[c.ws] = byW[c.ws] or {}
+            table.insert(byW[c.ws], c)
+        end
+    end
+    local out = {}
+    for id, w in pairs(W.All()) do
+        if not mapID or w.m == mapID then
+            local x, y = W.DisplayPos(w, byW[id])
+            out[id] = { x, y }
+        end
+    end
+    return out
+end
+
 ns.On("LOGIN", function() W.AssignAll() end)

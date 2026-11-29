@@ -56,7 +56,7 @@ ns.DEFAULTS = {
     showDeleted = false,
     -- 0.6: sharing between players (guild + group + hidden public channel)
     sync = { enabled = true, public = true, guild = true, group = true, anonymous = false, ignore = {} },
-    bgMode = "color",       -- background pictures of the windows: "color" | "bw" | "none"
+    bgMode = "random",      -- background pictures of the windows: "random" | "color" | "bw" | "none"
     sheetImages = { fish = "fish", debris = "debris", other = "cart" }, -- picture of each tab of the spot sheet
     market = { autoScan = true, share = true }, -- 1.1: auction house prices read when it opens, shared
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots

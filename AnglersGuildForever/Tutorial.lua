@@ -58,6 +58,36 @@ local function Build()
     win.pageTitle = Label(win, "", "GameFontNormalLarge")
     win.pageTitle:SetPoint("TOPLEFT", 24, -46)
 
+    -- 1.3: language choice, well visible on the first page (French / English flags)
+    win.langs = {}
+    local prev
+    for _, def in ipairs({ { "enUS", "flag_gb", "English" }, { "frFR", "flag_fr", "Français" } }) do
+        local b = CreateFrame("Button", nil, win, "BackdropTemplate")
+        b:SetSize(104, 22)
+        if prev then b:SetPoint("RIGHT", prev, "LEFT", -6, 0) else b:SetPoint("TOPRIGHT", -36, -9) end -- in the title bar
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        local flag = b:CreateTexture(nil, "ARTWORK")
+        flag:SetSize(30, 15)
+        flag:SetPoint("LEFT", 6, 0)
+        flag:SetTexture(ns.MEDIA .. def[2])
+        local t = Label(b, def[3], "GameFontHighlight")
+        t:SetPoint("LEFT", flag, "RIGHT", 6, 0)
+        b.lang = def[1]
+        b:SetScript("OnClick", function()
+            ns.db.settings.language = def[1]
+            T.Show(page)
+            if ns.LANG ~= def[1] then StaticPopup_Show("ONDURSSHOALS_RELOAD_LANG") end
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:AddLine(L.TUTO_LANG_TT, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        win.langs[def[1]] = b
+        prev = b
+    end
+
     -- picture
     local frame = CreateFrame("Frame", nil, win, "BackdropTemplate")
     frame:SetSize(IMG_W + 2, IMG_H + 2)
@@ -130,6 +160,15 @@ function T.Show(n)
     page = math.max(1, math.min(#PAGES, n or 1))
     local def = PAGES[page]
     win.pageTitle:SetText(L[def.title])
+    -- language buttons: first page only; the chosen (or current) language is lit
+    local chosen = ns.db.settings.language
+    if chosen ~= "frFR" and chosen ~= "enUS" then chosen = ns.LANG end
+    for lang, b in pairs(win.langs) do
+        b:SetShown(page == 1)
+        local on = lang == chosen
+        b:SetBackdropColor(ACCENT[1], ACCENT[2], ACCENT[3], on and 0.35 or 0.06)
+        b:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], on and 0.9 or 0.3)
+    end
     win.img:SetTexture(ns.MEDIA .. def.img)
     if def.inset then
         win.inset:SetTexture(ns.MEDIA .. def.inset)

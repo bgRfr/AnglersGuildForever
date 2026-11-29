@@ -336,6 +336,9 @@ local function PoolOfCatch(mapID, bx, by)
     return nil
 end
 
+-- 1.3: where the bobber is (in front of the player): mapID, x, y
+function D.BobberPos() return EstimatePosition(CAST_YARDS) end
+
 -- Called by Fishing.lua for every catch. Returns the pool info (or nil = open water).
 function D.OnFishingLoot()
     if not ns.IsEnabled() then return nil end

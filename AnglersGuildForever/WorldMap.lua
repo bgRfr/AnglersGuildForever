@@ -234,9 +234,11 @@ function Provider:RefreshAllData()
     end
     -- 1.3: orange circles (open water), on zone maps only
     if mode == "ring" and ns.Water and s.worldmap.water ~= false then
-        for _, w in pairs(ns.Water.All()) do
+        local pos = ns.Water.DisplayPositions()
+        for id, w in pairs(ns.Water.All()) do
             if ns.Water.Visible(w) then
-                local x, y = WM.Project(w.m, w.x, w.y, mapID)
+                local p = pos[id] or { w.x, w.y } -- out in the water, clear of the pools
+                local x, y = WM.Project(w.m, p[1], p[2], mapID)
                 if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
                     map:AcquirePin(TEMPLATE, w, x, y, mode)
                     count = count + 1

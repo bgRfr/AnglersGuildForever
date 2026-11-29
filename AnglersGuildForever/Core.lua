@@ -215,6 +215,11 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         BINDING_NAME_ONDURSSHOALS_REDO = L.BIND_REDO
         BINDING_NAME_ONDURSSHOALS_SEARCH = L.BIND_SEARCH
         ns.Migrate(db)
+        -- 1.3: the pictures change at random (colour / black and white too) unless the player chose otherwise
+        if not db.state.bgRandom13 then
+            db.state.bgRandom13 = true
+            if db.settings.bgMode == "color" then db.settings.bgMode = "random" end
+        end
         ns.Fire("DB_READY")
     elseif event == "PLAYER_LOGIN" then
         ns.Fire("LOGIN")

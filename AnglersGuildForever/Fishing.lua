@@ -372,6 +372,10 @@ local function LogCatch()
     if pool and pool.spotId and ns.Sync then ns.Sync.MarkDirty(ns.db.spots[pool.spotId]) end -- its loot changed
     -- catch log, used by the loot statistics of v0.3
     local mapID, x, y = ns.Geo.PlayerPos()
+    -- 1.3: where the bobber fell (the open water side, for the orange circles)
+    local bm, bx, by
+    if ns.Detection and ns.Detection.BobberPos then bm, bx, by = ns.Detection.BobberPos() end
+    if bm ~= mapID then bx, by = nil, nil end
     local rank, _, mod = F.Skill()
     local _, lureLeft = F.LureState()
     ns.db.catches = ns.db.catches or {}
@@ -387,6 +391,7 @@ local function LogCatch()
                 sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
                 pn = pool and pool.name or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
                 ly = ns.Layer and ns.Layer.current or nil,
+                bx = bx, by = by,
                 who = ns.PlayerName(), -- my catches: no "src" (catches shared by other players will have one)
             })
         end
