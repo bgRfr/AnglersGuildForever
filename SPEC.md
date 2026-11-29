@@ -202,6 +202,9 @@ Sessions : nouvelle après 5 min sans pêcher, à la connexion ou avec ↺ (plus
 
 ## 9. Communauté (v0.6)
 
+**Fait en 0.6.0** (Share.lua, Sync.lua, ImportExport.lua) : préfixe "OndursShoals", canal "OndursShoalsCom"
+caché des fenêtres de discussion, messages H (bonjour), S (spots), L (butin agrégé item.famille.tranche.appât.nombre),
+file d'envoi 4 messages/s, nouvel arrivant servi en chuchotement, changements envoyés toutes les 30 s.
 **Décisions de bgR (à réévaluer après les tests)** : partage guilde + groupe + canal caché public
 (case pour le couper) ; partage des cercles, validations, "spot faux" et du butin en **totaux par spot**
 (sessions et journal privés) ; nom visible par défaut, case "Partager anonymement" ; une voix par joueur,
@@ -271,6 +274,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
 | 0.5.1 | Quota remis à zéro avec la session, lettres de couche A→Z puis A, fiche collée au journal |

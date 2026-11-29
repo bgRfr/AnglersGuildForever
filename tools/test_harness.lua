@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -508,6 +508,66 @@ LayerSwapDB = { hosting = true }
 ns.LayerSwap.Swap(); ns.LayerSwap.Panel()
 check(swapped and opened and ns.LayerSwap.Hosting() == true, "swap and panel go through LayerSwap")
 LayerSwap_SwapKey, LayerSwap_PanelKey, LayerSwapDB = nil, nil, nil
+
+-- 0.6: exchange format, sharing and import / export
+local Sh, Sy, IE = ns.Share, ns.Sync, ns.ImportExport
+local mySpot = Data.Add(1446, 0.33, 0.66, "debris", "fished", "Débris flottants")
+mySpot.types = { debris = 4, fish = 1 }
+local rec = Sh.DecodeSpot(Sh.EncodeSpot(mySpot))
+check(rec and rec.id == mySpot.id and rec.m == 1446 and math.abs(rec.x - 0.33) < 1e-4 and rec.fam == "debris"
+    and rec.tname == "Débris flottants" and rec.vote == 2 and rec.types.debris == 4, "spot record round trip")
+local loot = Sh.DecodeLoot(Sh.EncodeLoot({ { i = 6362, f = "fish", b = 3, l = 1, n = 5 }, { i = 7, f = "debris", b = 0, l = 0, n = 2 } }))
+check(#loot == 2 and loot[1].i == 6362 and loot[1].b == 3 and loot[1].l == 1 and loot[1].n == 5 and loot[2].f == "debris", "loot round trip")
+
+-- a message from another player: a new spot, then his vote and his loot
+C_ChatInfo = { SendAddonMessage = function() end, RegisterAddonMessagePrefix = function() end }
+function IsInInstance() return false end
+local before = Data.DetailedCounts().total
+local other = { id = "bobspot1", m = 1446, x = 0.88, y = 0.12, fam = "fish", tname = "Banc de saumons", types = { fish = 3 } }
+local enc = Sh.EncodeSpot(setmetatable({ mine = "fished" }, { __index = other }))
+Sy._OnMessage("S|" .. enc, "Bob")
+local bobSpot = ns.db.spots["bobspot1"]
+check(bobSpot and bobSpot.src == "sync" and Data.IsVisible(bobSpot) and Data.DetailedCounts().total == before + 1, "a shared spot arrives (source Players)")
+check(bobSpot.val.Bob and Data.ValidatorsText(bobSpot):find("Bob") ~= nil and Data.Status(bobSpot) == "unverified", "Bob's validation shown, still 'to confirm' for me")
+Sy._OnMessage("L|bobspot1|6362.f.4.1.6+7.f.4.0.2", "Bob")
+local its, tot = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish" })
+check(tot == 8 and its[1].id == 6362 and its[1].count == 6, "Bob's loot appears in the spot sheet")
+local _, totMine = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish", mine = true })
+check(totMine == 0, "'My fishing' hides Bob's loot")
+-- votes: one voice per player, a spot becomes doubtful only with enough voices
+for i = 1, 6 do Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "deleted" }, { __index = other })), "P" .. i) end
+Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "deleted" }, { __index = other })), "P1")
+check(bobSpot.voters == 7 and Data.Status(bobSpot) == "low", "6 'fake' votes vs 1: doubtful (one voice each)")
+ns.db.settings.sync.ignore["P1"] = true
+Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "fished" }, { __index = other })), "P1")
+check(bobSpot.votesBy.P1 == -1, "an ignored player is not listened to")
+-- a shared spot near one of mine is merged, not duplicated
+local near = { id = "zz", m = 1446, x = 0.3305, y = 0.66, fam = "debris", types = {} }
+Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "manual" }, { __index = near })), "Bob")
+check(ns.db.spots["zz"] == nil and mySpot.val.Bob ~= nil, "shared spot merged with mine")
+-- untick / delete the Players source
+Data.SetSourceEnabled("sync", false)
+check(not Data.IsVisible(bobSpot) and select(2, ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish" })) == 0, "Players source unticked: spots and loot hidden")
+Data.SetSourceEnabled("sync", true)
+-- what I share
+local shareable = Sy.Shareable()
+local hasMine = false
+for _, sp2 in ipairs(shareable) do if sp2 == mySpot then hasMine = true end; check(sp2.mine ~= nil, "only spots I have an opinion on") break end
+-- export / import round trip
+table.insert(ns.db.catches, { t = 50, i = 4242, n = 1, sp = mySpot.id, f = "debris", sk = 250, lu = 6530 })
+local text, nExp = IE.BuildText("mine")
+check(nExp >= 1 and text:find("^OndursShoals export 1|") and text:find("L|" .. mySpot.id .. "|4242.d.3.1.1", 1, true), "export text with spots and loot")
+local res = IE.Parse(text)
+check(res and #res.spots == nExp and res.loot[mySpot.id] and res.author == "Teth Ondur", "export text read back")
+check(IE.Parse("hello") == nil, "bad text refused")
+-- importing someone else's export (new spots + loot) as a source
+local foreign = "OndursShoals export 1|Alice|1700000000|1\nS|alice1,1446,0.0500,0.9500,f,Banc de truites,2,5,0,0,f\nL|alice1|99.f.2.0.7"
+local src = IE.Import(IE.Parse(foreign), "Spots d'Alice")
+local aSpot = ns.db.spots["alice1"]
+check(src.count == 1 and aSpot and aSpot.src == src.id and select(2, ns.Loot.Items({ scope = "spot", spot = aSpot, fam = "fish" })) == 7, "import: new circle + its loot, in its own source")
+Data.DeleteSource(src.id)
+check(ns.db.spots["alice1"] == nil and (ns.db.shared["imp:" .. src.id] == nil), "deleting the import removes its circles and loot")
+Data.Erase(mySpot)
 
 -- clean-up of the wrong "bobber" circles of 0.2.1 / 0.2.2
 local bad = Data.Add(1446, 0.9, 0.1, "fish", "fished", "Flotteur")

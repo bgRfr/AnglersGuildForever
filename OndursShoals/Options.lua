@@ -598,12 +598,8 @@ local function BuildData(p)
     table.insert(refreshers, RefreshList)
     y = y - 18 - NROWS * 20 - 24
 
-    local _, imp = Button(p, L.DATA_IMPORT, x, y, 150)
-    imp:Disable()
-    SoonTooltip(imp, L.SOON_IMPORT)
-    local _, exp = Button(p, L.DATA_EXPORT, x + 160, y, 150)
-    exp:Disable()
-    SoonTooltip(exp, L.SOON_IMPORT)
+    Button(p, L.DATA_IMPORT, x, y, 150, function() ns.ImportExport.Open("import") end)
+    Button(p, L.DATA_EXPORT, x + 160, y, 150, function() ns.ImportExport.Open("export") end)
     local _, re = Button(p, L.DATA_REIMPORT, x + 330, y, 230, function()
         if ns.Prefill then ns.Prefill.Import(true) end
     end)
@@ -679,12 +675,88 @@ StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"] = {
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
 
+-- Sharing between players (0.6)
+local function BuildSync(p)
+    local x, y = 0, 0
+    local sy = function() return S().sync end
+    y = Header(p, L.SYNC_HEADER, x, y)
+    local intro = Text(p, L.SYNC_INTRO, x + 4, y, "GameFontHighlightSmall")
+    intro:SetWidth(320)
+    y = y - 52
+    y = Check(p, L.SYNC_ENABLED, x, y, function() return sy().enabled end, function(v) sy().enabled = v end)
+    y = Check(p, L.SYNC_PUBLIC, x + 20, y, function() return sy().public end, function(v)
+        sy().public = v
+        if v then ns.Sync.JoinChannel() else ns.Sync.LeaveChannel() end
+    end)
+    y = Check(p, L.SYNC_GUILD, x + 20, y, function() return sy().guild end, function(v) sy().guild = v end)
+    y = Check(p, L.SYNC_GROUP, x + 20, y, function() return sy().group end, function(v) sy().group = v end)
+    y = Check(p, L.SYNC_ANON, x, y, function() return sy().anonymous end, function(v) sy().anonymous = v end)
+    y = y - 6
+    Button(p, L.SYNC_NOW_BTN, x, y, 220, function() ns.Sync.Now() end)
+
+    -- right: status and players seen
+    x, y = COL2, 0
+    y = Header(p, L.SYNC_STATUS, x, y)
+    local status = Text(p, "", x + 4, y, "GameFontHighlight")
+    status:SetWidth(310)
+    table.insert(refreshers, function()
+        local st = ns.Sync.Status()
+        local txt = L.SYNC_STATUS_FMT:format(st.peers, st.channel and "|cff33ff55ON|r" or "|cff999999OFF|r", st.sent, st.received)
+        if st.queue > 0 then txt = txt .. "\n" .. L.SYNC_QUEUE:format(st.queue) end
+        if st.newer then txt = txt .. "\n|cffffd100" .. L.SYNC_NEWER .. "|r" end
+        status:SetText(txt)
+    end)
+    y = y - 60
+    y = Header(p, L.SYNC_PLAYERS, x, y)
+    local rows = {}
+    for i = 1, 8 do
+        local r = CreateFrame("Frame", nil, p)
+        r:SetSize(310, 22)
+        r:SetPoint("TOPLEFT", x, y - (i - 1) * 24)
+        r.name = r:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        r.name:SetPoint("LEFT", 4, 0)
+        r.name:SetWidth(200)
+        r.name:SetJustifyH("LEFT")
+        r.check = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
+        r.check:SetSize(20, 20)
+        r.check:SetPoint("RIGHT", -60, 0)
+        r.lbl = r:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+        r.lbl:SetPoint("LEFT", r.check, "RIGHT", 2, 0)
+        r.lbl:SetText(L.SYNC_IGNORE)
+        rows[i] = r
+    end
+    local none = Text(p, L.SYNC_NO_PLAYER, x + 4, y - 4, "GameFontDisable")
+    none:SetWidth(310)
+    table.insert(refreshers, function()
+        local list = {}
+        for name, peer in pairs(ns.Sync.peers) do table.insert(list, { name = name, peer = peer }) end
+        table.sort(list, function(a, b) return a.peer.last > b.peer.last end)
+        none:SetShown(#list == 0)
+        for i, r in ipairs(rows) do
+            local e = list[i]
+            if e then
+                local shown = e.peer.anon and L.SYNC_ANON_NAME or e.name
+                r.name:SetText(("%s |cff9aa4ae(%s)|r"):format(shown, date("%H:%M", e.peer.last)))
+                local key = e.peer.key or e.name
+                r.check:SetChecked(sy().ignore[key] == true)
+                r.check:SetScript("OnClick", function(self)
+                    sy().ignore[key] = self:GetChecked() and true or nil
+                end)
+                r:Show()
+            else
+                r:Hide()
+            end
+        end
+    end)
+end
+
 local PAGES = {
     { key = "OPT_TAB_GENERAL", build = BuildGeneral },
     { key = "OPT_TAB_MAP", build = BuildWorldMap },
     { key = "OPT_TAB_MINIMAP", build = BuildMinimap },
     { key = "OPT_TAB_FISHING", build = BuildFishing },
     { key = "OPT_TAB_DATA", build = BuildData },
+    { key = "OPT_TAB_SYNC", build = BuildSync },
 }
 
 local function SelectTab(i)
@@ -723,8 +795,8 @@ local function Build()
 
     for i, def in ipairs(PAGES) do
         local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        tab:SetSize(112, 24)
-        tab:SetPoint("TOPLEFT", 16 + (i - 1) * 118, -74)
+        tab:SetSize(98, 24)
+        tab:SetPoint("TOPLEFT", 16 + (i - 1) * 102, -74)
         tab:SetText(L[def.key])
         tab:SetScript("OnClick", function() SelectTab(i) end)
         tabs[i] = tab

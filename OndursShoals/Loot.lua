@@ -50,6 +50,34 @@ local function Match(c, filter)
     return true
 end
 
+-- Shared loot: which source a key belongs to ("imp:<source>" for imports, else the live sharing)
+function Loot.SharedKeyOn(key)
+    local src = (key:sub(1, 4) == "imp:") and key:sub(5) or "sync"
+    return ns.Data.SourceEnabled(src)
+end
+
+function Loot.SpotInScope(sid, filter)
+    if filter.scope == "spot" then return sid == filter.spot.id end
+    if filter.scope == "type" then
+        local s = ns.db.spots[sid]
+        if not s then return false end
+        if filter.spot.tname then return s.tname == filter.spot.tname end
+        return true
+    end
+    return true
+end
+
+function Loot.EntryMatch(e, filter)
+    if filter.fam and e.f ~= filter.fam then return false end
+    if filter.brackets and e.b and e.b > 0 then
+        local b = Loot.BRACKETS[e.b]
+        if b and not filter.brackets[b.key] then return false end
+    end
+    if filter.lure == "with" and e.l ~= 1 then return false end
+    if filter.lure == "without" and e.l == 1 then return false end
+    return true
+end
+
 -- Items obtained with this filter: list sorted by count, total, average skill, % with a lure
 function Loot.Items(filter)
     local byItem, total, skSum, skN, withLure = {}, 0, 0, 0, 0
@@ -68,6 +96,25 @@ function Loot.Items(filter)
                 p.lures[c.lu] = (p.lures[c.lu] or 0) + 1
             end
             per[c.i] = p
+        end
+    end
+    -- loot shared by the other players / imported files (not with "My fishing")
+    if not filter.mine and ns.db.shared then
+        for key, spots in pairs(ns.db.shared) do
+            if Loot.SharedKeyOn(key) then
+                for sid, entries in pairs(spots) do
+                    if Loot.SpotInScope(sid, filter) then
+                        for _, e in ipairs(entries) do
+                            if Loot.EntryMatch(e, filter) then
+                                total = total + e.n
+                                byItem[e.i] = (byItem[e.i] or 0) + e.n
+                                per[e.i] = per[e.i] or { lures = {}, skMin = nil, skSum = 0, skN = 0 }
+                                if e.l == 1 then withLure = withLure + e.n end
+                            end
+                        end
+                    end
+                end
+            end
         end
     end
     local list = {}

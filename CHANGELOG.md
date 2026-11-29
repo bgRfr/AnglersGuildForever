@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 - 2026-11-29
+
+La communauté : partage entre joueurs et import / export.
+
+- **Partage en direct** avec les joueurs qui ont l'addon et sont connectés : guilde, groupe et un
+  **canal public caché** (chaque canal peut être coupé). Sont partagés : les cercles exacts (position,
+  type, familles vues, types possibles), les validations / "spot faux" et le **butin de chaque spot**
+  (catégorie, tranche de compétence, appât) qui alimente les % et les filtres de la fiche.
+  Journal et sessions restent privés. Messages lents et petits, jamais en instance.
+- Les cercles reçus arrivent "à confirmer" dans la source **"Joueurs (partage)"** (décochable,
+  supprimable) ; s'ils sont à moins de 15 m d'un des vôtres, ils sont fusionnés.
+- **Une voix par joueur** ; poids x2 pour amis et guilde ; un spot devient **douteux (rouge)** sous 30 %
+  avec au moins 5 votes ; joueurs **ignorables**. "Validé par Teth et 34 autres".
+- **Partager anonymement** (option) : votre nom n'est pas affiché, vous gardez une seule voix.
+- **Import / export** en texte (Ctrl+C / Ctrl+V) : vos spots vérifiés (ou tout ce que vous voyez) avec
+  toutes leurs infos et votre butin ; aperçu avant import ; chaque import devient une source nommée.
+- Options : nouvel onglet **Partage** (canaux, anonymat, état, joueurs vus, ignorer, "Synchroniser maintenant").
+- Fiche du butin : "Ma pêche" masque le butin des autres joueurs.
+
 ## 0.5.3 - 2026-11-29
 
 - **Recliquer sur un spot referme sa fiche**, partout (journal, recherche, liste des spots, cercles de la carte).

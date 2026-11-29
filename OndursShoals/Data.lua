@@ -197,6 +197,13 @@ function Data.DeleteSource(id)
         end
     end
     ns.db.sources[id] = nil
+    -- the loot that came with it
+    if ns.db.shared then
+        for key in pairs(ns.db.shared) do
+            local isImport = key:sub(1, 4) == "imp:"
+            if (id == "sync" and not isImport) or key == "imp:" .. id then ns.db.shared[key] = nil end
+        end
+    end
     ns.Fire("SOURCE_DELETED", id)
     ns.Refresh()
 end

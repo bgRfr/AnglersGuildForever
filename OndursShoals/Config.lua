@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "0.5.3"
+ns.VERSION = "0.6.0"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\OndursShoals\\Media\\"
 
@@ -49,6 +49,8 @@ ns.DEFAULTS = {
         buttonAngle = 200,  -- position of that button around the minimap (degrees)
     },
     showDeleted = false,
+    -- 0.6: sharing between players (guild + group + hidden public channel)
+    sync = { enabled = true, public = true, guild = true, group = true, anonymous = false, ignore = {} },
     bgMode = "color",       -- background pictures of the windows: "color" | "bw" | "none"
     sheetImages = { fish = "fish", debris = "debris", other = "cart" }, -- picture of each tab of the spot sheet
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots

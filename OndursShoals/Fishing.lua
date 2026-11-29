@@ -368,6 +368,7 @@ local function LogCatch()
     F.session.catches = F.session.catches + 1
     -- which pool did this catch come from? (automatic detection, v0.2b)
     local pool = ns.Detection and ns.Detection.OnFishingLoot()
+    if pool and pool.spotId and ns.Sync then ns.Sync.MarkDirty(ns.db.spots[pool.spotId]) end -- its loot changed
     -- catch log, used by the loot statistics of v0.3
     local mapID, x, y = ns.Geo.PlayerPos()
     local rank, _, mod = F.Skill()
