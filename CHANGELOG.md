@@ -8,6 +8,10 @@
 - **Renommer une source importée** : onglet Données, clic sur son nom ou sur le crayon.
 - Onglet Données, colonne Statut : nouveau statut **"pêché par N"** (jaune) quand d'autres joueurs l'ont pêché
   et pas vous ; tri par statut puis par nombre de pêcheurs.
+- Onglet Données, liste des spots : **barre de recherche** (zone, coordonnées "15.7" ou "15,7", type, statut,
+  butin pêché sur le spot ; tous les mots doivent correspondre), avec le nombre de spots trouvés.
+- Liste des spots : la barre de défilement ne chevauche plus les lignes, et a des **flèches** haut / bas
+  (maintenir pour défiler).
 
 ## 0.6.1 - 2026-11-29
 

@@ -5,6 +5,7 @@ local ADDON_DIR = "OndursShoals/"
 -- ---------------------------------------------------------------- fake API
 local printed = {}
 local frames = {}
+TEST_FRAMES = frames
 local function noop() end
 local FrameMT = {}
 FrameMT.__index = function(t, k)

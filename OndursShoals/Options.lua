@@ -433,6 +433,28 @@ local function BuildData(p)
     end)
     y = y - 54
 
+    -- quick filter of the list: zone, coordinates, type, status, loot... (every word must match)
+    local filterText = ""
+    local fbox = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+    fbox:SetSize(300, 20)
+    fbox:SetPoint("TOPLEFT", x + 10, y)
+    fbox:SetAutoFocus(false)
+    fbox:SetMaxLetters(60)
+    local fhint = fbox:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    fhint:SetPoint("LEFT", 4, 0)
+    fhint:SetText(L.SL_FILTER_HINT)
+    local fclear = CreateFrame("Button", nil, fbox)
+    fclear:SetSize(14, 14)
+    fclear:SetPoint("RIGHT", -4, 0)
+    local fct = fclear:CreateTexture(nil, "ARTWORK")
+    fct:SetAllPoints()
+    fct:SetTexture(ns.MEDIA .. "cross")
+    fct:SetVertexColor(0.8, 0.8, 0.8)
+    fclear:SetHighlightTexture(ns.MEDIA .. "glow")
+    fclear:Hide()
+    local fcount = Text(p, "", x + 324, y - 4, "GameFontHighlightSmall")
+    y = y - 28
+
     -- list of every spot: zone, coordinates, type, status, rarest loot (click = map)
     local NROWS, offset = 8, 0
     local sortKey, sortDesc = "zone", false
@@ -442,7 +464,7 @@ local function BuildData(p)
         { key = "coord", label = L.SL_COORD, x = 150, w = 70 },
         { key = "type", label = L.SL_TYPE, x = 222, w = 160 },
         { key = "status", label = L.SL_STATUS, x = 386, w = 90 },
-        { key = "rare", label = L.SL_RARE, x = 478, w = 140 },
+        { key = "rare", label = L.SL_RARE, x = 478, w = 118 },
     }
     local listFrame = CreateFrame("Frame", nil, p)
     listFrame:SetPoint("TOPLEFT", x, y)
@@ -479,6 +501,28 @@ local function BuildData(p)
         end
         return st, 0
     end
+    -- everything shown on a line (and the loot of the spot) can be searched
+    local function SpotMatches(s, words)
+        local st, n = ListStatus(s)
+        local stText = st == "others" and L.SL_ST_others:format(n) or L["SL_ST_" .. st]
+        local fam = s.fam or "fish"
+        local rare = ns.Loot.RarestOnSpot(s)
+        local cx, cy = ("%.1f"):format(s.x * 100), ("%.1f"):format(s.y * 100)
+        local hay = ns.Search.Normalize(table.concat({
+            Data.ZoneName(s.m) or "", cx, cy, cx .. "," .. cy, cx:gsub("%.", ","), cy:gsub("%.", ","),
+            s.tname or "", L["FAM_" .. fam], L["FAM_" .. fam .. "_LONG"], stText or "", L["STATUS_" .. Data.Status(s)] or "",
+            rare and ns.Fishing.ItemName(rare) or "",
+        }, " "))
+        for _, w in ipairs(words) do
+            if not hay:find(w, 1, true) then
+                local found = ns.Loot.ItemShareOnSpot(s, function(name)
+                    return ns.Search.Normalize(name):find(w, 1, true) ~= nil
+                end)
+                if not found then return false end
+            end
+        end
+        return true
+    end
     local function SortValue(s, key)
         if key == "zone" then return Data.ZoneName(s.m) end
         if key == "coord" then return s.x end
@@ -495,7 +539,7 @@ local function BuildData(p)
     end
     for i = 1, NROWS do
         local r = CreateFrame("Button", nil, listFrame)
-        r:SetSize(640, 20)
+        r:SetSize(598, 20) -- stops before the scroll bar
         r:SetPoint("TOPLEFT", 0, -18 - (i - 1) * 20)
         local bg = r:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
@@ -569,10 +613,40 @@ local function BuildData(p)
     local listEmpty = Text(listFrame, L.SL_EMPTY, 8, -26, "GameFontDisable")
     local scrollHint = Text(listFrame, "", 4, -18 - NROWS * 20 - 2, "GameFontDisableSmall")
     -- visible scroll bar + mouse wheel
+    local BAR_X = 610
+    local function Scroll(delta)
+        offset = math.max(0, math.min(math.max(0, #sorted - NROWS), offset - delta))
+        RefreshList()
+    end
+    local function Arrow(dir, yPos)
+        local b = CreateFrame("Button", nil, listFrame)
+        b:SetSize(18, 18)
+        b:SetPoint("TOPLEFT", BAR_X - 3, yPos)
+        local base = "Interface\\Buttons\\UI-ScrollBar-Scroll" .. dir .. "Button-"
+        b:SetNormalTexture(base .. "Up")
+        b:SetPushedTexture(base .. "Down")
+        b:SetDisabledTexture(base .. "Disabled")
+        b:SetHighlightTexture(base .. "Highlight", "ADD")
+        -- held down: keeps scrolling
+        local elapsed
+        b:SetScript("OnMouseDown", function(self)
+            Scroll(dir == "Up" and 1 or -1)
+            elapsed = -0.35
+            self:SetScript("OnUpdate", function(_, dt)
+                elapsed = elapsed + dt
+                if elapsed > 0.06 then elapsed = 0; Scroll(dir == "Up" and 1 or -1) end
+            end)
+        end)
+        b:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+        b:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
+        return b
+    end
+    local upBtn = Arrow("Up", -18)
+    local downBtn = Arrow("Down", -18 - NROWS * 20 + 18)
     local bar = CreateFrame("Slider", nil, listFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
     bar:SetOrientation("VERTICAL")
-    bar:SetSize(12, NROWS * 20)
-    bar:SetPoint("TOPRIGHT", listFrame, "TOPRIGHT", 14, -18)
+    bar:SetSize(12, NROWS * 20 - 36)
+    bar:SetPoint("TOPLEFT", listFrame, "TOPLEFT", BAR_X, -36)
     if bar.SetBackdrop then
         bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
         bar:SetBackdropColor(1, 1, 1, 0.06)
@@ -587,12 +661,17 @@ local function BuildData(p)
     end)
     listFrame:EnableMouseWheel(true)
     listFrame:SetScript("OnMouseWheel", function(_, delta)
-        offset = math.max(0, math.min(math.max(0, #sorted - NROWS), offset - delta * 3))
-        RefreshList()
+        Scroll(delta * 3)
     end)
     RefreshList = function()
         sorted = {}
-        for _, s in Data.All() do table.insert(sorted, s) end
+        local words = ns.Search.Words(filterText)
+        local total = 0
+        for _, s in Data.All() do
+            total = total + 1
+            if #words == 0 or SpotMatches(s, words) then table.insert(sorted, s) end
+        end
+        fcount:SetText(#words > 0 and L.SL_FILTER_COUNT:format(#sorted, total) or "")
         table.sort(sorted, function(a, b)
             local va, vb = SortValue(a, sortKey), SortValue(b, sortKey)
             if va == vb then return a.id < b.id end
@@ -632,9 +711,27 @@ local function BuildData(p)
         bar:SetValue(offset)
         barBusy = false
         bar:SetShown(maxOff > 0)
+        upBtn:SetShown(maxOff > 0); downBtn:SetShown(maxOff > 0)
+        upBtn:SetEnabled(offset > 0); downBtn:SetEnabled(offset < maxOff)
         scrollHint:SetText(#sorted > NROWS and L.SL_SCROLL:format(offset + 1, math.min(#sorted, offset + NROWS), #sorted) or "")
     end
     table.insert(refreshers, RefreshList)
+    fbox:SetScript("OnTextChanged", function(self)
+        filterText = self:GetText() or ""
+        fhint:SetShown(filterText == "")
+        fclear:SetShown(filterText ~= "")
+        offset = 0
+        RefreshList()
+    end)
+    fbox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    fbox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    fclear:SetScript("OnClick", function() fbox:SetText(""); fbox:ClearFocus() end)
+    fbox:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.SL_FILTER_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    fbox:SetScript("OnLeave", function() GameTooltip:Hide() end)
     y = y - 18 - NROWS * 20 - 24
 
     Button(p, L.DATA_IMPORT, x, y, 150, function() ns.ImportExport.Open("import") end)

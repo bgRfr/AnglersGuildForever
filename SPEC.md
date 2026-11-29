@@ -275,7 +275,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
 | 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
-| 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, renommer une source, statut "pêché par N" |
+| 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, renommer une source, statut "pêché par N", recherche et défilement de la liste des spots |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -319,6 +319,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] v0.6.2 : curseur du seuil de fiabilité, filtre "Seulement les spots fiables" de la recherche.
 - [ ] v0.6.2 : renommer une source importée (clic sur le nom ou le crayon).
 - [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
+- [ ] v0.6.2 : barre de recherche de la liste des spots, flèches et barre de défilement décalée.
 
 ## 13 bis. À faire (notés pendant les tests)
 
