@@ -279,7 +279,7 @@ function MP.Build(p)
     t2:SetPoint("TOPLEFT", 0, y2)
     t2:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     local COLS = { { L.MKT_COL_ITEM, 22 }, { L.MKT_COL_HAVE, 210 }, { L.MKT_COL_SELL, 300 },
-        { L.MKT_COL_WHERE, 368 }, { L.MKT_COL_UNIT, 440 }, { L.MKT_COL_TOTAL, 520 } }
+        { L.MKT_COL_WHERE, 368 }, { L.MKT_COL_UNIT, 460 }, { L.MKT_COL_TOTAL, 532 } }
     for _, c in ipairs(COLS) do
         local h = Label(p, c[1], "GameFontNormalSmall")
         h:SetPoint("TOPLEFT", c[2], y2 - 18)
@@ -344,34 +344,50 @@ function MP.Build(p)
         r.qty:SetJustifyH("CENTER")
         r.up = Arrow(r, "Up")
         r.up:SetPoint("LEFT", 342, 0)
-        r.where = CreateFrame("Button", nil, r)
-        r.where:SetSize(66, 18)
-        r.where:SetPoint("LEFT", 366, 0)
-        r.where:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-        local wbg = r.where:CreateTexture(nil, "BACKGROUND")
-        wbg:SetAllPoints()
-        wbg:SetColorTexture(1, 1, 1, 0.06)
-        local whl = r.where:CreateTexture(nil, "HIGHLIGHT")
-        whl:SetAllPoints()
-        whl:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.2)
-        r.where.text = Label(r.where, "", "GameFontHighlightSmall")
-        r.where.text:SetPoint("CENTER")
-        r.where:SetScript("OnEnter", function(self)
-            local row = self:GetParent()
-            if not row.id then return end
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine(L.MKT_WHERE_TT_TITLE, 1, 1, 1)
-            M.AddPriceLines(GameTooltip, row.id)
-            GameTooltip:AddLine(L.MKT_WHERE_TT, 0.4, 0.8, 1, true)
-            GameTooltip:Show()
-        end)
-        r.where:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        -- two-sided switch [ HV | Vendor ]: the chosen side is lit, a small tick marks the most profitable
+        r.sw = {}
+        local function Half(mode, x, w, text)
+            local h = CreateFrame("Button", nil, r)
+            h:SetSize(w, 18)
+            h:SetPoint("LEFT", x, 0)
+            h:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+            h.bg = h:CreateTexture(nil, "BACKGROUND")
+            h.bg:SetAllPoints()
+            local hl = h:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints()
+            hl:SetColorTexture(1, 1, 1, 0.12)
+            h.text = Label(h, text, "GameFontHighlightSmall")
+            h.text:SetPoint("CENTER", -2, 0)
+            h.best = h:CreateTexture(nil, "OVERLAY")
+            h.best:SetSize(9, 9)
+            h.best:SetPoint("TOPRIGHT", 1, 2)
+            h.best:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+            h.mode = mode
+            h:SetScript("OnEnter", function(self)
+                local row = self:GetParent()
+                if not row.id then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:AddLine(mode == "ah" and L.MKT_SW_AH or L.MKT_SW_VENDOR, 1, 1, 1)
+                M.AddPriceLines(GameTooltip, row.id)
+                GameTooltip:AddLine(L.MKT_WHERE_TT, 0.4, 0.8, 1, true)
+                GameTooltip:Show()
+            end)
+            h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            r.sw[mode] = h
+            return h
+        end
+        Half("ah", 366, 30, L.MKT_AH_SHORT)
+        Half("vendor", 397, 55, L.MKT_VENDOR_SHORT)
+        local sep = r:CreateTexture(nil, "ARTWORK")
+        sep:SetColorTexture(0.6, 0.63, 0.67, 0.5)
+        sep:SetSize(1, 14)
+        sep:SetPoint("LEFT", 396, 0)
         r.unit = Label(r, "", "GameFontHighlightSmall")
-        r.unit:SetPoint("LEFT", 440, 0)
-        r.unit:SetWidth(78)
+        r.unit:SetPoint("LEFT", 460, 0)
+        r.unit:SetWidth(70)
         r.total = Label(r, "", "GameFontHighlightSmall")
-        r.total:SetPoint("LEFT", 520, 0)
-        r.total:SetWidth(84)
+        r.total:SetPoint("LEFT", 532, 0)
+        r.total:SetWidth(72)
         p.mp.itemRows[i] = r
     end
     p.mp.itemEmpty = Label(itemFrame, L.MKT_NO_ITEM, "GameFontDisable")
@@ -525,17 +541,29 @@ function MP.Refresh(p)
             r.up:SetScript("OnClick", function()
                 state.qty[l.id] = math.min(l.max, l.qty + (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
             end)
-            local age = l.mode == "ah" and M.AHAge(l.id) or nil
-            if l.mode == "ah" then
-                r.where.text:SetText(("|cff%s%s|r"):format(M.AGE_COLOR[age] or "ffd100", L.MKT_AH_SHORT))
-            else
-                r.where.text:SetText("|cffcccccc" .. L.MKT_VENDOR_SHORT .. "|r")
+            local age = M.AHAge(l.id)
+            local best = BestMode(l.id)
+            for mode, h in pairs(r.sw) do
+                local on = l.mode == mode
+                if on then
+                    h.bg:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35)
+                else
+                    h.bg:SetColorTexture(1, 1, 1, 0.04)
+                end
+                local color
+                if mode == "ah" then
+                    local known = age ~= "unknown" and age ~= "none"
+                    color = on and (known and M.AGE_COLOR[age] or "999999") or (known and "8a8f96" or "555555")
+                    h.text:SetText(("|cff%s%s%s|r"):format(color, L.MKT_AH_SHORT, known and "" or "?"))
+                else
+                    h.text:SetText(("|cff%s%s|r"):format(on and "ffffff" or "8a8f96", L.MKT_VENDOR_SHORT))
+                end
+                h.best:SetShown(best == mode and (mode == "vendor" or (age ~= "unknown" and age ~= "none")))
+                h:SetScript("OnClick", function(_, btn)
+                    if btn == "RightButton" then state.mode[l.id] = nil else state.mode[l.id] = mode end
+                    MP.Refresh(p)
+                end)
             end
-            r.where:SetScript("OnClick", function(_, btn)
-                if btn == "RightButton" then state.mode[l.id] = nil
-                else state.mode[l.id] = (l.mode == "ah") and "vendor" or "ah" end
-                MP.Refresh(p)
-            end)
             r.unit:SetText(l.unit and M.Money(l.unit) or "|cff999999?|r")
             r.total:SetText((l.on and l.unit and l.qty > 0) and M.Money(l.total) or "|cff777777—|r")
             r:SetAlpha(l.on and 1 or 0.55)

@@ -281,6 +281,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.0-beta3 | Touche de pêche depuis le menu du logo, bouton Couche (clic = fenêtre LayerSwap), vert clair "pêché par un autre joueur", niveau de pêche dans le butin partagé, debug moins bavard |
 | 1.0-beta4 | Un seul cercle par point d'apparition (20 m, tous noms, avec toutes les données), heure de la première prise devant chaque banc dans les sessions |
 | 1.1-beta | Calcul du marché (journal → Sessions), prix marchand, relevé automatique des prix HV à l'ouverture de l'HV, prix HV partagés (royaume + faction) |
+| 1.1-beta2 | Calcul du marché : sessions regroupées (même jour + même zone), bancs décochables (bug), butin dépliable par banc, case "sac", interrupteur HV / Marchand, pièces en icônes ; colonnes des sessions resserrées |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

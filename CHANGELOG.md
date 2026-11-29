@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.1-beta2 (en préparation)
+## 1.1-beta2 - 2026-11-29
+
+- Calcul du marché : le choix HV / marchand devient un **interrupteur à deux côtés [ HV | Marchand ]** : le côté
+  choisi est allumé, une petite coche marque le plus rentable ; "HV?" grisé quand le prix HV est inconnu.
 
 - Calcul du marché : case **"sac"** sur chaque ligne : cochée, on vend à partir de tout le stock du sac
   (les flèches montent jusqu'au stock du sac, proposé : tout), pas seulement ce que les sessions ont pêché.
