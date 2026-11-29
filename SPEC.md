@@ -284,6 +284,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.1-beta2 | Calcul du marché : sessions regroupées (même jour + même zone), bancs décochables (bug), butin dépliable par banc, case "sac", interrupteur HV / Marchand, pièces en icônes ; colonnes des sessions resserrées |
 | 1.1-beta3 | Calcul du marché : prises d'avant les sessions (par jour et zone) ; 300 sessions gardées |
 | 1.1-beta4 | Calcul du marché : ordre fixe des lignes du butin |
+| 1.2-beta | Contenu des coffres pêchés : ouvertures apprises, statistiques partagées, info-bulle ; calcul du marché avec coffres ouverts / fermés |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -393,10 +394,12 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       groupe celui qui demande ; on rejoint sa couche, puis on quitte le groupe). Il ne marcherait qu'entre
       joueurs d'Angler's Guild (pas avec ceux de LayerSwap). LayerSwap reste utilisé s'il est installé.
 
-- [ ] (idée de bgR, à discuter) **Contenu des coffres pêchés** (Malle étanche, coffres...) : le jeu ne donne pas
+- [x] (1.2-beta, à tester en jeu) **Contenu des coffres pêchés** (Malle étanche, coffres...) : le jeu ne donne pas
       leur contenu d'avance, mais l'addon peut l'apprendre quand le joueur en ouvre un (butin reçu juste après
       que le coffre a disparu du sac). Affichage sous la ligne du coffre (journal, fiche du spot, calcul du marché),
       avec %, partagé entre joueurs ; valeur moyenne d'un coffre pour le calcul du marché.
+      Décidé avec bgR : coffre fermé sans prix = 0 ("ne se vend pas" en info-bulle) ; ouvertures de coffres
+      non pêchés comptées dans les statistiques ; statistiques partagées.
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 

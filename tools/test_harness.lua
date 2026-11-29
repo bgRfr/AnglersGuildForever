@@ -115,7 +115,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("AnglersGuildForever", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Market.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Market.lua", "Chests.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -734,4 +734,36 @@ check(Mk.ReceivePrices("A|9999.300." .. (time() - 60) .. "+6362.10.5", "Bob") ==
     and Mk.AHPrice(9999).by == "Bob" and Mk.AHPrice(6362).p == 950, "shared price taken, older one ignored")
 Sy._OnMessage("P|A|9998.777." .. (time() - 30), "Carl")
 check(Mk.AHPrice(9998) and Mk.AHPrice(9998).p == 777, "P message received through the sharing")
+-- 1.2: chests opened from the bags
+MONEY = 1000
+function GetMoney() return MONEY end
+local Ch = ns.Chests
+local nCatch0 = #ns.db.catches
+table.insert(ns.db.catches, { t = 50, i = 21113, n = 1, m = 1446 })
+table.insert(ns.db.catches, { t = 60, i = 21113, n = 1, m = 1446 })
+local oldCI = C_Container.GetContainerItemID
+C_Container.GetContainerItemID = function() return 21113 end
+local session0 = F.session.catches
+Ch._UsedFromBags(0, 1)
+check(Ch.IsOpening(), "a fished chest was just used")
+lootGUID, lootItems = "Item-0-0-ABC", { 6362, 13926 }
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_READY") end end
+MONEY = MONEY + 3456
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "LOOT_CLOSED") end end
+C_Container.GetContainerItemID = oldCI
+check(F.session.catches == session0 and #ns.db.catches == nCatch0 + 2, "the chest loot is not a fishing catch")
+local st = Ch.Stats(21113)
+check(st and st.n == 1 and math.floor(st.money) == 3456 and #st.items == 2, "opening recorded (items + coins)")
+local linked
+for _, c in ipairs(ns.db.catches) do if c.i == 21113 and c.op then linked = c end end
+check(linked and linked.t == 50, "linked to the oldest fished chest still closed")
+local enc = Ch.Encode(21113)
+check(enc and enc:find("^21113|1|3456|"), "chest statistics encoded (" .. tostring(enc) .. ")")
+Sy._OnMessage("C|21113|3|900|6362.3.3+7070.2.1", "Bob")
+local st2 = Ch.Stats(21113)
+check(st2.n == 4 and st2.items[1].id == 6362 and st2.items[1].pct == 100, "Bob's openings added to the statistics")
+local ev = Ch.ExpectedValue(21113)
+check(ev and ev > 0, "average value of an opening (" .. tostring(ev) .. ")")
+local items, money = Ch.Contents({ linked.op })
+check(items[6362] == 1 and items[13926] == 1 and money == 3456, "contents of the opened chest")
 print("all tests passed")

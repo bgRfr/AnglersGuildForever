@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2-beta - 2026-11-29
+
+- **Contenu des coffres pêchés** (Malle étanche, coffres, palourdes...) : quand vous ouvrez un coffre depuis vos
+  sacs, l'addon note ce qu'il contenait (objets + pièces) et le relie au coffre pêché le plus ancien encore fermé.
+  Statistiques par sorte de coffre (% de chaque objet, pièces en moyenne, valeur moyenne d'une ouverture),
+  **partagées** entre joueurs, et affichées dans l'info-bulle du coffre partout (sacs, fiche d'un spot, journal).
+  Les ouvertures de coffres non pêchés comptent aussi dans les statistiques.
+- **Calcul du marché** : sous la ligne d'un coffre, ce que les coffres **ouverts** ont vraiment donné (une ligne par
+  objet avec case, quantité, HV / marchand, et les pièces trouvées) ; les coffres **fermés** sont comptés bruts, au
+  prix du coffre (0 avec "ne se vend pas" en info-bulle s'il n'a aucun prix), avec en dessous la valeur moyenne
+  si vous l'ouvrez. Total des pièces à part.
+- Le butin d'un coffre ouvert n'est jamais compté comme une prise de pêche.
+
 ## 1.1-beta4 - 2026-11-29
 
 - Calcul du marché : les lignes du butin restent **à leur place** (les plus pêchés d'abord) : choisir HV / marchand

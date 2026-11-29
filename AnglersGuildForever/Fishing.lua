@@ -356,6 +356,7 @@ end
 -- so any loot that arrives during the line or up to 3 s after it ends counts as a catch.
 local lastFishEnd, lastLootAt = 0, 0
 local function IsCatch()
+    if ns.Chests and ns.Chests.IsOpening() then return false end -- 1.2: a chest opened from the bags
     if IsFishingLoot and IsFishingLoot() then return true end
     return F.IsChanneling() or (GetTime() - lastFishEnd) < 3
 end

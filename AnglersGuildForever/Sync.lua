@@ -8,6 +8,7 @@
 --   L|spotId|entries       loot of a spot (Share.EncodeLoot), split if long
 --   K|spotId|item.skill+.. average fishing skill per item on that spot (1.0, ignored before)
 --   P|faction|id.price.time+..  auction house prices (1.1), same realm and faction only
+--   C|chestId|n|coins|id.count.present+..  what my openings of a fished chest gave (1.2)
 -- A newcomer receives (by whisper) every spot I can share; then only the changes are sent.
 local ADDON, ns = ...
 local L = ns.L
@@ -146,8 +147,22 @@ function Sync.PushPrices(ids)
     if CanSend() and ids and #ids > 0 then PushPricesTo(ids, "WORLD") end
 end
 
+-- 1.2: statistics of my openings of one kind of chest
+local function PushChestTo(id, dist, target)
+    if not ns.Chests then return end
+    local msg = ns.Chests.Encode(id)
+    if msg and #msg + 2 <= MAX_LEN then Push("C|" .. msg, dist, target) end
+end
+
+function Sync.PushChest(id)
+    if CanSend() then PushChestTo(id, "WORLD") end
+end
+
 local function PushEverything(dist, target)
     if ns.Market then PushPricesTo(ns.Market.FreshIds(), dist, target) end
+    if ns.Chests then
+        for _, id in ipairs(ns.Chests.MyChestIds()) do PushChestTo(id, dist, target) end
+    end
     local spots = Sync.Shareable()
     PushSpots(spots, dist, target)
     for _, spot in ipairs(spots) do
@@ -243,6 +258,8 @@ local function OnMessage(msg, sender)
                 peer.lootBatch, peer.lootAt = localId, time()
             end
         end
+    elseif kind == "C" then -- 1.2: chest statistics
+        if ns.Chests then ns.Chests.Receive(rest, peer.key) end
     elseif kind == "P" then -- 1.1: auction house prices
         if ns.Market and ns.db.settings.market.share then ns.Market.ReceivePrices(rest, sender) end
     elseif kind == "K" then -- 1.0: average skill per item (after the "L" lines of the spot)

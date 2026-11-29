@@ -167,18 +167,22 @@ end
 
 -- caught items in the selection: { [itemID] = count }
 local function Caught()
-    local counts = {}
+    local counts, opened = {}, {}
     for _, b in ipairs(MP.Blocks()) do
         if state.sessions[b.key] then
             for _, c in ipairs(BlockCatches(b)) do
                 local gk = b.key .. "|" .. (c.sp or ("w" .. (c.m or 0)))
                 if state.groups[gk] ~= false and state.loot[gk .. "|" .. c.i] ~= false then
                     counts[c.i] = (counts[c.i] or 0) + (c.n or 1)
+                    if c.op then -- 1.2: this fished chest was opened
+                        opened[c.i] = opened[c.i] or {}
+                        table.insert(opened[c.i], c.op)
+                    end
                 end
             end
         end
     end
-    return counts
+    return counts, opened
 end
 
 -- best way to sell one item: "ah" if its auction price (after the 5 %) beats the vendor
@@ -201,34 +205,88 @@ local function UnitNet(id, mode)
 end
 
 -- item lines: { id, caught, bag, qty, mode, unit, total, on }
+-- one line to sell: key (state), id (item), kind ("item" | "chest" | "content" | "money" | "hint")
+local function SellLine(key, id, count, bag, kind, parent)
+    local fromBag = (kind ~= "content") and state.useBag[key] and true or false
+    local maxQ = fromBag and bag or count
+    local q = state.qty[key]
+    if q == nil then
+        if kind == "content" then q = count else q = fromBag and bag or math.min(count, bag) end
+    end
+    q = math.max(0, math.min(q, maxQ))
+    local mode = state.mode[key] or BestMode(id)
+    local unit = UnitNet(id, mode)
+    local on = not state.off[key] and not (parent and state.off[parent])
+    local notSold = false
+    if kind == "chest" and not unit then
+        -- a chest with no vendor price and none at the auction house: 0 ("cannot be sold")
+        local v = M.VendorPrice(id)
+        if v == 0 and BestMode(id) == "vendor" then unit, notSold = 0, true end
+    elseif kind == "chest" and unit == 0 then
+        notSold = true
+    end
+    return { key = key, id = id, kind = kind, caught = count, bag = bag, qty = q, mode = mode, unit = unit,
+        total = (on and unit) and unit * q or 0, on = on, max = maxQ, fromBag = fromBag, notSold = notSold, parent = parent }
+end
+
 function MP.Lines()
-    local list = {}
-    for id, n in pairs(Caught()) do
+    local top = {}
+    local counts, opened = Caught()
+    for id, n in pairs(counts) do
         local bag = BagCount(id)
-        -- the bag box ticked: everything in the bags can be sold (max = bag stock, proposed = all of it)
-        local fromBag = state.useBag[id] and true or false
-        local maxQ = fromBag and bag or n
-        local q = state.qty[id]
-        if q == nil then q = fromBag and bag or math.min(n, bag) end
-        q = math.max(0, math.min(q, maxQ))
-        local mode = state.mode[id] or BestMode(id)
-        local unit = UnitNet(id, mode)
-        local on = not state.off[id]
-        table.insert(list, { id = id, caught = n, bag = bag, qty = q, mode = mode, unit = unit,
-            total = (on and unit) and unit * q or 0, on = on, max = maxQ, fromBag = fromBag })
+        local keys = opened[id] or {}
+        local isChest = #keys > 0 or (ns.Chests and ns.Chests.IsChest(id))
+        if not isChest then
+            table.insert(top, { SellLine(id, id, n, bag, "item") })
+        else
+            -- the chest line counts the closed ones (sold as they are), then what the opened ones gave
+            local closed = n - #keys
+            local head = SellLine(id, id, closed, bag, "chest")
+            head.caught, head.opened, head.closed = n, #keys, closed
+            local group = { head }
+            if #keys > 0 then
+                local items, money = ns.Chests.Contents(keys)
+                local ids = {}
+                for i in pairs(items) do table.insert(ids, i) end
+                table.sort(ids)
+                for _, i in ipairs(ids) do
+                    table.insert(group, SellLine("c" .. id .. ":" .. i, i, items[i], BagCount(i), "content", id))
+                end
+                if money > 0 then
+                    local mk = "m" .. id
+                    local on = not state.off[mk] and not state.off[id]
+                    table.insert(group, { key = mk, id = id, kind = "money", caught = money, qty = 1, unit = money,
+                        total = on and money or 0, on = on, max = 1, mode = "vendor", parent = id })
+                end
+            end
+            if closed > 0 then
+                local v, nOpen = ns.Chests.ExpectedValue(id)
+                if v and v > 0 then
+                    table.insert(group, { key = "h" .. id, id = id, kind = "hint", text = L.MKT_IF_OPENED:format(M.Money(v), nOpen),
+                        qty = 0, total = 0, on = false, caught = 0, max = 0 })
+                end
+            end
+            table.insert(top, group)
+        end
     end
     -- a fixed order (most fished first): choosing auction / vendor or a quantity never moves the lines
-    table.sort(list, function(a, b)
-        if a.caught ~= b.caught then return a.caught > b.caught end
-        return a.id < b.id
+    table.sort(top, function(a, b)
+        if a[1].caught ~= b[1].caught then return a[1].caught > b[1].caught end
+        return a[1].id < b[1].id
     end)
+    local list = {}
+    for _, g in ipairs(top) do
+        for _, l in ipairs(g) do table.insert(list, l) end
+    end
     return list
 end
 
 function MP.Totals(lines)
-    local vendor, ah, missing = 0, 0, 0
+    local vendor, ah, missing, coins = 0, 0, 0, 0
     for _, l in ipairs(lines) do
-        if l.on and l.qty > 0 then
+        if l.kind == "money" then
+            if l.on then coins = coins + l.unit end -- coins: counted as they are
+        elseif l.kind ~= "hint" and l.on and l.qty > 0 then
             if l.unit then
                 if l.mode == "ah" then ah = ah + l.unit * l.qty else vendor = vendor + l.unit * l.qty end
             else
@@ -236,7 +294,7 @@ function MP.Totals(lines)
             end
         end
     end
-    return vendor, ah, missing
+    return vendor, ah, missing, coins
 end
 
 ---------------------------------------------------------------------------
@@ -355,6 +413,8 @@ function MP.Build(p)
             GameTooltip:SetItemByID(row.id)
             GameTooltip:AddLine(" ")
             M.AddPriceLines(GameTooltip, row.id)
+            if row.kind == "chest" and row.closedN and row.closedN > 0 then GameTooltip:AddLine(L.MKT_CLOSED_TT, 0.7, 0.7, 0.7, true) end
+            if ns.Chests and row.kind == "chest" then ns.Chests.AddTooltipLines(GameTooltip, row.id) end
             GameTooltip:Show()
         end)
         r.itemBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -414,12 +474,23 @@ function MP.Build(p)
         Half("ah", 366, 30, L.MKT_AH_SHORT)
         Half("vendor", 397, 55, L.MKT_VENDOR_SHORT)
         local sep = r:CreateTexture(nil, "ARTWORK")
+        r.sep = sep
         sep:SetColorTexture(0.6, 0.63, 0.67, 0.5)
         sep:SetSize(1, 14)
         sep:SetPoint("LEFT", 396, 0)
         r.unit = Label(r, "", "GameFontHighlightSmall")
         r.unit:SetPoint("LEFT", 460, 0)
         r.unit:SetWidth(70)
+        r.unitHover = CreateFrame("Frame", nil, r)
+        r.unitHover:SetAllPoints(r.unit)
+        r.unitHover:SetScript("OnEnter", function(self)
+            local row = self:GetParent()
+            if not row.unitTip then return end
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(row.unitTip, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        r.unitHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
         r.total = Label(r, "", "GameFontHighlightSmall")
         r.total:SetPoint("LEFT", 532, 0)
         r.total:SetWidth(72)
@@ -552,30 +623,64 @@ function MP.Refresh(p)
     for i, r in ipairs(p.mp.itemRows) do
         local l = lines[state.itemOffset + i]
         if l then
-            r.id = l.id
+            r.id, r.kind, r.closedN = l.id, l.kind, l.closed
+            r.unitTip = l.notSold and L.MKT_NOT_SOLD_TT or nil
+            local key = l.key
+            local indent = (l.kind == "content" or l.kind == "money" or l.kind == "hint") and 20 or 0
+            r.check:ClearAllPoints(); r.check:SetPoint("LEFT", indent, 0)
+            r.itemBtn:ClearAllPoints(); r.itemBtn:SetPoint("LEFT", 22 + indent, 0)
+            r.name:SetWidth(164 - indent)
+            local plain = l.kind == "money" or l.kind == "hint"
+            r.check:SetShown(l.kind ~= "hint")
+            r.have:SetShown(not plain)
+            r.bagCheck:SetShown(l.kind == "item" or l.kind == "chest")
+            r.down:SetShown(not plain); r.up:SetShown(not plain); r.qty:SetShown(not plain)
+            for _, h in pairs(r.sw) do h:SetShown(not plain) end
+            r.sep:SetShown(not plain)
+            r.icon:SetShown(l.kind ~= "hint")
+            if l.kind == "hint" then
+                r.icon:SetTexture(nil)
+                r.name:SetWidth(560)
+                r.name:SetText("|cff8fd18f" .. l.text .. "|r")
+                r.unit:SetText(""); r.total:SetText("")
+                r:SetAlpha(1)
+                r:Show()
+            elseif l.kind == "money" then
+                r.icon:SetTexture("Interface\\MoneyFrame\\UI-GoldIcon")
+                r.name:SetText(L.MKT_COINS)
+                r.check:SetChecked(l.on)
+                r.check:SetScript("OnClick", function(self)
+                    if self:GetChecked() then state.off[key] = nil else state.off[key] = true end
+                    MP.Refresh(p)
+                end)
+                r.unit:SetText("")
+                r.total:SetText(l.on and M.Money(l.total) or "|cff777777—|r")
+            else
             r.icon:SetTexture(F.ItemIcon(l.id))
-            r.name:SetText(Loot.ColoredName(l.id))
-            r.check:SetChecked(l.on)
+            local nm = Loot.ColoredName(l.id)
+            if l.kind == "chest" and (l.opened or 0) > 0 then nm = nm .. " |cff777777(" .. L.MKT_OPENED:format(l.opened) .. ")|r" end
+            r.name:SetText(nm)
+            r.check:SetChecked(l.on and true or false)
             r.check:SetScript("OnClick", function(self)
-                if self:GetChecked() then state.off[l.id] = nil else state.off[l.id] = true end
+                if self:GetChecked() then state.off[key] = nil else state.off[key] = true end
                 MP.Refresh(p)
             end)
-            r.have:SetText(HaveText(l))
+            r.have:SetText(l.kind == "content" and ("x" .. l.caught) or HaveText(l))
             r.bagCheck:SetChecked(l.fromBag)
             r.bagCheck:SetEnabled(l.on)
             r.bagCheck:SetScript("OnClick", function(self)
-                state.useBag[l.id] = self:GetChecked() or nil
-                state.qty[l.id] = nil -- proposed again: all the bag, or the catches
+                state.useBag[key] = self:GetChecked() or nil
+                state.qty[key] = nil -- proposed again: all the bag, or the catches
                 MP.Refresh(p)
             end)
             r.qty:SetText(l.on and l.qty or ("|cff777777" .. l.qty .. "|r"))
             r.down:SetEnabled(l.on and l.qty > 0)
             r.up:SetEnabled(l.on and l.qty < l.max)
             r.down:SetScript("OnClick", function()
-                state.qty[l.id] = math.max(0, l.qty - (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
+                state.qty[key] = math.max(0, l.qty - (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
             end)
             r.up:SetScript("OnClick", function()
-                state.qty[l.id] = math.min(l.max, l.qty + (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
+                state.qty[key] = math.min(l.max, l.qty + (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
             end)
             local age = M.AHAge(l.id)
             local best = BestMode(l.id)
@@ -596,13 +701,18 @@ function MP.Refresh(p)
                 end
                 h.best:SetShown(best == mode and (mode == "vendor" or (age ~= "unknown" and age ~= "none")))
                 h:SetScript("OnClick", function(_, btn)
-                    if btn == "RightButton" then state.mode[l.id] = nil else state.mode[l.id] = mode end
+                    if btn == "RightButton" then state.mode[key] = nil else state.mode[key] = mode end
                     MP.Refresh(p)
                 end)
             end
-            r.unit:SetText(l.unit and M.Money(l.unit) or "|cff999999?|r")
+            if l.notSold then
+                r.unit:SetText("|cff999999" .. M.Money(0) .. "|r")
+            else
+                r.unit:SetText(l.unit and M.Money(l.unit) or "|cff999999?|r")
+            end
             r.total:SetText((l.on and l.unit and l.qty > 0) and M.Money(l.total) or "|cff777777—|r")
-            r:SetAlpha(l.on and 1 or 0.55)
+            end
+            r:SetAlpha((l.on or l.kind == "hint") and 1 or 0.55)
             r:Show()
         else
             r.id = nil
@@ -611,9 +721,11 @@ function MP.Refresh(p)
     end
 
     -- totals
-    local vendor, ah, missing = MP.Totals(lines)
-    p.mp.totals:SetText(L.MKT_TOTALS:format(M.Money(vendor), M.Money(ah)))
-    p.mp.grand:SetText(L.MKT_GRAND:format(M.Money(vendor + ah)))
+    local vendor, ah, missing, coins = MP.Totals(lines)
+    local tot = L.MKT_TOTALS:format(M.Money(vendor), M.Money(ah))
+    if coins > 0 then tot = tot .. "    " .. L.MKT_COINS_TOTAL:format(M.Money(coins)) end
+    p.mp.totals:SetText(tot)
+    p.mp.grand:SetText(L.MKT_GRAND:format(M.Money(vendor + ah + coins)))
     local known, newest = 0, nil
     for _, id in ipairs(M.KnownItems()) do
         local e = M.AHPrice(id)

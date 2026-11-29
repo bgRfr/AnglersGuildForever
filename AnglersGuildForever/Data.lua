@@ -285,6 +285,11 @@ function Data.DeleteSource(id)
             if (id == "sync" and not isImport) or key == "imp:" .. id then ns.db.shared[key] = nil end
         end
     end
+    if id == "sync" and ns.db.chestShared then -- 1.2: chest statistics of the other players
+        for key in pairs(ns.db.chestShared) do
+            if key:sub(1, 4) ~= "imp:" then ns.db.chestShared[key] = nil end
+        end
+    end
     ns.Fire("SOURCE_DELETED", id)
     ns.Refresh()
 end
