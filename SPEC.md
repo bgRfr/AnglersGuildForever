@@ -286,6 +286,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.1-beta4 | Calcul du marché : ordre fixe des lignes du butin |
 | 1.2-beta | Contenu des coffres pêchés : ouvertures apprises, statistiques partagées, info-bulle ; calcul du marché avec coffres ouverts / fermés |
 | 1.2-beta2 | Coffres reconnus même jamais ouverts (fermés / ouverts) |
+| 1.2-beta3 | Détail des sessions plus lisible : grandes icônes, 2 butins par ligne |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

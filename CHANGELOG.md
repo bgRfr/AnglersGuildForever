@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2-beta3 (en préparation)
+## 1.2-beta3 - 2026-11-29
 
 - Journal → détail d'une session : **plus gros et plus lisible** : nom de la zone en grand, bancs en texte normal,
   et le butin avec une **grande icône**, son nom et son nombre ("x4"), **2 par ligne** ; survol = info-bulle de l'objet.
