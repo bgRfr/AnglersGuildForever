@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "1.2-beta3"
+ns.VERSION = "1.3-beta"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\AnglersGuildForever\\Media\\"
 
@@ -22,6 +22,7 @@ ns.DEFAULT_COLORS = {
     manual     = { r = 0.05, g = 0.55, b = 0.15 }, -- dark green: I validated it by hand
     others     = { r = 0.62, g = 0.92, b = 0.30 }, -- light green: fished by another player (detected by his addon)
     unverified = { r = 0.85, g = 0.92, b = 1.00 }, -- neutral: known, not seen by me
+    water      = { r = 1.00, g = 0.55, b = 0.12 }, -- orange: wide spot, open water (outside the pools)
     low        = { r = 1.00, g = 0.20, b = 0.15 }, -- red: doubtful (low community score, v0.6)
     deleted    = { r = 1.00, g = 0.15, b = 0.10 }, -- red cross: deleted by me
     highlight  = { r = 1.00, g = 0.82, b = 0.20 }, -- halo of search results
@@ -39,6 +40,7 @@ ns.DEFAULTS = {
         ringAlpha = 0.95,
         showIcon = true,
         continentDots = true,
+        water = true,       -- 1.3: orange circles "wide spot, open water"
         dotSize = 9,
         zoomMin = 0.75,     -- scale when the zone map is zoomed out
         zoomMax = 1.6,      -- scale when the zone map is fully zoomed in

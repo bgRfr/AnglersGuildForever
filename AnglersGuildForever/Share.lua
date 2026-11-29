@@ -67,7 +67,7 @@ end
 function Share.MyLoot(spotId)
     local agg, list = {}, {}
     for _, c in ipairs(ns.db.catches or {}) do
-        if c.sp == spotId and not c.src then
+        if (c.sp or c.ws) == spotId and not c.src then
             local key = ("%d.%s.%d.%d"):format(c.i, FAM_CODE[c.f or "fish"] or "f", Share.Bracket(c.sk), c.lu and 1 or 0)
             agg[key] = (agg[key] or 0) + (c.n or 1)
         end
@@ -85,7 +85,7 @@ end
 function Share.MySkills(spotId)
     local sum, n, out = {}, {}, {}
     for _, c in ipairs(ns.db.catches or {}) do
-        if c.sp == spotId and not c.src and c.sk then
+        if (c.sp or c.ws) == spotId and not c.src and c.sk then
             sum[c.i] = (sum[c.i] or 0) + c.sk * (c.n or 1)
             n[c.i] = (n[c.i] or 0) + (c.n or 1)
         end

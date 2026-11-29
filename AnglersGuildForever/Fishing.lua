@@ -391,6 +391,16 @@ local function LogCatch()
             })
         end
     end
+    -- 1.3: a catch outside the pools joins its orange circle (open water sector)
+    if not (pool and pool.spotId) and ns.Water then
+        local w
+        for k = #ns.db.catches, 1, -1 do
+            local c = ns.db.catches[k]
+            if c.t ~= time() or c.sp then break end
+            w = ns.Water.Assign(c) or w
+        end
+        if w and ns.Sync and ns.Sync.MarkWaterDirty then ns.Sync.MarkWaterDirty(w) end
+    end
     while #ns.db.catches > 5000 do table.remove(ns.db.catches, 1) end
     ns.Fire("FISHING_UPDATE")
 end

@@ -115,7 +115,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("AnglersGuildForever", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Market.lua", "Chests.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Water.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Market.lua", "Chests.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -778,4 +778,42 @@ C_Map.GetMapInfo = function(id) if id == 12345 then return nil end return gmi(id
 SlashCmdList.ONDURSSHOALS("zones")
 C_Map.GetMapInfo = gmi
 check(printed[#printed]:find("12345") ~= nil and printed[#printed]:find("140") ~= nil, "/os zones lists the zone with its estimate (" .. printed[#printed] .. ")")
+-- 1.3: orange circles (open water)
+local Wa = ns.Water
+for k in pairs(Wa.All()) do Wa.All()[k] = nil end
+for _, c in ipairs(ns.db.catches) do c.ws = nil end
+local c1 = { t = 80, i = 6362, n = 1, m = 1446, x = 0.05, y = 0.05, sk = 200 }
+local c2 = { t = 81, i = 4603, n = 1, m = 1446, x = 0.10, y = 0.05, sk = 210, lu = 6533 }
+local c3 = { t = 82, i = 6362, n = 1, m = 1446, x = 0.60, y = 0.60, sk = 220 }
+local c4 = { t = 83, i = 6362, n = 1, m = 1446, x = 0.06, y = 0.06, sp = "somepool" }
+for _, c in ipairs({ c1, c2, c3, c4 }) do table.insert(ns.db.catches, c) end
+Wa.AssignAll()
+check(c1.ws and c1.ws == c2.ws and c3.ws and c3.ws ~= c1.ws and c4.ws == nil, "open water grouped by sector, pools apart")
+local wA = Wa.Get(c1.ws)
+check(wA.n == 2 and math.abs(wA.x - 0.075) < 1e-6, "centre follows the catches")
+local itW, totW = ns.Loot.Items({ scope = "spot", spot = wA, fam = "fish" })
+check(totW == 2, "the orange circle has the same loot sheet (" .. totW .. ")")
+local _, totLure = ns.Loot.Items({ scope = "spot", spot = wA, fam = "fish", lure = "with" })
+check(totLure == 1, "lure filter works on it")
+check(Data.Status(wA) == "water", "status open water")
+-- a catch between two circles brings them together
+local m1 = { t = 85, i = 6362, n = 1, m = 1446, x = 0.10, y = 0.40 }
+local m2 = { t = 86, i = 6362, n = 1, m = 1446, x = 0.40, y = 0.40 }
+local m3 = { t = 87, i = 6362, n = 1, m = 1446, x = 0.25, y = 0.40 }
+for _, c in ipairs({ m1, m2 }) do table.insert(ns.db.catches, c); Wa.Assign(c) end
+check(m1.ws ~= m2.ws, "300 yards apart: two circles")
+table.insert(ns.db.catches, m3); Wa.Assign(m3)
+check(m1.ws == m2.ws and m2.ws == m3.ws and Wa.Get(m1.ws).n == 3, "circles closer than 250 yards merge")
+-- sharing
+local enc = Wa.Encode(wA.id and Wa.Get(c1.ws) or wA)
+local rec = Wa.Decode(enc)
+check(rec and rec.m == 1446, "orange circle encoded")
+Sy._OnMessage("W|zz1,1446,0.0700,0.0500", "Bob")
+check(ns.db.aliases["Bob:zz1"] == c1.ws, "Bob's orange circle joins mine")
+Sy._OnMessage("W|zz2,1446,0.9500,0.1000", "Bob")
+local bw = Wa.Get(ns.db.aliases["Bob:zz2"])
+check(bw and bw.src == "sync", "a far one is new")
+Sy._OnMessage("L|zz2|6362.f.3.0.4", "Bob")
+local _, totB = ns.Loot.Items({ scope = "spot", spot = bw, fam = "fish" })
+check(totB == 4 and Wa.Visible(bw), "its loot shared")
 print("all tests passed")

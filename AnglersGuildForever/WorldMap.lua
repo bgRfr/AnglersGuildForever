@@ -160,12 +160,13 @@ function Pin:HandleClick(button)
     local wantsMenu = (button == "LeftButton" and IsShiftKeyDown())
         or (button == "RightButton" and not IsShiftKeyDown())
     if wantsMenu then
-        -- the circle that was clicked first, then the other circles under the mouse
-        local spots = { self.spot }
+        -- the circle that was clicked first, then the other circles under the mouse (not the orange ones)
+        local spots = {}
+        if not self.spot.water then table.insert(spots, self.spot) end
         for _, p in ipairs(PinsUnderMouse(self:GetMap())) do
-            if p.spot ~= self.spot then table.insert(spots, p.spot) end
+            if p.spot ~= self.spot and not p.spot.water then table.insert(spots, p.spot) end
         end
-        ns.Menus.SpotMenu(self, spots)
+        if #spots > 0 then ns.Menus.SpotMenu(self, spots) end
     elseif button == "RightButton" then
         -- Shift + right-click on a circle: same as on the map (add a pool here)
         local map = self:GetMap()
@@ -228,6 +229,18 @@ function Provider:RefreshAllData()
             if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
                 map:AcquirePin(TEMPLATE, spot, x, y, mode)
                 count = count + 1
+            end
+        end
+    end
+    -- 1.3: orange circles (open water), on zone maps only
+    if mode == "ring" and ns.Water and s.worldmap.water ~= false then
+        for _, w in pairs(ns.Water.All()) do
+            if ns.Water.Visible(w) then
+                local x, y = WM.Project(w.m, w.x, w.y, mapID)
+                if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+                    map:AcquirePin(TEMPLATE, w, x, y, mode)
+                    count = count + 1
+                end
             end
         end
     end

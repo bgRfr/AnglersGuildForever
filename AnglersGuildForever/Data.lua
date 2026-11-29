@@ -159,6 +159,7 @@ end
 
 -- Status from the point of view of the current player.
 function Data.Status(spot)
+    if spot.water then return "water" end
     if spot.mine == "deleted" then return "deleted" end
     if spot.mine == "fished" then return "fished" end
     if spot.mine == "manual" then return "manual" end
@@ -283,6 +284,11 @@ function Data.DeleteSource(id)
         for key in pairs(ns.db.shared) do
             local isImport = key:sub(1, 4) == "imp:"
             if (id == "sync" and not isImport) or key == "imp:" .. id then ns.db.shared[key] = nil end
+        end
+    end
+    if id == "sync" and ns.db.water then -- 1.3: orange circles only known from the other players
+        for wid, w in pairs(ns.db.water) do
+            if w.src == "sync" and (w.n or 0) == 0 then ns.db.water[wid] = nil end
         end
     end
     if id == "sync" and ns.db.chestShared then -- 1.2: chest statistics of the other players

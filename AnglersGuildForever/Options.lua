@@ -239,7 +239,7 @@ local function BuildGeneral(p)
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)
-    for _, key in ipairs({ "fished", "manual", "others", "unverified", "low", "deleted", "highlight" }) do
+    for _, key in ipairs({ "fished", "manual", "others", "unverified", "low", "deleted", "water", "highlight" }) do
         y = ColorSwatch(p, key, x, y)
     end
     Button(p, L.OPT_RESET_COLORS, x, y - 4, 170, function()
@@ -257,6 +257,7 @@ local function BuildWorldMap(p)
     y = Check(p, L.OPT_MAP_ICON, x, y, function() return w().showIcon end, function(v) w().showIcon = v end)
     y = Check(p, L.OPT_MAP_CONTINENT, x, y,
         function() return w().continentDots end, function(v) w().continentDots = v end)
+    y = Check(p, L.OPT_MAP_WATER, x, y, function() return w().water ~= false end, function(v) w().water = v end)
     y = y - 6
     y = Slider(p, L.OPT_MAP_SIZE, x, y, 10, 48, 1, "%d px",
         function() return w().size end, function(v) w().size = v end)

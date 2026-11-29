@@ -736,7 +736,21 @@ function MP.Refresh(p)
     local tot = L.MKT_TOTALS:format(M.Money(vendor), M.Money(ah))
     if coins > 0 then tot = tot .. "    " .. L.MKT_COINS_TOTAL:format(M.Money(coins)) end
     p.mp.totals:SetText(tot)
-    p.mp.grand:SetText(L.MKT_GRAND:format(M.Money(vendor + ah + coins)))
+    -- 1.3: per hour of fishing in the ticked sessions
+    local secs = 0
+    for _, b in ipairs(MP.Blocks()) do
+        if state.sessions[b.key] then
+            if #b.sessions > 0 then
+                for _, sess in ipairs(b.sessions) do secs = secs + ((sess.last or sess.first) - sess.first) end
+            else
+                secs = secs + (b.last - b.first)
+            end
+        end
+    end
+    local grand = vendor + ah + coins
+    local txt = L.MKT_GRAND:format(M.Money(grand))
+    if grand > 0 and secs >= 60 then txt = txt .. "   |cff9aa4ae" .. L.MKT_PER_HOUR:format(M.MoneyShort(grand * 3600 / secs)) .. "|r" end
+    p.mp.grand:SetText(txt)
     local known, newest = 0, nil
     for _, id in ipairs(M.KnownItems()) do
         local e = M.AHPrice(id)

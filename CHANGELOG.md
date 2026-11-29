@@ -1,6 +1,22 @@
 # Changelog
 
-## 1.2-beta4 (en préparation)
+## 1.3-beta - 2026-11-29
+
+- **Cercles orange "spot large · eau libre"** : les prises faites hors des bancs sont regroupées par secteur
+  (une prise rejoint le cercle orange le plus proche à moins de 250 m, sinon en crée un ; deux cercles qui se
+  rapprochent fusionnent). Sur la grande carte seulement (pas la minicarte), un peu plus grands qu'un banc.
+  Clic = la même fiche qu'un banc (butin, %, compétence, avec / sans appât, filtres). Vos anciennes prises en eau
+  libre sont regroupées tout de suite. Partagés avec les autres joueurs. Options → Carte pour les masquer ;
+  couleur réglable.
+- **L'or que rapporte la pêche** (meilleur prix de chaque prise : HV après 5 %, marchand, ou valeur moyenne
+  d'ouverture d'un coffre) :
+  - Journal → Sessions : colonnes **VALEUR** et **OR / H** ;
+  - Journal → Zones : colonne **PAR PRISE** ;
+  - Journal → Meilleurs spots : interrupteur **[ Par rareté | Par or ]** ; par or : valeur par prise et or / h estimé
+    (avec votre temps moyen par prise), cercles orange compris ;
+  - Calcul du marché : "~ X / heure" à côté du total estimé.
+- Le tutoriel (page 2) mentionne les cercles orange.
+
 
 - **Niveau de pêche des zones de Forever** : "Région niv. : ~150 (estimé)" à partir du niveau le plus bas avec
   lequel vous y avez pêché, quand le vrai niveau n'est pas connu. `/os zones` liste les zones sans niveau ;

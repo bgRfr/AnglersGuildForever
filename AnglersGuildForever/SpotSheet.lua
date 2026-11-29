@@ -257,7 +257,7 @@ end
 Refresh = function()
     if not (win and state.spot) then return end
     local spot = state.spot
-    local title = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
+    local title = spot.water and L.WATER_TITLE or spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
     win.title:SetText(title)
     win.sub:SetText(("%s  %.1f, %.1f  ·  |cffffd100%s|r  ·  %s"):format(Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
         L.REGION_LVL:format(Data.ZoneLevelText(spot.m)), L["STATUS_" .. Data.Status(spot)]))
@@ -409,6 +409,6 @@ ns.On("BG_CHANGED", function() if win and win:IsShown() then Refresh() end end)
 ns.On("TRAVEL_CHANGED", function() if win and win:IsShown() then Refresh() end end)
 ns.On("REFRESH", function()
     if win and win:IsShown() then
-        if state.spot and not ns.db.spots[state.spot.id] then win:Hide() else Refresh() end
+        if state.spot and not ns.db.spots[state.spot.id] and not (ns.Water and ns.Water.Get(state.spot.id)) then win:Hide() else Refresh() end
     end
 end)

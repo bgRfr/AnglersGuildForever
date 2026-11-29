@@ -101,6 +101,42 @@ function M.AddPriceLines(tt, id)
     end
 end
 
+-- 1.3: what one item brings at best: auction house (after the 5 %), vendor, or for a chest the average
+-- value of an opening when known
+function M.BestUnit(id)
+    local v = M.VendorPrice(id) or 0
+    local e = M.AHPrice(id)
+    local ah = (e and (e.p or 0) > 0) and e.p * (1 - AH_CUT) or 0
+    local best = math.max(v, ah)
+    if ns.Chests then
+        local ev = ns.Chests.ExpectedValue(id)
+        if ev and ev > best then best = ev end
+    end
+    return best
+end
+
+function M.CatchValue(c) return M.BestUnit(c.i) * (c.n or 1) end
+
+-- the two biggest coins only ("2g 60s", "45s 12c"): for narrow columns
+function M.MoneyShort(copper)
+    copper = math.floor((copper or 0) + 0.5)
+    if copper >= 10000 then copper = copper - copper % 100 end
+    return M.Money(copper)
+end
+
+-- average fishing time of one catch (seconds), from the sessions; nil when unknown
+function M.SecondsPerCatch()
+    local secs, n = 0, 0
+    for _, s in ipairs(ns.db.sessions or {}) do
+        if (s.catches or 0) > 0 and (s.last or s.first) > s.first then
+            secs = secs + (s.last - s.first)
+            n = n + s.catches
+        end
+    end
+    if n < 5 then return nil end
+    return secs / n
+end
+
 -- Every fishing item worth a price: the base list, my catches, the loot shared by the others
 function M.KnownItems()
     local set, list = {}, {}

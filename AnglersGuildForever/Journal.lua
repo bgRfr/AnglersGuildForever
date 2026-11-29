@@ -120,11 +120,12 @@ end
 
 -- Generic table rows (text columns), clickable
 local function TableRows(parent, y, cols, n, onClick)
-    local t = { rows = {} }
+    local t = { rows = {}, headers = {} }
     for _, c in ipairs(cols) do
         local h = Label(parent, c[1], "GameFontNormalSmall")
         h:SetPoint("TOPLEFT", c[2], y)
         h:SetTextColor(0.6, 0.63, 0.67)
+        table.insert(t.headers, h)
     end
     for i = 1, n do
         local r = CreateFrame("Button", nil, parent)
@@ -431,8 +432,9 @@ local function BuildPast(p)
     p.listView = CreateFrame("Frame", nil, p)
     p.listView:SetAllPoints()
     p.table = TableRows(p.listView, 0, {
-        { L.J_COL_DATE, 4, 80 }, { L.J_COL_ZONE, 86, 140 }, { L.J_COL_TIME, 230, 60 },
-        { L.J_CASTS, 294, 55 }, { L.J_CATCHES, 352, 55 }, { L.J_RATE, 410, 50 }, { L.J_COL_RARE, 464, 142 },
+        { L.J_COL_DATE, 4, 78 }, { L.J_COL_ZONE, 84, 100 }, { L.J_COL_TIME, 186, 52 },
+        { L.J_CASTS, 240, 44 }, { L.J_CATCHES, 286, 44 }, { L.J_RATE, 332, 40 },
+        { L.J_COL_VALUE, 374, 68 }, { L.J_COL_GOLDH, 444, 68 }, { L.J_COL_RARE, 514, 90 },
     }, 18, function(sess) p.detail = sess; p.offset = 0; J.Refresh() end)
     p.empty = Label(p.listView, L.J_NO_PAST, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -26)
@@ -594,7 +596,13 @@ local function RefreshPast(p)
             r.cells[4]:SetText(sess.casts)
             r.cells[5]:SetText(#catches)
             r.cells[6]:SetText(sess.casts > 0 and (math.floor(#catches / sess.casts * 100 + 0.5) .. " %") or "—")
-            r.cells[7]:SetText(rare and Loot.ColoredName(rare) or "—")
+            -- 1.3: what the session brought (best price of each catch) and per hour
+            local value = 0
+            for _, c in ipairs(catches) do value = value + ns.Market.CatchValue(c) end
+            local secs = (sess.last or sess.first) - sess.first
+            r.cells[7]:SetText(value > 0 and ns.Market.MoneyShort(value) or "—")
+            r.cells[8]:SetText((value > 0 and secs >= 60) and ns.Market.MoneyShort(value * 3600 / secs) or "—")
+            r.cells[9]:SetText(rare and Loot.ColoredName(rare) or "—")
             r.full = sess.current and L.J_CURRENT_OF:format(date("%H:%M", sess.first))
                 or L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
             r:Show()
@@ -608,8 +616,8 @@ end
 
 local function BuildZones(p)
     p.table = TableRows(p, 0, {
-        { L.J_COL_ZONE, 4, 170 }, { L.J_CASTS, 178, 60 }, { L.J_CATCHES, 242, 60 },
-        { L.J_RATE, 306, 55 }, { L.J_MOST, 365, 230 },
+        { L.J_COL_ZONE, 4, 150 }, { L.J_CASTS, 158, 55 }, { L.J_CATCHES, 216, 55 },
+        { L.J_RATE, 274, 50 }, { L.J_COL_PERCATCH, 328, 80 }, { L.J_MOST, 412, 190 },
     }, 18, function(z) ShowZoneOnMap(z.mapID) end)
     p.empty = Label(p, L.J_EMPTY, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -26)
@@ -626,7 +634,8 @@ local function RefreshZones(p)
             r.cells[2]:SetText(z.casts or "—")
             r.cells[3]:SetText(z.catches)
             r.cells[4]:SetText(z.casts and z.casts > 0 and (math.floor(z.catches / z.casts * 100 + 0.5) .. " %") or "—")
-            r.cells[5]:SetText(z.top and (Loot.ColoredName(z.top) .. "  x" .. z.topCount) or "—")
+            r.cells[5]:SetText((z.perCatch or 0) > 0 and ns.Market.MoneyShort(z.perCatch) or "—")
+            r.cells[6]:SetText(z.top and (Loot.ColoredName(z.top) .. "  x" .. z.topCount) or "—")
             r.full = z.name
             r:Show()
         else
@@ -638,19 +647,74 @@ local function RefreshZones(p)
 end
 
 local function BuildBest(p)
+    p.mode = "rare"
     local intro = Label(p, L.J_BEST_INTRO, "GameFontHighlightSmall")
     intro:SetPoint("TOPLEFT", 0, 0)
-    intro:SetWidth(W - 200)
+    intro:SetWidth(W - 420)
+    p.intro = intro
+    -- 1.3: [ By rarity | By gold ]
+    p.sw = {}
+    for k, def in ipairs({ { "rare", L.J_BY_RARE, 100 }, { "gold", L.J_BY_GOLD, 90 } }) do
+        local b = CreateFrame("Button", nil, p)
+        b:SetSize(def[3], 20)
+        b:SetPoint("TOPRIGHT", k == 1 and -92 or -2, 2)
+        b.bg = b:CreateTexture(nil, "BACKGROUND")
+        b.bg:SetAllPoints()
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 1, 1, 0.12)
+        b.text = Label(b, def[2], "GameFontHighlightSmall")
+        b.text:SetPoint("CENTER")
+        b:SetScript("OnClick", function() p.mode = def[1]; J.Refresh() end)
+        p.sw[def[1]] = b
+    end
     p.table = TableRows(p, -30, {
         { L.J_COL_SPOT, 4, 180 }, { L.J_COL_ZONE, 188, 120 }, { L.J_CATCHES, 312, 50 },
         { L.J_COL_SKILL, 366, 55 }, { L.J_COL_RARE, 425, 175 },
     }, 16, function(s) ShowSpotOnMap(s.spot) end)
+    p.goldTable = TableRows(p, -30, {
+        { L.J_COL_SPOT, 4, 180 }, { L.J_COL_ZONE, 188, 110 }, { L.J_CATCHES, 302, 46 },
+        { L.J_COL_PERCATCH, 352, 80 }, { L.J_COL_GOLDH, 436, 80 }, { L.J_COL_SKILL, 520, 60 },
+    }, 16, function(s) if not s.spot.water then ShowSpotOnMap(s.spot) end end)
     p.empty = Label(p, L.J_EMPTY_SPOTS, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -56)
 end
 
 local function RefreshBest(p)
-    local list = Loot.BestSpots()
+    for mode, b in pairs(p.sw) do
+        local on = p.mode == mode
+        if on then b.bg:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.35) else b.bg:SetColorTexture(1, 1, 1, 0.05) end
+        b.text:SetTextColor(on and 1 or 0.6, on and 1 or 0.63, on and 1 or 0.67)
+    end
+    local gold = p.mode == "gold"
+    p.intro:SetText(gold and L.J_BEST_GOLD_INTRO or L.J_BEST_INTRO)
+    -- two tables, one shown
+    for _, r in ipairs(p.goldTable.rows) do r:Hide() end
+    for _, r in ipairs(p.table.rows) do r:Hide() end
+    for _, h in ipairs(p.table.headers) do h:SetShown(not gold) end
+    for _, h in ipairs(p.goldTable.headers) do h:SetShown(gold) end
+    local list = Loot.BestSpots(gold and "gold" or nil)
+    if gold then
+        for i, r in ipairs(p.goldTable.rows) do
+            local s = list[i]
+            if s then
+                local name = s.spot.water and ("|cffff8c1f" .. L.WATER_TITLE .. "|r") or (s.spot.tname or L["FAM_" .. (s.spot.fam or "fish") .. "_LONG"])
+                r.data, r.itemID = s, s.rare
+                r.cells[1]:SetText(name)
+                r.cells[2]:SetText(Data.ZoneName(s.spot.m))
+                r.cells[3]:SetText(s.catches)
+                r.cells[4]:SetText(s.perCatch > 0 and ns.Market.MoneyShort(s.perCatch) or "—")
+                r.cells[5]:SetText(s.perHour and s.perHour > 0 and ns.Market.MoneyShort(s.perHour) or "—")
+                r.cells[6]:SetText(s.skill or "—")
+                r.full = name .. " - " .. Data.ZoneName(s.spot.m)
+                r:Show()
+            else
+                r.data, r.itemID = nil, nil
+            end
+        end
+        p.empty:SetShown(#list == 0)
+        return
+    end
     for i, r in ipairs(p.table.rows) do
         local s = list[i]
         if s then

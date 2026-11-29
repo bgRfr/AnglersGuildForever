@@ -31,12 +31,15 @@ end
 -- filter = { scope = "spot"|"type", spot = spot, fam = "fish"|..., brackets = {b1=true..}|nil,
 --            lure = nil|"with"|"without" }
 local function Match(c, filter)
-    if filter.fam and c.f ~= filter.fam then return false end
+    local water = filter.spot and filter.spot.water
+    if filter.fam and (c.f or (water and "fish")) ~= filter.fam then return false end
     if filter.scope == "spot" then
-        if c.sp ~= filter.spot.id then return false end
+        if (c.sp or c.ws) ~= filter.spot.id then return false end -- 1.3: or its orange circle
     elseif filter.scope == "type" then
         local spot = filter.spot
-        if spot.tname then
+        if spot.water then -- every orange circle
+            if not c.ws then return false end
+        elseif spot.tname then
             if c.pn ~= spot.tname then return false end
         elseif not c.f then
             return false
@@ -203,7 +206,7 @@ end
 function Loot.RarestOnSpot(spot)
     local counts = {}
     for _, c in ipairs(Catches()) do
-        if c.sp == spot.id then counts[c.i] = (counts[c.i] or 0) + 1 end
+        if (c.sp or c.ws) == spot.id then counts[c.i] = (counts[c.i] or 0) + 1 end
     end
     local best, bq, bn
     for id, n in pairs(counts) do
@@ -219,7 +222,7 @@ function Loot.BestLureOnSpot(spot)
     if not rare then return nil end
     local best, bb = nil, -1
     for _, c in ipairs(Catches()) do
-        if c.sp == spot.id and c.i == rare and c.lu then
+        if (c.sp or c.ws) == spot.id and c.i == rare and c.lu then
             local b = ns.LURES[c.lu] and ns.LURES[c.lu].bonus or 0
             if b > bb then best, bb = c.lu, b end
         end
@@ -281,8 +284,9 @@ function Loot.Zones()
     local by = {}
     for _, c in ipairs(Catches()) do
         if c.m then
-            local z = by[c.m] or { mapID = c.m, catches = 0, items = {} }
+            local z = by[c.m] or { mapID = c.m, catches = 0, items = {}, value = 0 }
             z.catches = z.catches + 1
+            if ns.Market then z.value = z.value + ns.Market.CatchValue(c) end
             z.items[c.i] = (z.items[c.i] or 0) + 1
             by[c.m] = z
         end
@@ -293,30 +297,42 @@ function Loot.Zones()
         local top, topN = nil, 0
         for id, n in pairs(z.items) do if n > topN then top, topN = id, n end end
         table.insert(out, { mapID = m, name = ns.Data.ZoneName(m), catches = z.catches,
-            casts = casts[m], top = top, topCount = topN })
+            casts = casts[m], top = top, topCount = topN, perCatch = z.catches > 0 and z.value / z.catches or 0 })
     end
     table.sort(out, function(a, b) return a.catches > b.catches end)
     return out
 end
 
 -- Best spots: spots with catches, average skill and rarest item, best first
-function Loot.BestSpots()
+-- mode "gold" (1.3): orange circles too, best value per catch first
+function Loot.BestSpots(mode)
+    local gold = mode == "gold"
     local by = {}
     for _, c in ipairs(Catches()) do
-        if c.sp and ns.db.spots[c.sp] then
-            local s = by[c.sp] or { spot = ns.db.spots[c.sp], catches = 0, skSum = 0, skN = 0 }
+        local id = c.sp or (gold and c.ws) or nil
+        local spot = id and (ns.db.spots[id] or (ns.Water and ns.Water.Get(id)))
+        if spot then
+            local s = by[id] or { spot = spot, catches = 0, skSum = 0, skN = 0, value = 0 }
             s.catches = s.catches + 1
             if c.sk then s.skSum = s.skSum + c.sk; s.skN = s.skN + 1 end
-            by[c.sp] = s
+            if gold and ns.Market then s.value = s.value + ns.Market.CatchValue(c) end
+            by[id] = s
         end
     end
+    local spc = gold and ns.Market and ns.Market.SecondsPerCatch()
     local out = {}
     for _, s in pairs(by) do
         s.skill = s.skN > 0 and math.floor(s.skSum / s.skN + 0.5) or nil
         s.rare = Loot.RarestOnSpot(s.spot)
+        s.perCatch = s.catches > 0 and s.value / s.catches or 0
+        s.perHour = spc and spc > 0 and s.perCatch * 3600 / spc or nil
         table.insert(out, s)
     end
-    table.sort(out, function(a, b) return a.catches > b.catches end)
+    if gold then
+        table.sort(out, function(a, b) return a.perCatch > b.perCatch end)
+    else
+        table.sort(out, function(a, b) return a.catches > b.catches end)
+    end
     return out
 end
 
@@ -325,7 +341,7 @@ end
 function Loot.ItemShareOnSpot(spot, match, maxSkill)
     local total, hit, byItem = 0, 0, {}
     for _, c in ipairs(Catches()) do
-        if c.sp == spot.id and (not maxSkill or not c.sk or c.sk <= maxSkill) then
+        if (c.sp or c.ws) == spot.id and (not maxSkill or not c.sk or c.sk <= maxSkill) then
             total = total + 1
             if match(F.ItemName(c.i)) then
                 hit = hit + 1

@@ -287,6 +287,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.2-beta | Contenu des coffres pêchés : ouvertures apprises, statistiques partagées, info-bulle ; calcul du marché avec coffres ouverts / fermés |
 | 1.2-beta2 | Coffres reconnus même jamais ouverts (fermés / ouverts) |
 | 1.2-beta3 | Détail des sessions plus lisible : grandes icônes, 2 butins par ligne |
+| 1.3-beta | Cercles orange eau libre (250 m, carte seulement, partagés), or par heure (sessions, zones, meilleurs spots par or, calcul du marché), niveaux des zones de Forever (estimation, /os zones, /os niveau), calcul "3 x 4 pc" dans l'info-bulle |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -376,7 +377,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
         (COMMODITY_SEARCH_RESULTS_UPDATED / ITEM_SEARCH_RESULTS_UPDATED), au rythme permis.
       - Ensuite : or par heure, meilleurs spots / zones pour l'or.
 
-- [ ] (1.3, plan proposé à bgR) **Cercles orange "eau libre"** (spot large, hors des bancs).
+- [x] (1.3-beta, validé par bgR : 250 m, pas de minicarte ; à tester en jeu) **Cercles orange "eau libre"** (spot large, hors des bancs).
       - Une prise en eau libre rejoint le cercle orange le plus proche si elle est à moins de **250 m** de son centre,
         sinon un nouveau cercle est créé ; le centre suit la moyenne des prises. Deux cercles qui se rapprochent
         à moins de 250 m fusionnent. Résultat : peu de cercles, un par secteur (un lac, un bout de côte) ;

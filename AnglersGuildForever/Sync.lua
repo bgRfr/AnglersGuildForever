@@ -9,6 +9,7 @@
 --   K|spotId|item.skill+.. average fishing skill per item on that spot (1.0, ignored before)
 --   P|faction|id.price.time+..  auction house prices (1.1), same realm and faction only
 --   C|chestId|n|coins|id.count.present+..  what my openings of a fished chest gave (1.2)
+--   W|id,mapID,x,y          an orange circle (open water, 1.3); its loot in "L" / "K" lines
 -- A newcomer receives (by whisper) every spot I can share; then only the changes are sent.
 local ADDON, ns = ...
 local L = ns.L
@@ -163,6 +164,9 @@ local function PushEverything(dist, target)
     if ns.Chests then
         for _, id in ipairs(ns.Chests.MyChestIds()) do PushChestTo(id, dist, target) end
     end
+    if ns.Water then
+        for _, w in ipairs(ns.Water.Mine()) do PushWater(w, dist, target) end
+    end
     local spots = Sync.Shareable()
     PushSpots(spots, dist, target)
     for _, spot in ipairs(spots) do
@@ -258,6 +262,9 @@ local function OnMessage(msg, sender)
                 peer.lootBatch, peer.lootAt = localId, time()
             end
         end
+    elseif kind == "W" then -- 1.3: an orange circle (open water); its loot follows in "L" lines
+        local rec = ns.Water and ns.Water.Decode(rest)
+        if rec then ns.Water.Receive(rec, peer.key); ns.Refresh() end
     elseif kind == "C" then -- 1.2: chest statistics
         if ns.Chests then ns.Chests.Receive(rest, peer.key) end
     elseif kind == "P" then -- 1.1: auction house prices
@@ -279,7 +286,25 @@ function Sync.MarkDirty(spot)
     if spot and spot.id then dirty[spot.id] = true end
 end
 
+-- 1.3: orange circles (open water) changed by a catch
+local dirtyWater = {}
+function Sync.MarkWaterDirty(w)
+    if w and w.id then dirtyWater[w.id] = true end
+end
+
+local function PushWater(w, dist, target)
+    Push("W|" .. ns.Water.Encode(w), dist, target)
+    PushLoot(w, dist, target)
+end
+
 local function Flush()
+    if next(dirtyWater) and CanSend() and ns.Water then
+        for id in pairs(dirtyWater) do
+            local w = ns.Water.Get(id)
+            if w and (w.n or 0) > 0 then PushWater(w, "WORLD") end
+        end
+        dirtyWater = {}
+    end
     if not next(dirty) or not CanSend() then return end
     local spots = {}
     for id in pairs(dirty) do

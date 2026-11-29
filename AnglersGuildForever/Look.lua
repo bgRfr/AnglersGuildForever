@@ -74,6 +74,7 @@ function Look.Apply(frame, spot, mode, opts)
     end
 
     local size = opts.size
+    if spot.water then size = math.floor(size * 1.5 + 0.5) end -- a wide spot
     frame:SetSize(size, size)
 
     if status == "deleted" then
@@ -88,7 +89,7 @@ function Look.Apply(frame, spot, mode, opts)
     frame.Ring:SetVertexColor(r, g, b, opts.ringAlpha or 0.95)
     frame.Ring:Show()
 
-    if opts.showIcon and size >= 14 then
+    if opts.showIcon and size >= 14 and not spot.water then
         frame.Icon:SetTexture(ns.MEDIA .. (GLYPH[spot.fam] or GLYPH.other))
         local isz = math.floor(size * 0.45 + 0.5)
         frame.Icon:SetSize(isz, isz)
@@ -103,6 +104,17 @@ end
 function Look.TooltipLines(tt, spot, compact)
     local L = ns.L
     local status = ns.Data.Status(spot)
+    if spot.water then -- 1.3: orange circle
+        if compact then
+            tt:AddDoubleLine("• " .. L.WATER_TITLE, ns.Plural(spot.n or 0, "N_CATCH", "N_CATCHES"), 1, 1, 1, Look.Color("water"))
+            return
+        end
+        tt:AddLine(L.WATER_TITLE, Look.Color("water"))
+        tt:AddLine(L.WATER_SUB, 0.8, 0.8, 0.8, true)
+        tt:AddLine(L.WATER_COUNT:format(ns.Plural(spot.n or 0, "N_CATCH", "N_CATCHES")), 1, 1, 1)
+        tt:AddLine(("%s  %.1f, %.1f"):format(ns.Data.ZoneName(spot.m), spot.x * 100, spot.y * 100), 0.5, 0.5, 0.5)
+        return
+    end
     local title = spot.tname or L["FAM_" .. (spot.fam or "other") .. "_LONG"]
     if compact then
         tt:AddDoubleLine("• " .. title, L["STATUS_" .. status], 1, 1, 1, Look.Color(status))
