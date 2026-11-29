@@ -292,6 +292,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] v0.2b : le butin d'un banc donne-t-il son identifiant (GetLootSourceInfo) ?
 - [ ] v0.2 : le ciblage doux détecte-t-il les bancs et le bouchon ?
 
+## 13 bis. À faire (notés pendant les tests)
+
+- [ ] Fiche du spot : le bouton "Arrêter le suivi" est trop étroit, "suivi" touche le bord. Agrandir le bouton
+      (ou réduire le texte).
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```
