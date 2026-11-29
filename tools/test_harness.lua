@@ -710,7 +710,7 @@ local far = Data.Add(1446, 0.15, 0.99, "fish", nil, "Banc de saumons"); far.mine
 check(D.MergeDuplicates(25, sA) == 0 and ns.db.spots[far.id], "a circle 50 yd away is another spawn point")
 -- 1.1: auction house prices
 local Mk = ns.Market
-check(Mk.Money(12345):find("1") ~= nil, "money text (" .. Mk.Money(12345) .. ")")
+check(Mk.Money(12345):find("UI%-GoldIcon") and Mk.Money(12345):find("UI%-CopperIcon") and not Mk.Money(500):find("Gold"), "money with coin icons (" .. Mk.Money(12345) .. ")")
 check(Mk.VendorPrice(6362) == 6, "vendor price from the game")
 check(Mk.AHAge(6362) == "unknown", "no auction price before the auction house")
 for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "AUCTION_HOUSE_SHOW") end end

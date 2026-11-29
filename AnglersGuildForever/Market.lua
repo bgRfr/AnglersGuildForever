@@ -25,14 +25,15 @@ M.BASE_ITEMS = {
 ---------------------------------------------------------------------------
 -- Money text
 ---------------------------------------------------------------------------
+-- with the game's gold / silver / copper coin icons: "1 [or] 23 [argent] 45 [cuivre]"
+local COIN = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
 function M.Money(copper)
     copper = math.floor((copper or 0) + 0.5)
-    if GetCoinTextureString then return GetCoinTextureString(copper) end
     local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
     local t = {}
-    if g > 0 then table.insert(t, ("|cffffd700%d%s|r"):format(g, L.MONEY_G)) end
-    if s > 0 or g > 0 then table.insert(t, ("|cffc7c7cf%d%s|r"):format(s, L.MONEY_S)) end
-    table.insert(t, ("|cffeda55f%d%s|r"):format(c, L.MONEY_C))
+    if g > 0 then table.insert(t, ("|cffffffff%d|r" .. COIN):format(g, "Gold")) end
+    if s > 0 or g > 0 then table.insert(t, ("|cffffffff%d|r" .. COIN):format(s, "Silver")) end
+    if c > 0 or copper == 0 or g == 0 then table.insert(t, ("|cffffffff%d|r" .. COIN):format(c, "Copper")) end
     return table.concat(t, " ")
 end
 
