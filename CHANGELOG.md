@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1-beta2 (en préparation)
+
+- Journal → Sessions : moins d'espace entre la date et la zone ; la colonne "butin le plus rare" a plus de place.
+
 ## 1.1-beta - 2026-11-29
 
 - **Calcul du marché** : journal → **Sessions → Calcul du marché**. ① Cochez une ou plusieurs sessions, et dans

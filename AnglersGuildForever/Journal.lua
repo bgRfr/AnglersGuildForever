@@ -432,8 +432,8 @@ local function BuildPast(p)
     p.listView = CreateFrame("Frame", nil, p)
     p.listView:SetAllPoints()
     p.table = TableRows(p.listView, 0, {
-        { L.J_COL_DATE, 4, 110 }, { L.J_COL_ZONE, 118, 140 }, { L.J_COL_TIME, 262, 60 },
-        { L.J_CASTS, 326, 55 }, { L.J_CATCHES, 384, 55 }, { L.J_RATE, 442, 50 }, { L.J_COL_RARE, 496, 110 },
+        { L.J_COL_DATE, 4, 80 }, { L.J_COL_ZONE, 86, 140 }, { L.J_COL_TIME, 230, 60 },
+        { L.J_CASTS, 294, 55 }, { L.J_CATCHES, 352, 55 }, { L.J_RATE, 410, 50 }, { L.J_COL_RARE, 464, 142 },
     }, 18, function(sess) p.detail = sess; p.offset = 0; J.Refresh() end)
     p.empty = Label(p.listView, L.J_NO_PAST, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -26)
