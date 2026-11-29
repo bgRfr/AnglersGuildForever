@@ -446,7 +446,9 @@ end
 function Panel.Show()
     if not (ns.IsEnabled() and P().enabled) then return end
     if not frame then Build(); Panel.Layout() end
-    frame.layer:SetShown(ns.LayerSwap and ns.LayerSwap.Available() or false)
+    local lsOk = ns.LayerSwap and ns.LayerSwap.Available() or false
+    frame.layer:SetShown(lsOk)
+    if ns.LayerSwap then ns.Debug(ns.LayerSwap.Describe()) end
     lastActivity = GetTime()
     frame:Show()
     Panel.UpdateValues()

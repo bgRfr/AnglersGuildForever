@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7 - 2026-11-29
+
+- **Bouton "⇄ Couche"** : détection de LayerSwap plus large (addon chargé, fonctions de raccourci
+  ou commande /ls), le bouton passe par /ls si besoin. Diagnostic : `/os layer` (et `/os debug`).
+
 ## 0.4.6 - 2026-11-29
 
 - **Nouveau logo** (choix A) : poisson blanc qui mord un hameçon doré, badge rond turquoise et doré.

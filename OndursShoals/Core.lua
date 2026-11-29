@@ -112,6 +112,9 @@ local function SlashHandler(msg)
         ns.Panel.Toggle()
     elseif cmd == "sound" or cmd == "son" then
         ns.Sound.Toggle()
+    elseif cmd == "layer" or cmd == "couche" then
+        ns.Print(ns.LayerSwap.Describe())
+        ns.LayerSwap.Swap()
     elseif cmd == "import" then
         ns.Prefill.Import(true)
     elseif cmd == "journal" then
