@@ -298,6 +298,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (ou réduire le texte).
 - [ ] Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
       (idées, style, couleurs).
+- [ ] Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
+      cette fenêtre". Contenu à définir avec bgR : en reparler ensemble avant de le faire.
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
