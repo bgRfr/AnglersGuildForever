@@ -279,6 +279,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.0-beta | Tutoriel 4 pages au démarrage (case "ne plus afficher", bouton dans Options → Général, /os tuto) |
 | 1.0-beta2 | Correction : banc relié à un cercle lointain (survol imprécis) → prises en eau libre ; le cercle sous le bouchon devient le banc |
 | 1.0-beta3 | Touche de pêche depuis le menu du logo, bouton Couche (clic = fenêtre LayerSwap), vert clair "pêché par un autre joueur", niveau de pêche dans le butin partagé, debug moins bavard |
+| 1.0-beta4 | Un seul cercle par point d'apparition (20 m, tous noms, avec toutes les données), heure de la première prise devant chaque banc dans les sessions |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

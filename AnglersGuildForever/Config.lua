@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "1.0-beta3"
+ns.VERSION = "1.0-beta4"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\AnglersGuildForever\\Media\\"
 

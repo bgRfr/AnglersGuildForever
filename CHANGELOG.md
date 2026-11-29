@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0-beta4 (en préparation)
+## 1.0-beta4 - 2026-11-29
 
 - Journal → Sessions : chaque banc du détail d'une session montre **l'heure de la première prise** ("15:20"),
   et les bancs sont rangés dans l'ordre où ils ont été pêchés.
