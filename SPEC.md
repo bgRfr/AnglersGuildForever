@@ -351,6 +351,13 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       du jeu, connu de l'addon) et à l'**hôtel des ventes** (seulement via un addon d'enchères installé, comme
       Auctionator ou TSM, ou un relevé fait à l'HV) ; or par heure, meilleurs spots / zones pour l'or.
 
+- [ ] (idée de bgR, à discuter ensemble avant de faire) **Cercles orange "eau libre"** : les prises faites hors
+      des bancs regroupées par secteur (cercle orange d'environ 100 à 150 m de rayon pour commencer), avec leur
+      fiche (butin, %, compétence, appât) comme un banc, pour avoir les stats de pêche d'une zone. Les prises
+      en eau libre gardent déjà leur position : les anciennes pêches peuvent être regroupées aussi.
+      À décider : grille fixe ou cercles centrés là où on a pêché, rayon, affichage (carte / minicarte),
+      partage avec les autres joueurs.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```
