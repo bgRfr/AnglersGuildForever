@@ -1,4 +1,4 @@
--- Ondur's Shoals - core: saved variables, events, slash commands, on/off
+-- Angler's Guild - core: saved variables, events, slash commands, on/off
 local ADDON, ns = ...
 local L = ns.L
 
@@ -7,7 +7,7 @@ OndursShoals = ns -- global handle, handy for /dump and other addons
 ---------------------------------------------------------------------------
 -- Utilities
 ---------------------------------------------------------------------------
-local PREFIX = "|cff33ccaaOndur's Shoals|r: "
+local PREFIX = "|cff33ccaaAngler's Guild|r: "
 
 function ns.Print(fmt, ...)
     local msg = select("#", ...) > 0 and fmt:format(...) or fmt
@@ -136,6 +136,8 @@ end
 
 SLASH_ONDURSSHOALS1 = "/os"
 SLASH_ONDURSSHOALS2 = "/ondursshoals"
+SLASH_ONDURSSHOALS3 = "/ag"           -- Angler's Guild
+SLASH_ONDURSSHOALS4 = "/anglersguild"
 SlashCmdList.ONDURSSHOALS = SlashHandler
 
 ---------------------------------------------------------------------------

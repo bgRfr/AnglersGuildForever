@@ -1,4 +1,4 @@
--- Ondur's Shoals - exchange format of spots and loot, shared by the live sharing (Sync.lua)
+-- Angler's Guild - exchange format of spots and loot, shared by the live sharing (Sync.lua)
 -- and the text import / export (ImportExport.lua).
 --
 -- Spot record  : id,mapID,x,y,family,name,vote,fish,debris,other,possible

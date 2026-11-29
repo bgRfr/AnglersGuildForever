@@ -1,4 +1,4 @@
--- Ondur's Shoals - circles on the Blizzard world map (data provider + pins)
+-- Angler's Guild - circles on the Blizzard world map (data provider + pins)
 local ADDON, ns = ...
 local L = ns.L
 local Data, Geo, Look = ns.Data, ns.Geo, ns.Look

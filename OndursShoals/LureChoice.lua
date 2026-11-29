@@ -1,4 +1,4 @@
--- Ondur's Shoals - lure choice window (shown when the pole has no lure left)
+-- Angler's Guild - lure choice window (shown when the pole has no lure left)
 -- Each lure is a secure button: one click puts it on the fishing pole.
 local ADDON, ns = ...
 local L = ns.L

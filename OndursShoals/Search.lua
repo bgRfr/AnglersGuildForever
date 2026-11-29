@@ -1,4 +1,4 @@
--- Ondur's Shoals - search window and search highlighting on the maps
+-- Angler's Guild - search window and search highlighting on the maps
 local ADDON, ns = ...
 local L = ns.L
 local Data = ns.Data
@@ -276,7 +276,7 @@ local function BuildWindow()
     logo:SetPoint("TOPLEFT", 12, -10)
     logo:SetTexture("Interface\\Icons\\Trade_Fishing")
     logo:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local title = Label(win, "ONDUR'S SHOALS  |cff9aa4ae" .. L.SEARCH_TITLE .. "|r", "GameFontNormalLarge")
+    local title = Label(win, "ANGLER'S GUILD  |cff9aa4ae" .. L.SEARCH_TITLE .. "|r", "GameFontNormalLarge")
     title:SetPoint("LEFT", logo, "RIGHT", 8, 0)
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")

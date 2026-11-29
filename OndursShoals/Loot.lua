@@ -1,4 +1,4 @@
--- Ondur's Shoals - loot statistics computed from the catch log (ns.db.catches)
+-- Angler's Guild - loot statistics computed from the catch log (ns.db.catches)
 -- A catch: { t, i = itemID, n = quantity, m, x, y, sk = effective skill, lu = lure itemID,
 --            pn = pool name, f = family ("fish"|"debris"|"other"), sp = spot id }
 local ADDON, ns = ...

@@ -1,4 +1,4 @@
--- Ondur's Shoals - live sharing between players who have the addon (v0.6)
+-- Angler's Guild - live sharing between players who have the addon (v0.6)
 --
 -- Addons can only talk between players connected at the same time, through the guild,
 -- the group, a whisper or a chat channel. Here: guild + group + a hidden public channel

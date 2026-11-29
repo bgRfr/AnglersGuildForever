@@ -1,4 +1,4 @@
--- Ondur's Shoals - fishing journal: this session, all time, zones, best spots
+-- Angler's Guild - fishing journal: this session, all time, zones, best spots
 local ADDON, ns = ...
 local L = ns.L
 local F, Loot, Data = ns.Fishing, ns.Loot, ns.Data
@@ -642,7 +642,7 @@ local function Build()
     -- background picture, darkened (common setting: colour / black and white / none)
     ns.Look.SetBackground(win, "fisher")
 
-    local title = Label(win, "ONDUR'S SHOALS  |cff9aa4ae" .. L.PANEL_JOURNAL .. "  v" .. ns.VERSION .. "|r", "GameFontNormalLarge")
+    local title = Label(win, "ANGLER'S GUILD  |cff9aa4ae" .. L.PANEL_JOURNAL .. "  v" .. ns.VERSION .. "|r", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -14)
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")

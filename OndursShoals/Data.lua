@@ -1,4 +1,4 @@
--- Ondur's Shoals - spot database and geometry helpers
+-- Angler's Guild - spot database and geometry helpers
 local ADDON, ns = ...
 local L = ns.L
 

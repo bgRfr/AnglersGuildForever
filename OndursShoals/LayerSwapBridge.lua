@@ -1,4 +1,4 @@
--- Ondur's Shoals - bridge to the LayerSwap addon (by Adam5288), if installed.
+-- Angler's Guild - bridge to the LayerSwap addon (by Adam5288), if installed.
 -- LayerSwap does the layer change itself (a host with LayerSwap invites you and you join his layer).
 -- We only call the two public functions it gives for its own key bindings: no code of LayerSwap
 -- is copied (its licence forbids it), and it works with every LayerSwap user.

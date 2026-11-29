@@ -1,11 +1,11 @@
--- Ondur's Shoals - translations (enUS default, frFR)
+-- Angler's Guild - translations (enUS default, frFR)
 local ADDON, ns = ...
 
 local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
 local enUS = {
-    ADDON_NAME = "Ondur's Shoals",
+    ADDON_NAME = "Angler's Guild",
     -- families
     FAM_fish = "Fish",
     FAM_debris = "Debris",
@@ -64,7 +64,7 @@ local enUS = {
     MSG_STATS = "Known spots: %d (validated by you: %d, deleted: %d).",
     MSG_MENU_MISSING = "Menus are not available on this client.",
     HELP = {
-        "|cffffd100/os|r - open options",
+        "|cffffd100/os|r or |cffffd100/ag|r - open options",
         "|cffffd100/os on|r / |cffffd100/os off|r - enable / disable everything",
         "|cffffd100/os add [fish|debris|other]|r - add a pool at your position",
         "|cffffd100/os search|r - open the search window",
@@ -139,7 +139,7 @@ local enUS = {
     IE_PASTE = "Paste the text above.",
     IE_EXPORT_STATUS = "%s · %d characters",
     IE_PREVIEW = "%d spots, loot of %d spots, from %s (%s)",
-    IE_BAD = "This is not an Ondur's Shoals export.",
+    IE_BAD = "This is not an Angler's Guild export.",
     IE_EMPTY = "No spot in this text.",
     IE_DEFAULT_NAME = "Import from %s",
     IE_DONE = "Import: %d spots read, %d new circles, loot of %d spots.",
@@ -441,7 +441,7 @@ local frFR = {
     MSG_STATS = "Spots connus : %d (validés par vous : %d, supprimés : %d).",
     MSG_MENU_MISSING = "Les menus ne sont pas disponibles sur ce client.",
     HELP = {
-        "|cffffd100/os|r - ouvrir les options",
+        "|cffffd100/os|r ou |cffffd100/ag|r - ouvrir les options",
         "|cffffd100/os on|r / |cffffd100/os off|r - activer / désactiver tout l'addon",
         "|cffffd100/os add [poisson|debris|autre]|r - ajouter un banc à votre position",
         "|cffffd100/os search|r - ouvrir la recherche",
@@ -515,7 +515,7 @@ local frFR = {
     IE_PASTE = "Collez le texte ci-dessus.",
     IE_EXPORT_STATUS = "%s · %d caractères",
     IE_PREVIEW = "%d spots, butin de %d spots, de %s (%s)",
-    IE_BAD = "Ce n'est pas un export Ondur's Shoals.",
+    IE_BAD = "Ce n'est pas un export Angler's Guild.",
     IE_EMPTY = "Aucun spot dans ce texte.",
     IE_DEFAULT_NAME = "Import de %s",
     IE_DONE = "Import : %d spots lus, %d nouveaux cercles, butin de %d spots.",

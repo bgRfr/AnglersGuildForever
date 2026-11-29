@@ -1,4 +1,4 @@
--- Ondur's Shoals - undo / redo of the last actions on spots
+-- Angler's Guild - undo / redo of the last actions on spots
 -- Every change made through Data.Add / Validate / Unvalidate / Delete / Restore /
 -- SetSeenType / Erase is recorded with a copy of the spot before and after it.
 local ADDON, ns = ...
@@ -111,8 +111,8 @@ function History.AddMenuLines(root)
     return true
 end
 
--- Key bindings (Game Menu > Options > Keybindings > Ondur's Shoals)
-BINDING_HEADER_ONDURSSHOALS = "Ondur's Shoals"
+-- Key bindings (Game Menu > Options > Keybindings > Angler's Guild)
+BINDING_HEADER_ONDURSSHOALS = "Angler's Guild"
 BINDING_NAME_ONDURSSHOALS_UNDO = L.BIND_UNDO
 BINDING_NAME_ONDURSSHOALS_REDO = L.BIND_REDO
 BINDING_NAME_ONDURSSHOALS_SEARCH = L.BIND_SEARCH

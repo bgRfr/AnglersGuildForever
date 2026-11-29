@@ -1,4 +1,4 @@
--- Ondur's Shoals - logo button on the minimap edge (drag it around the minimap)
+-- Angler's Guild - logo button on the minimap edge (drag it around the minimap)
 local ADDON, ns = ...
 local L = ns.L
 

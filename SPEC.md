@@ -1,4 +1,4 @@
-# Ondur's Shoals - Cahier des charges
+# Angler's Guild - Cahier des charges
 
 Ce document est la **mémoire du projet** : tout ce qui a été décidé avec bgR (Teth Ondur).
 Il est mis à jour à chaque changement de fonctionnement. À relire avant toute modification.
@@ -88,7 +88,7 @@ Les noms n'apparaissent que dans l'infobulle.
   Annuler / Rétablir.
 - **Annuler / Rétablir** : historique des 20 dernières actions de la session (ajout, validation, suppression,
   type, effacement). Une nouvelle action vide la liste "à rétablir". `/os undo`, `/os redo`,
-  raccourcis clavier (Options → Raccourcis → Ondur's Shoals).
+  raccourcis clavier (Options → Raccourcis → Angler's Guild).
 - L'infobulle des cercles rappelle les raccourcis.
 - **Menu du bouton** : affichages, ajouter un banc à ma position, options.
 - **Fusion** : un ajout à moins de 6 mètres d'un spot existant le valide au lieu de créer un doublon.
@@ -274,6 +274,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -330,7 +331,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (zone, coordonnées, type, nombre, %) ; clic sur un spot = sa fiche + épingle sur la carte ;
       recliquer = retire l'épingle (et referme la fiche).
 
-- [ ] **Nom choisi par bgR : "Angler's Guild"** (prochaine version). Nouveau nom d'addon, plus explicite (bibliothèque communautaire, amis pêcheurs, passion, partage d'infos),
+- [x] (0.6.1) **Nom choisi par bgR : "Angler's Guild"**. Nouveau nom d'addon, plus explicite (bibliothèque communautaire, amis pêcheurs, passion, partage d'infos),
       en anglais ou en français : à choisir avec bgR pour la prochaine version. Garder le dossier et les données
       (OndursShoalsDB) pour ne rien perdre : seul le nom affiché change.
 

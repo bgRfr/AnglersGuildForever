@@ -1,4 +1,4 @@
--- Ondur's Shoals - logo button on the world map (drag it anywhere on the map)
+-- Angler's Guild - logo button on the world map (drag it anywhere on the map)
 local ADDON, ns = ...
 local L = ns.L
 

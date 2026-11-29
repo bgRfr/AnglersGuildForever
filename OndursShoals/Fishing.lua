@@ -1,4 +1,4 @@
--- Ondur's Shoals - one-key fishing, lures, fishing session statistics
+-- Angler's Guild - one-key fishing, lures, fishing session statistics
 --
 -- One key press = one action, always triggered by the player (Blizzard rules):
 --   * fishing pole not equipped  -> equip it from the bags

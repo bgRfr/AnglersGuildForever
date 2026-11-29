@@ -1,4 +1,4 @@
--- Ondur's Shoals - circles on the minimap
+-- Angler's Guild - circles on the minimap
 local ADDON, ns = ...
 local L = ns.L
 local Data, Geo, Look = ns.Data, ns.Geo, ns.Look

@@ -1,7 +1,7 @@
 ## Interface: 16001
-## Title: Ondur's Shoals - Data
-## Notes: Known fishing pool spawn points (community data) for Ondur's Shoals. Optional.
-## Notes-frFR: Emplacements connus des bancs de pêche (données communautaires) pour Ondur's Shoals. Optionnel.
+## Title: Angler's Guild - Data
+## Notes: Known fishing pool spawn points (community data) for Angler's Guild. Optional.
+## Notes-frFR: Emplacements connus des bancs de pêche (données communautaires) pour Angler's Guild. Optionnel.
 ## Author: bgR (data: VMaNGOS project)
 ## Version: 1
 ## X-License: GPL-2.0 (data from VMaNGOS)

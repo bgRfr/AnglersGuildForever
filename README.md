@@ -1,17 +1,19 @@
-<p align="center"><img src="docs/logo.png" width="96" alt="Ondur's Shoals logo"></p>
+<p align="center"><img src="docs/logo.png" width="96" alt="Angler's Guild logo"></p>
 
-# Ondur's Shoals
+# Angler's Guild
+
+*(anciennement Ondur's Shoals : le dossier de l'addon s'appelle toujours `OndursShoals`)*
 
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **0.6.0** - par **bgR** - licence MIT
+Version **0.6.1** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v0.6.0)
+### Ce que fait l'addon (v0.6.1)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -87,7 +89,7 @@ emplacements de bancs connus, pour avoir une carte déjà remplie).
 
 ### Options
 
-Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre onglets :
+Menu du jeu → Options → AddOns → **Angler's Guild**, ou `/os`. Quatre onglets :
 - **Général** : activer / désactiver l'addon, spots supprimés, fiabilité communautaire (bientôt), couleurs
 - **Carte** : affichage, icône du type, points sur les continents, taille, voile intérieur,
   position du bouton, opacité des spots hors recherche
@@ -113,7 +115,7 @@ Menu du jeu → Options → AddOns → **Ondur's Shoals**, ou `/os`. Quatre ongl
 
 ## English
 
-### What it does (v0.6.0)
+### What it does (v0.6.1)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
@@ -143,7 +145,7 @@ Tick **"Load out of date AddOns"** if needed.
 
 ### Options
 
-Game Menu → Options → AddOns → **Ondur's Shoals** (or `/os`), with four tabs:
+Game Menu → Options → AddOns → **Angler's Guild** (or `/os`), with four tabs:
 General (enable, deleted spots, colours), Map, Minimap and Data (spot counter, import / export soon).
 
 ---

@@ -1,4 +1,4 @@
--- Ondur's Shoals - automatic detection of fishing pools (v0.2.3, "plan B")
+-- Angler's Guild - automatic detection of fishing pools (v0.2.3, "plan B")
 --
 -- Test in game (0.2.2): on Forever the loot of a catch comes from the BOBBER, not from the pool.
 -- So the pool is found another way:

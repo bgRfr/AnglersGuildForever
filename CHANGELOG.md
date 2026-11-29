@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 - 2026-11-29
+
+- **Nouveau nom : Angler's Guild** (fenêtres, panneau, options, menus, messages, liste des addons).
+  Le dossier de l'addon et vos données ne changent pas ; le partage reste compatible avec la 0.6.0.
+- Nouveau raccourci de commande : `/ag` (en plus de `/os`).
+
 ## 0.6.0 - 2026-11-29
 
 La communauté : partage entre joueurs et import / export.

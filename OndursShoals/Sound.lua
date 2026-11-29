@@ -1,4 +1,4 @@
--- Ondur's Shoals - "movie mode": everything very low, the bobber splash loud,
+-- Angler's Guild - "movie mode": everything very low, the bobber splash loud,
 -- sound kept when the game is in the background. A second click restores everything.
 local ADDON, ns = ...
 local L = ns.L

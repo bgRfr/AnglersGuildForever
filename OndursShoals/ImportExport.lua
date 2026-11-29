@@ -1,4 +1,4 @@
--- Ondur's Shoals - text import / export of spots with all their information
+-- Angler's Guild - text import / export of spots with all their information
 -- (position, type, validations, families seen, possible types, loot with family / skill / lure).
 -- Addons cannot read or write files: the text is copied (Ctrl+C) and pasted (Ctrl+V),
 -- e.g. through Discord. An import becomes a source of the Data tab (tick / untick / delete).
@@ -188,7 +188,7 @@ function IE.Open(mode)
     win.allBtn:SetShown(export); win.allLbl:SetShown(export)
     win.nameLbl:SetShown(not export); win.name:SetShown(not export)
     if export then
-        win.title:SetText("ONDUR'S SHOALS  |cff9aa4ae" .. L.IE_EXPORT_TITLE .. "|r")
+        win.title:SetText("ANGLER'S GUILD  |cff9aa4ae" .. L.IE_EXPORT_TITLE .. "|r")
         win.help:SetText(L.IE_EXPORT_HELP)
         win.mineBtn:SetChecked(scope == "mine")
         win.allBtn:SetChecked(scope == "all")
@@ -202,7 +202,7 @@ function IE.Open(mode)
         win.edit:SetFocus()
         win.edit:HighlightText()
     else
-        win.title:SetText("ONDUR'S SHOALS  |cff9aa4ae" .. L.IE_IMPORT_TITLE .. "|r")
+        win.title:SetText("ANGLER'S GUILD  |cff9aa4ae" .. L.IE_IMPORT_TITLE .. "|r")
         win.help:SetText(L.IE_IMPORT_HELP)
         win.edit:SetText("")
         win.name:SetText("")

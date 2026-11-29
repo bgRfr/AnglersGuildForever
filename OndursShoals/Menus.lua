@@ -1,4 +1,4 @@
--- Ondur's Shoals - right-click menus
+-- Angler's Guild - right-click menus
 local ADDON, ns = ...
 local L = ns.L
 local Data, Look = ns.Data, ns.Look
@@ -7,7 +7,7 @@ local Menus = {}
 ns.Menus = Menus
 
 StaticPopupDialogs["ONDURSSHOALS_ERASE"] = {
-    text = "Ondur's Shoals\n\n%s",
+    text = "Angler's Guild\n\n%s",
     button1 = YES or "Yes",
     button2 = NO or "No",
     OnAccept = function(self, spot)

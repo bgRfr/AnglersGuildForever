@@ -1,4 +1,4 @@
--- Ondur's Shoals - "Go there" / "Stop tracking": a waypoint towards a spot
+-- Angler's Guild - "Go there" / "Stop tracking": a waypoint towards a spot
 -- 1. the game's map pin (if this client allows it), tracked on screen
 -- 2. otherwise TomTom if installed
 -- 3. otherwise the map opens on the spot, highlighted

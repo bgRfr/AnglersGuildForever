@@ -1,4 +1,4 @@
--- Ondur's Shoals - spot sheet: loot obtained on a spot, by category, with filters
+-- Angler's Guild - spot sheet: loot obtained on a spot, by category, with filters
 -- Opened with a left-click on a circle, or the circle menu "See the loot of this spot".
 local ADDON, ns = ...
 local L = ns.L

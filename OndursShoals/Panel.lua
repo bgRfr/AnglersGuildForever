@@ -1,4 +1,4 @@
--- Ondur's Shoals - compact fishing panel
+-- Angler's Guild - compact fishing panel
 -- Appears when fishing (key or cast), hides after a few minutes without fishing.
 local ADDON, ns = ...
 local L = ns.L
@@ -208,7 +208,7 @@ local function Build()
 
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("ONDUR'S SHOALS")
+    title:SetText("ANGLER'S GUILD")
     title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
 
     local function Tip(btn, line1, line2)

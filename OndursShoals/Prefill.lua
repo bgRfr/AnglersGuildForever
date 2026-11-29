@@ -1,4 +1,4 @@
--- Ondur's Shoals - import of the pre-filled pool spots (optional module OndursShoals_Data)
+-- Angler's Guild - import of the pre-filled pool spots (optional module OndursShoals_Data)
 -- The spots arrive "to confirm" (neutral colour) in the source "Community data",
 -- which can be unticked or deleted in the Data tab like any imported source.
 local ADDON, ns = ...

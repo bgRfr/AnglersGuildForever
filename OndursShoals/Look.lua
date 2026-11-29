@@ -1,4 +1,4 @@
--- Ondur's Shoals - shared look of a spot (used by the world map and the minimap)
+-- Angler's Guild - shared look of a spot (used by the world map and the minimap)
 local ADDON, ns = ...
 local Look = {}
 ns.Look = Look

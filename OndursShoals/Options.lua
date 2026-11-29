@@ -1,11 +1,11 @@
--- Ondur's Shoals - options panel with tabs
--- (Game Menu > Options > AddOns > Ondur's Shoals, or /os)
+-- Angler's Guild - options panel with tabs
+-- (Game Menu > Options > AddOns > Angler's Guild, or /os)
 local ADDON, ns = ...
 local L = ns.L
 local Data = ns.Data
 
 local panel = CreateFrame("Frame", "OndursShoalsOptionsPanel")
-panel.name = "Ondur's Shoals"
+panel.name = "Angler's Guild"
 panel:Hide()
 local refreshers = {}
 local category
@@ -668,7 +668,7 @@ local function BuildData(p)
 end
 
 StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"] = {
-    text = "Ondur's Shoals\n\n" .. L.DATA_DELETE_CONFIRM,
+    text = "Angler's Guild\n\n" .. L.DATA_DELETE_CONFIRM,
     button1 = YES or "Yes",
     button2 = NO or "No",
     OnAccept = function(self, id) Data.DeleteSource(id or self.data) end,

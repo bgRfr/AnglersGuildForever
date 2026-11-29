@@ -1,4 +1,4 @@
--- Ondur's Shoals - current layer of the player
+-- Angler's Guild - current layer of the player
 -- The layer is read from the GUID of the creatures around (mouse-over, target, name plates):
 -- "Creature-0-<server>-<instance>-<zone>-<npc>-<spawn>". On Forever the <server> part tells
 -- the layer (measured by the LayerSwap author: two players on one layer share it).
