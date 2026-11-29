@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 - 2026-11-29
+
+- Bouton "⇄ Couche" du panneau en **vert** (icône et texte) pour qu'il ressorte un peu.
+
 ## 0.4.7 - 2026-11-29
 
 - **Bouton "⇄ Couche"** : détection de LayerSwap plus large (addon chargé, fonctions de raccourci
