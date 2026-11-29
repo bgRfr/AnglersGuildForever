@@ -154,7 +154,7 @@ local function Build()
 
     win.title = Label(win, "", "GameFontNormalLarge")
     win.title:SetPoint("TOPLEFT", 14, -12)
-    win.title:SetWidth(WIDTH - 190)
+    win.title:SetWidth(WIDTH - 220)
     win.title:SetWordWrap(false)
     win.title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
     win.sub = Label(win, "", "GameFontHighlightSmall")
@@ -223,7 +223,7 @@ local function Build()
 
     -- "Go there"
     local go = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-    go:SetSize(120, 22)
+    go:SetSize(150, 22)
     go:SetPoint("TOPRIGHT", -34, -10)
     go:SetScript("OnClick", function() if state.spot then ns.Travel.Toggle(state.spot) end end)
     win.go = go
