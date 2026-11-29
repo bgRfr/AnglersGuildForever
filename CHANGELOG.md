@@ -2,6 +2,9 @@
 
 ## 1.1-beta2 (en préparation)
 
+- Calcul du marché : chaque banc a un bouton **[+] / [-]** pour déplier son butin ; chaque butin a sa case à cocher
+  (décoché = ces prises de ce banc ne comptent pas). Les quantités restent dans "2. Butin".
+
 - Prix affichés avec les **icônes des pièces** d'or, d'argent et de cuivre du jeu (au lieu de po / pa / pc).
 
 - Calcul du marché : **correction**, les bancs d'une session ne pouvaient pas être décochés.

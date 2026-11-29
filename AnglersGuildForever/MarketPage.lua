@@ -16,6 +16,8 @@ local SEL_ROWS, ITEM_ROWS = 6, 8
 local state = {
     sessions = {}, -- [sessionKey] = true
     groups = {},   -- [sessionKey .. "|" .. groupKey] = false when unticked (ticked by default)
+    open = {},     -- [sessionKey .. "|" .. groupKey] = true when its loot is unfolded
+    loot = {},     -- [sessionKey .. "|" .. groupKey .. "|" .. itemID] = false when that loot of that pool is unticked
     off = {},      -- [itemID] = true when the item is unticked
     qty = {},      -- [itemID] = quantity chosen with the arrows
     mode = {},     -- [itemID] = "ah" | "vendor" (else the best price)
@@ -62,6 +64,8 @@ local function Groups(catches)
                 table.insert(list, g)
             end
             g.n = g.n + 1
+            g.items = g.items or {}
+            g.items[c.i] = (g.items[c.i] or 0) + (c.n or 1)
             if c.t and c.t < (g.t or c.t + 1) then g.t = c.t end
         end
     end
@@ -110,7 +114,16 @@ local function SelectionRows()
         table.insert(rows, { kind = "session", block = b, key = b.key })
         if state.sessions[b.key] then
             for _, g in ipairs(Groups(BlockCatches(b))) do
-                table.insert(rows, { kind = "group", key = b.key .. "|" .. g.key, group = g })
+                local gk = b.key .. "|" .. g.key
+                table.insert(rows, { kind = "group", key = gk, group = g })
+                if state.open[gk] then
+                    local ids = {}
+                    for id in pairs(g.items or {}) do table.insert(ids, id) end
+                    table.sort(ids, function(x, y) return g.items[x] > g.items[y] end)
+                    for _, id in ipairs(ids) do
+                        table.insert(rows, { kind = "loot", key = gk .. "|" .. id, id = id, groupKey = gk })
+                    end
+                end
             end
         end
     end
@@ -124,7 +137,7 @@ local function Caught()
         if state.sessions[b.key] then
             for _, c in ipairs(BlockCatches(b)) do
                 local gk = b.key .. "|" .. (c.sp or ("w" .. (c.m or 0)))
-                if state.groups[gk] ~= false then
+                if state.groups[gk] ~= false and state.loot[gk .. "|" .. c.i] ~= false then
                     counts[c.i] = (counts[c.i] or 0) + (c.n or 1)
                 end
             end
@@ -231,7 +244,23 @@ function MP.Build(p)
         r:SetPoint("TOPLEFT", 0, -(i - 1) * 19)
         r.check = SmallCheck(r)
         r.text = Label(r, "", "GameFontHighlightSmall")
-        r.text:SetWidth(W - 60)
+        r.text:SetWidth(W - 90)
+        -- [+] / [-]: unfold the loot of a pool
+        r.fold = CreateFrame("Button", nil, r)
+        r.fold:SetSize(14, 14)
+        r.fold:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight", "ADD")
+        r.icon = r:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(14, 14)
+        r.itemHover = CreateFrame("Frame", nil, r)
+        r.itemHover:SetAllPoints(r.text)
+        r.itemHover:SetScript("OnEnter", function(self)
+            local row = self:GetParent()
+            if not row.itemID then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(row.itemID)
+            GameTooltip:Show()
+        end)
+        r.itemHover:SetScript("OnLeave", function() GameTooltip:Hide() end)
         p.mp.selRows[i] = r
     end
     p.mp.selEmpty = Label(selFrame, L.MKT_NO_SESSION, "GameFontDisable")
@@ -382,12 +411,46 @@ function MP.Refresh(p)
     for i, r in ipairs(p.mp.selRows) do
         local row = rows[state.selOffset + i]
         if row then
-            local indent = row.kind == "group" and 22 or 0
+            local indent = (row.kind == "group" and 38) or (row.kind == "loot" and 76) or 0
             r.check:ClearAllPoints()
             r.check:SetPoint("LEFT", indent, 0)
             r.text:ClearAllPoints()
-            r.text:SetPoint("LEFT", indent + 22, 0)
-            if row.kind == "session" then
+            r.fold:Hide(); r.icon:Hide(); r.itemID = nil
+            r.itemHover:SetShown(row.kind == "loot")
+            r.check:SetEnabled(true)
+            if row.kind == "loot" then
+                r.icon:SetTexture(F.ItemIcon(row.id))
+                r.icon:ClearAllPoints()
+                r.icon:SetPoint("LEFT", indent + 22, 0)
+                r.icon:Show()
+                r.text:SetPoint("LEFT", indent + 40, 0)
+            else
+                r.text:SetPoint("LEFT", indent + 22, 0)
+            end
+            if row.kind == "group" then
+                local open = state.open[row.key]
+                local tex = "Interface\\Buttons\\UI-" .. (open and "Minus" or "Plus") .. "Button-"
+                r.fold:SetNormalTexture(tex .. "Up")
+                r.fold:SetPushedTexture(tex .. "Down")
+                r.fold:ClearAllPoints()
+                r.fold:SetPoint("LEFT", 20, 0)
+                r.fold:SetScript("OnClick", function()
+                    state.open[row.key] = (not open) or nil
+                    MP.Refresh(p)
+                end)
+                r.fold:Show()
+            end
+            if row.kind == "loot" then
+                r.itemID = row.id
+                local groupOff = state.groups[row.groupKey] == false
+                r.text:SetText(groupOff and ("|cff777777" .. (F.ItemName(row.id) or "?") .. "|r") or Loot.ColoredName(row.id))
+                r.check:SetChecked(state.loot[row.key] ~= false)
+                r.check:SetEnabled(not groupOff)
+                r.check:SetScript("OnClick", function(self)
+                    if self:GetChecked() then state.loot[row.key] = nil else state.loot[row.key] = false end
+                    MP.Refresh(p)
+                end)
+            elseif row.kind == "session" then
                 local b = row.block
                 local when = date("%d/%m %H:%M", b.first)
                 if #b.sessions > 1 or b.last - b.first > 60 then when = when .. date("-%H:%M", b.last) end
@@ -401,6 +464,7 @@ function MP.Refresh(p)
                     MP.Refresh(p)
                 end)
             else
+                r.check:SetEnabled(true)
                 local g = row.group
                 r.text:SetText(("|cffd9c88c%s|r  %s  |cff9aa4ae%s|r"):format(g.t and date("%H:%M", g.t) or "",
                     g.label, ns.Plural(g.n, "N_CATCH", "N_CATCHES")))
