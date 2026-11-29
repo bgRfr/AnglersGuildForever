@@ -229,39 +229,179 @@ local function SessionCatches(sess)
     return list
 end
 
+-- Sessions: the current one at the top, then the archived ones; the detail of a session
+-- groups its catches by zone, then by spot (or open water), with the loot of each spot.
+local function CurrentAsSession()
+    local s = F.session
+    if not s.first then return nil end
+    return { first = s.first, last = s.last or s.first, casts = s.casts or 0, catches = s.catches or 0,
+        gain = F.SessionGain and F.SessionGain() or 0, zone = s.zone,
+        zoneName = s.zone and Data.ZoneName(s.zone) or nil, current = true }
+end
+
+local function AllSessions()
+    local list = {}
+    local cur = CurrentAsSession()
+    if cur then table.insert(list, cur) end
+    for _, sess in ipairs(ns.db.sessions or {}) do table.insert(list, sess) end
+    return list
+end
+
+local GLYPH = { fish = "glyph_fish", debris = "glyph_debris", other = "glyph_other" }
+
+-- Lines of the detail: { kind = "zone"|"spot"|"items", text, spot, items }
+local function DetailLines(catches)
+    local zones, order = {}, {}
+    for _, c in ipairs(catches) do
+        local zkey = c.m or 0
+        local z = zones[zkey]
+        if not z then
+            z = { name = c.m and Data.ZoneName(c.m) or "?", n = 0, spots = {}, sorder = {} }
+            zones[zkey] = z
+            table.insert(order, zkey)
+        end
+        z.n = z.n + 1
+        local skey = c.sp or "water"
+        local sp = z.spots[skey]
+        if not sp then
+            sp = { id = c.sp, n = 0, items = {} }
+            z.spots[skey] = sp
+            table.insert(z.sorder, skey)
+        end
+        sp.n = sp.n + 1
+        sp.items[c.i] = (sp.items[c.i] or 0) + (c.n or 1)
+    end
+    local lines = {}
+    for _, zkey in ipairs(order) do
+        local z = zones[zkey]
+        table.insert(lines, { kind = "zone", text = ("|cffffd100%s|r  |cff9aa4ae%s|r"):format(z.name, ns.Plural(z.n, "N_CATCH", "N_CATCHES")) })
+        table.sort(z.sorder, function(a, b) return z.spots[a].n > z.spots[b].n end)
+        for _, skey in ipairs(z.sorder) do
+            local sp = z.spots[skey]
+            local spot = sp.id and ns.db.spots[sp.id]
+            local label
+            if spot then
+                local icon = ("|T%s%s:13:13:0:0:32:32:0:32:0:32:120:200:255|t"):format(ns.MEDIA, GLYPH[spot.fam] or GLYPH.other)
+                label = ("%s %s |cff9aa4ae(%.1f, %.1f)|r"):format(icon, spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"], spot.x * 100, spot.y * 100)
+            else
+                label = "|cff9aa4ae~|r " .. L.J_OPEN_WATER
+            end
+            table.insert(lines, { kind = "spot", spot = spot, text = ("   %s  |cff9aa4ae— %s|r"):format(label, ns.Plural(sp.n, "N_CATCH", "N_CATCHES")) })
+            local items = {}
+            for id, n in pairs(sp.items) do table.insert(items, { id = id, n = n }) end
+            table.sort(items, function(a, b) return a.n > b.n end)
+            local parts = {}
+            for _, it in ipairs(items) do
+                table.insert(parts, ("|T%s:13:13:0:0|t %s x%d"):format(F.ItemIcon(it.id), Loot.ColoredName(it.id), it.n))
+            end
+            table.insert(lines, { kind = "items", items = items, text = "        " .. table.concat(parts, "   ") })
+        end
+    end
+    return lines
+end
+
+local function SessionCatches(sess)
+    local list = {}
+    for _, c in ipairs(ns.db.catches or {}) do
+        if c.t >= sess.first and c.t <= (sess.last or sess.first) + 5 then table.insert(list, c) end
+    end
+    return list
+end
+
 local function BuildPast(p)
     p.listView = CreateFrame("Frame", nil, p)
     p.listView:SetAllPoints()
     p.table = TableRows(p.listView, 0, {
         { L.J_COL_DATE, 4, 110 }, { L.J_COL_ZONE, 118, 140 }, { L.J_COL_TIME, 262, 60 },
         { L.J_CASTS, 326, 55 }, { L.J_CATCHES, 384, 55 }, { L.J_RATE, 442, 50 }, { L.J_COL_RARE, 496, 110 },
-    }, 18, function(sess) p.detail = sess; J.Refresh() end)
+    }, 18, function(sess) p.detail = sess; p.offset = 0; J.Refresh() end)
     p.empty = Label(p.listView, L.J_NO_PAST, "GameFontDisable")
     p.empty:SetPoint("TOPLEFT", 4, -26)
     p.empty:SetWidth(W - 220)
 
+    -- detail: 4 boxes, then the lines zone / spot / loot
     p.detailView = CreateFrame("Frame", nil, p)
     p.detailView:SetAllPoints()
-    BuildStatsPage(p.detailView, false)
-    local back = CreateFrame("Button", nil, p.detailView, "UIPanelButtonTemplate")
+    local d = p.detailView
+    d.boxes = {
+        casts = StatBox(d, 0, L.J_CASTS), catches = StatBox(d, 134, L.J_CATCHES),
+        rate = StatBox(d, 268, L.J_RATE), hour = StatBox(d, 402, L.J_PER_HOUR),
+    }
+    d.rows = {}
+    local NLINES = 15
+    for i = 1, NLINES do
+        local r = CreateFrame("Button", nil, d)
+        r:SetSize(W - 200, 20)
+        r:SetPoint("TOPLEFT", 0, -62 - (i - 1) * 20)
+        local hl = r:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(0.35, 0.75, 1, 0.10)
+        r.text = Label(r, "", "GameFontHighlightSmall")
+        r.text:SetPoint("LEFT", 4, 0)
+        r.text:SetWidth(W - 210)
+        r.text:SetWordWrap(false)
+        r:SetScript("OnClick", function(self)
+            if self.line and self.line.spot then ns.SpotSheet.Open(self.line.spot) end
+        end)
+        r:SetScript("OnEnter", function(self)
+            local line = self.line
+            if not line then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            if line.kind == "spot" and line.spot then
+                ns.Look.TooltipLines(GameTooltip, line.spot, false)
+                GameTooltip:AddLine(L.J_SPOT_CLICK, 0.4, 0.8, 1)
+            elseif line.kind == "items" then
+                for _, it in ipairs(line.items) do GameTooltip:AddDoubleLine(Loot.ColoredName(it.id), "x" .. it.n) end
+            else
+                GameTooltip:AddLine(line.text)
+            end
+            GameTooltip:Show()
+        end)
+        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        d.rows[i] = r
+    end
+    d:EnableMouseWheel(true)
+    d:SetScript("OnMouseWheel", function(_, delta)
+        p.offset = math.max(0, math.min(math.max(0, (p.nlines or 0) - NLINES), (p.offset or 0) - delta * 3))
+        J.Refresh()
+    end)
+    local back = CreateFrame("Button", nil, d, "UIPanelButtonTemplate")
     back:SetSize(120, 22)
     back:SetPoint("BOTTOMLEFT", 0, 0)
     back:SetText(L.J_BACK)
     back:SetScript("OnClick", function() p.detail = nil; J.Refresh() end)
-    p.detailView.foot:ClearAllPoints()
-    p.detailView.foot:SetPoint("LEFT", back, "RIGHT", 12, 0)
+    d.foot = Label(d, "", "GameFontHighlightSmall")
+    d.foot:SetPoint("LEFT", back, "RIGHT", 12, 0)
 end
 
 local function RefreshPast(p)
-    local sessions = ns.db.sessions or {}
+    local sessions = AllSessions()
     p.listView:SetShown(p.detail == nil)
     p.detailView:SetShown(p.detail ~= nil)
     if p.detail then
         local sess = p.detail
-        FillStats(p.detailView, SessionCatches(sess), sess.casts, (sess.last or sess.first) - sess.first)
-        local txt = L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
+        if sess.current then sess = CurrentAsSession() or sess end -- the current one keeps growing
+        local d = p.detailView
+        local catches = SessionCatches(sess)
+        local seconds = (sess.last or sess.first) - sess.first
+        d.boxes.casts.value:SetText(sess.casts > 0 and sess.casts or "—")
+        d.boxes.catches.value:SetText(#catches)
+        d.boxes.rate.value:SetText(sess.casts > 0 and (math.floor(#catches / sess.casts * 100 + 0.5) .. " %") or "—")
+        local perHour = seconds >= 60 and math.floor(#catches / (seconds / 3600) + 0.5) or nil
+        d.boxes.hour.value:SetText((perHour or "-") .. "  |cff9aa4ae" .. Clock(seconds) .. "|r")
+        local lines = DetailLines(catches)
+        p.nlines = #lines
+        local off = p.offset or 0
+        for i, r in ipairs(d.rows) do
+            local line = lines[off + i]
+            r.line = line
+            if line then r.text:SetText(line.text); r:Show() else r:Hide() end
+        end
+        local txt = sess.current and L.J_CURRENT_OF:format(date("%H:%M", sess.first))
+            or L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
         if (sess.gain or 0) > 0 then txt = txt .. "  |cff33ff55" .. L.PANEL_LVL:format(sess.gain) .. "|r" end
-        p.detailView.foot:SetText(txt)
+        if #lines > #d.rows then txt = txt .. "  |cff9aa4ae" .. L.J_WHEEL .. "|r" end
+        d.foot:SetText(txt)
         return
     end
     for i, r in ipairs(p.table.rows) do
@@ -274,14 +414,15 @@ local function RefreshPast(p)
                 if not rare or q > rq then rare, rq = c.i, q end
             end
             r.data, r.itemID = sess, rare
-            r.cells[1]:SetText(date("%d/%m  %H:%M", sess.first))
+            r.cells[1]:SetText(sess.current and ("|cff33ff55" .. L.J_CURRENT .. "|r") or date("%d/%m  %H:%M", sess.first))
             r.cells[2]:SetText(sess.zoneName or "?")
             r.cells[3]:SetText(Clock((sess.last or sess.first) - sess.first))
             r.cells[4]:SetText(sess.casts)
-            r.cells[5]:SetText(sess.catches)
-            r.cells[6]:SetText(sess.casts > 0 and (math.floor(sess.catches / sess.casts * 100 + 0.5) .. " %") or "—")
+            r.cells[5]:SetText(#catches)
+            r.cells[6]:SetText(sess.casts > 0 and (math.floor(#catches / sess.casts * 100 + 0.5) .. " %") or "—")
             r.cells[7]:SetText(rare and Loot.ColoredName(rare) or "—")
-            r.full = L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
+            r.full = sess.current and L.J_CURRENT_OF:format(date("%H:%M", sess.first))
+                or L.J_SESSION_OF:format(date("%d/%m %H:%M", sess.first), sess.zoneName or "?")
             r:Show()
         else
             r.data, r.itemID = nil, nil

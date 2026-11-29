@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 - 2026-11-29
+
+- **Couche actuelle** affichée en petit sous le bouton "⇄ Couche" du panneau : une lettre (A, B, C...)
+  dans l'ordre où les couches sont rencontrées, numéro du jeu au survol, "?" tant qu'elle n'est pas lue
+  (survoler ou cibler une créature). Chaque prise garde sa couche (pour plus tard).
+- **Sessions** : nouvelle session après **5 min sans pêcher**, à chaque connexion (pas au /reload) ou avec ↺.
+  Plus de nouvelle session au changement de zone.
+- **Journal → Sessions** : la session **en cours** en haut de la liste ; le détail d'une session est rangé
+  **par zone, puis par spot** (et eau libre) avec le butin de chaque spot ; clic sur un spot = sa fiche.
+- Mis de côté pour plus tard : chronos de réapparition, cercles "probablement vides", bouton "Pas là".
+
 ## 0.4.8 - 2026-11-29
 
 - Bouton "⇄ Couche" du panneau en **vert** (icône et texte) pour qu'il ressorte un peu.

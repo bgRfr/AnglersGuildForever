@@ -151,7 +151,7 @@ end
 -- The session is saved (it survives a /reload or a short disconnection)
 F.session = { casts = 0, catches = 0, first = nil, last = nil }
 F.skipLure = false -- "fish without a lure" chosen in the lure window
-local SESSION_KEEP = 30 * 60 -- a session older than 30 min without fishing starts again at login
+local SESSION_IDLE = 5 * 60 -- 5 min without fishing: the next cast starts a new session
 
 -- Zone of the player (the "zone" level of the map, not a sub-zone or a city district)
 function F.CurrentZone()
@@ -190,7 +190,7 @@ end
 
 local function LoadSession()
     local saved = ns.db.state.session
-    if saved and saved.last and time() - saved.last < SESSION_KEEP then
+    if saved and saved.last and time() - saved.last < SESSION_IDLE then
         F.session = saved
     else
         F.NewSession(true)
@@ -207,6 +207,11 @@ end
 
 local function Touch()
     local now = time()
+    -- 5 min without fishing: the old session is archived, a new one starts
+    if F.session.last and now - F.session.last > SESSION_IDLE then
+        F.NewSession(true)
+        ns.Print(L.MSG_SESSION_IDLE)
+    end
     F.session.zone = F.session.zone or F.CurrentZone()
     if ns.db.state.session ~= F.session then ns.db.state.session = F.session end
     F.session.first = F.session.first or now
@@ -357,8 +362,8 @@ local function LogCatch()
     if GetTime() - lastLootAt < 1 then return end -- LOOT_READY then LOOT_OPENED: count once
     if not IsCatch() then return end
     lastLootAt = GetTime()
+    Touch() -- first: may start a new session after 5 min without fishing
     F.session.catches = F.session.catches + 1
-    Touch()
     -- which pool did this catch come from? (automatic detection, v0.2b)
     local pool = ns.Detection and ns.Detection.OnFishingLoot()
     -- catch log, used by the loot statistics of v0.3
@@ -377,6 +382,7 @@ local function LogCatch()
                 t = time(), i = id, n = qty or 1, m = mapID, x = x, y = y,
                 sk = rank and (rank + (mod or 0)) or nil, lu = (lureLeft > 0) and S().lastLure or nil,
                 pn = pool and pool.name or nil, f = pool and pool.fam or nil, sp = pool and pool.spotId or nil,
+                ly = ns.Layer and ns.Layer.current or nil,
             })
         end
     end
@@ -387,7 +393,6 @@ end
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ev:RegisterEvent("PLAYER_LOGOUT")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED")
 ev:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
@@ -406,18 +411,12 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- unit = isInitialLogin: a new connection starts a new session (a /reload keeps it)
         if unit == true then F.NewSession(true) end
-    elseif event == "ZONE_CHANGED_NEW_AREA" then
-        -- another zone: new session (only if the session had started)
-        local zone = F.CurrentZone()
-        if F.session.first and F.session.zone and zone and zone ~= F.session.zone then
-            F.NewSession()
-            F.session.zone = zone
-        end
     elseif event == "PLAYER_LOGOUT" then
         F.RestoreInteractCVars()
     elseif event == "PLAYER_REGEN_ENABLED" then
         if pendingBinding then F.ApplyBinding() end
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" and unit == "player" and IsFishingSpell(spellID) then
+        Touch() -- first: may start a new session after 5 min without fishing
         F.session.casts = F.session.casts + 1
         local st = ns.db.stats
         st.casts = (st.casts or 0) + 1

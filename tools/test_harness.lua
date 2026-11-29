@@ -94,7 +94,7 @@ local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("OndursShoals", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -471,6 +471,19 @@ F.NewSession(true)
 check(ns.db.sessions and ns.db.sessions[1].catches == 8 and ns.db.sessions[1].casts == 10, "session archived")
 F.NewSession(true)
 check(#ns.db.sessions == 1, "empty sessions are not archived")
+
+-- 0.5: layer letters and 5-minute sessions
+local Ly = ns.Layer
+check(Ly.FromGUID("Creature-0-6843-0-1519-1234-0000ABCD") == "6843" and Ly.FromGUID("Player-123-ABC") == nil, "layer read from a creature GUID")
+ns.db.state.layers = nil
+check(Ly.Letter("6843") == "A" and Ly.Letter("7001") == "B" and Ly.Letter("6843") == "A", "layers get letters A, B...")
+F.NewSession(true)
+F.session.first, F.session.last, F.session.casts, F.session.catches = time() - 900, time() - 600, 3, 2
+local nSess = #(ns.db.sessions or {})
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_START", "player", nil, 7620) end end
+check(#ns.db.sessions == nSess + 1 and F.session.casts == 1, "10 min without fishing: new session, old one archived")
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_START", "player", nil, 7620) end end
+check(F.session.casts == 2 and #ns.db.sessions == nSess + 1, "fishing again soon: same session")
 
 -- 0.4.6: LayerSwap bridge
 check(not ns.LayerSwap.Available(), "LayerSwap absent")

@@ -183,6 +183,11 @@ On s'inspire de la disposition, sans copier les textes ni le contenu d'un autre 
 
 ## 8. Réapparition et couches (v0.5)
 
+**Décision de bgR (0.5.0)** : chronos, délais appris, cercles "probablement vides" et bouton "Pas là" reportés
+(on ne sait pas détecter automatiquement qu'un banc est épuisé). Fait en 0.5.0 : lecture de la couche
+(partie "serveur" du GUID des créatures, lettres A, B... par connexion), couche enregistrée sur chaque prise.
+Sessions : nouvelle après 5 min sans pêcher, à la connexion ou avec ↺ (plus au changement de zone).
+
 - Pas de timer officiel. Valeurs de départ tirées des guides, toujours affichées comme "estimées" :
   environ 1 h pour un même spot, plus court par zone, 3 à 6 prises par banc,
   30 à 50 % des emplacements actifs en même temps.
@@ -260,6 +265,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.5.0 | Couche lue (lettre sous le bouton Couche), sessions : 5 min sans pêcher / connexion / bouton, journal des sessions par zone puis spot. Chronos et réapparitions reportés |
 | 0.4.6 | Logo A, bouton "Couche" via LayerSwap (licence ARR : pas de copie, appel de ses fonctions publiques LayerSwap_SwapKey / LayerSwap_PanelKey), bouton suivi plus large |
 | 0.4.5 | S'y rendre / Arrêter le suivi, options + fiche recentrées |
 | 0.4.4 | Fiche ouverte depuis la liste des spots, recherche + fiche recentrées, une image par onglet de la fiche |

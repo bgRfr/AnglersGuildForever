@@ -298,12 +298,20 @@ local function Build()
         GameTooltip:AddLine(L.LS_TT_TITLE, 1, 1, 1)
         GameTooltip:AddLine(L.LS_TT_LEFT, 0.8, 0.8, 0.8)
         GameTooltip:AddLine(L.LS_TT_RIGHT, 0.8, 0.8, 0.8)
+        if ns.Layer then
+            GameTooltip:AddLine(ns.Layer.current and L.LAYER_TT:format(ns.Layer.Text(), ns.Layer.current) or L.LAYER_UNKNOWN, 0.3, 1, 0.45, true)
+        end
+        if not ns.LayerSwap.Available() then GameTooltip:AddLine(L.LS_MISSING, 1, 0.5, 0.4, true) end
         local h = ns.LayerSwap.Hosting()
         if h ~= nil then GameTooltip:AddLine(L.LS_TT_HOST:format(h and "|cff33ff55ON|r" or "|cff999999OFF|r"), 0.8, 0.8, 0.8) end
         GameTooltip:AddLine(L.LS_TT_CREDIT, 0.5, 0.5, 0.5, true)
         GameTooltip:Show()
     end)
     layer:SetScript("OnLeave", function(self) self.text:SetTextColor(0.3, 0.85, 0.45); GameTooltip:Hide() end)
+    -- the current layer, small and centred under the button ("B", "?" when not read yet)
+    layer.letter = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    layer.letter:SetPoint("TOP", layer, "BOTTOM", 4, 0)
+    layer.letter:SetTextColor(0.3, 0.85, 0.45)
     frame.layer = layer
     book.icon:SetVertexColor(0.75, 0.78, 0.82)
     book:SetScript("OnClick", function() ns.Journal.Toggle() end)
@@ -374,7 +382,7 @@ end
 function Panel.Arrange()
     if not frame then return end
     local p = P()
-    local y = -30
+    local y = -36 -- room for the layer letter under the header
     for _, key in ipairs(LINES) do
         local r = rows[key]
         if p.lines[key] then
@@ -422,6 +430,7 @@ end
 
 function Panel.UpdateValues()
     if not (frame and frame:IsShown()) then return end
+    if ns.Layer then frame.layer.letter:SetText(ns.Layer.Text()) end
     for _, key in ipairs(LINES) do
         if P().lines[key] then rows[key].value:SetText(VALUES[key]()) end
     end
@@ -447,9 +456,8 @@ end
 function Panel.Show()
     if not (ns.IsEnabled() and P().enabled) then return end
     if not frame then Build(); Panel.Layout() end
-    local lsOk = ns.LayerSwap and ns.LayerSwap.Available() or false
-    frame.layer:SetShown(lsOk)
-    if ns.LayerSwap then ns.Debug(ns.LayerSwap.Describe()) end
+    -- the button is always there (it shows the layer); clicking needs LayerSwap
+    frame.layer:Show()
     lastActivity = GetTime()
     frame:Show()
     Panel.UpdateValues()
@@ -482,6 +490,7 @@ ns.On("FISHING_UPDATE", function()
     Panel.UpdateValues()
 end)
 ns.On("SOUND_UPDATE", UpdateSpeaker)
+ns.On("LAYER_CHANGED", function() Panel.UpdateValues() end)
 ns.On("REFRESH", function()
     if not frame then return end
     Panel.Layout()
