@@ -313,8 +313,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)
       avec la 0.5 (couches) : en reparler ensemble (fonctionnement, ce qui est permis par Blizzard).
 
-- [ ] Fiche du spot : recliquer sur le même spot (journal → Sessions, et sans doute partout : recherche,
-      liste des spots) doit **refermer** la fiche.
+- [ ] Fiche du spot : recliquer sur le même spot doit **refermer** la fiche — **partout** (journal, recherche,
+      liste des spots de l'onglet Données).
+- [ ] Journal → "Depuis toujours" : clic sur un objet pêché = petite fenêtre avec les spots où il a été pêché
+      (zone, coordonnées, type, nombre, %) ; clic sur un spot = sa fiche + épingle sur la carte ;
+      recliquer = retire l'épingle (et referme la fiche).
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
