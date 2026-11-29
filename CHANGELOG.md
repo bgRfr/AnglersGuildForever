@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0-beta3 (en préparation)
+## 1.0-beta3 - 2026-11-29
 
 - **Butin partagé avec la compétence** : la fiche d'un spot montre maintenant le niveau de pêche moyen des autres
   joueurs (colonne NIV. et "compétence moyenne"), en direct et dans les exports. Il faut que l'autre joueur ait
