@@ -239,7 +239,7 @@ local function BuildGeneral(p)
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)
-    for _, key in ipairs({ "fished", "manual", "unverified", "low", "deleted", "highlight" }) do
+    for _, key in ipairs({ "fished", "manual", "others", "unverified", "low", "deleted", "highlight" }) do
         y = ColorSwatch(p, key, x, y)
     end
     Button(p, L.OPT_RESET_COLORS, x, y - 4, 170, function()
@@ -696,7 +696,7 @@ local function BuildData(p)
                 r.cells[4]:SetText(s.tname or L["FAM_" .. (s.fam or "fish") .. "_LONG"])
                 local lst, nby = ListStatus(s)
                 if lst == "others" then
-                    r.cells[5]:SetText("|cffffd633" .. L.SL_ST_others:format(nby) .. "|r")
+                    r.cells[5]:SetText(ns.Look.ColorHex("others") .. L.SL_ST_others:format(nby) .. "|r")
                 else
                     r.cells[5]:SetText(ns.Look.ColorHex(status) .. L["SL_ST_" .. status] .. "|r")
                 end

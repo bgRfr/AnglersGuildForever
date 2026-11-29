@@ -2,6 +2,11 @@
 
 ## 1.0-beta3 (en préparation)
 
+- **Nouveau statut "pêché par un autre joueur" (vert clair)** : quand l'addon d'un autre joueur a détecté sa pêche
+  dans un banc, le cercle passe en vert clair chez vous tout de suite, sans attendre d'autres votes. Le blanc
+  reste pour les spots seulement repérés (survol, ajout à la main, base communautaire). Couleur réglable
+  (Options → Général) ; même couleur pour "pêché par N" dans la liste des spots.
+
 - **Touche de pêche en 2 clics** : clic droit sur le logo → **"Touche de pêche : ..."** ouvre une petite fenêtre,
   il suffit d'appuyer sur la touche voulue (Échap = annuler, bouton "Retirer la touche"). Plus besoin d'aller dans
   les options. Le tutoriel l'indique.

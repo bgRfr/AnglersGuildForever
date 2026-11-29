@@ -162,6 +162,8 @@ function Data.Status(spot)
     if spot.mine == "deleted" then return "deleted" end
     if spot.mine == "fished" then return "fished" end
     if spot.mine == "manual" then return "manual" end
+    -- fished by another player: his addon saw the bobber land in the pool, no vote needed
+    if Data.FishedBy(spot) > 0 then return "others" end
     if Data.IsDoubtful(spot) then return "low" end
     return "unverified"
 end

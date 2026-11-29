@@ -20,6 +20,7 @@ ns.ICON_BOOK = Icon("book", 120, 200, 255)
 ns.DEFAULT_COLORS = {
     fished     = { r = 0.20, g = 1.00, b = 0.25 }, -- bright green: I fished in it
     manual     = { r = 0.05, g = 0.55, b = 0.15 }, -- dark green: I validated it by hand
+    others     = { r = 0.62, g = 0.92, b = 0.30 }, -- light green: fished by another player (detected by his addon)
     unverified = { r = 0.85, g = 0.92, b = 1.00 }, -- neutral: known, not seen by me
     low        = { r = 1.00, g = 0.20, b = 0.15 }, -- red: doubtful (low community score, v0.6)
     deleted    = { r = 1.00, g = 0.15, b = 0.10 }, -- red cross: deleted by me

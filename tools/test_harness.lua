@@ -561,13 +561,14 @@ local enc = Sh.EncodeSpot(setmetatable({ mine = "fished" }, { __index = other })
 Sy._OnMessage("S|" .. enc, "Bob")
 local bobSpot = ns.db.spots["bobspot1"]
 check(bobSpot and bobSpot.src == "sync" and Data.IsVisible(bobSpot) and Data.DetailedCounts().total == before + 1, "a shared spot arrives (source Players)")
-check(bobSpot.val.Bob and Data.ValidatorsText(bobSpot):find("Bob") ~= nil and Data.Status(bobSpot) == "unverified", "Bob's validation shown, still 'to confirm' for me")
+check(bobSpot.val.Bob and Data.ValidatorsText(bobSpot):find("Bob") ~= nil and Data.Status(bobSpot) == "others", "Bob fished it: shown, light green for me (no vote needed)")
 Sy._OnMessage("L|bobspot1|6362.f.4.1.6+7.f.4.0.2", "Bob")
 local its, tot = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish" })
 check(tot == 8 and its[1].id == 6362 and its[1].count == 6, "Bob's loot appears in the spot sheet")
 local _, totMine = ns.Loot.Items({ scope = "spot", spot = bobSpot, fam = "fish", mine = true })
 check(totMine == 0, "'My fishing' hides Bob's loot")
 -- votes: one voice per player, a spot becomes doubtful only with enough voices
+Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "manual" }, { __index = other })), "Bob") -- only seen
 for i = 1, 6 do Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "deleted" }, { __index = other })), "P" .. i) end
 Sy._OnMessage("S|" .. Sh.EncodeSpot(setmetatable({ mine = "deleted" }, { __index = other })), "P1")
 check(bobSpot.voters == 7 and Data.Status(bobSpot) == "low", "6 'fake' votes vs 1: doubtful (one voice each)")
@@ -640,8 +641,11 @@ SlashCmdList.ONDURSSHOALS("stats")
 print("    " .. printed[#printed])
 -- 0.6.2: fished by N players, reliable-only search, source rename, language
 local fb = Data.Add(1446, 0.61, 0.61, "fish")
+fb.mine = nil
 fb.votesBy = { Alice = 2, Bob = 2, Carl = 1, Dan = -1 }
 check(Data.FishedBy(fb) == 2, "fished by 2 other players")
+check(Data.Status(fb) == "others", "fished by another player: light green, no vote needed")
+fb.mine = "manual"; check(Data.Status(fb) == "manual", "my own validation first"); fb.mine = nil
 fb.votesBy = { A = -1, B = -1, C = -1, D = -1, E = -1, F = 1 }
 ns.Share.RecomputeVotes(fb)
 check(Data.IsDoubtful(fb), "doubtful with 5 no / 1 yes")

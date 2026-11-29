@@ -26,8 +26,9 @@ Version **1.0-beta2** - par **bgR** - licence MIT
 |---|---|
 | 🟢 Vert vif | Vous avez pêché dedans |
 | 🌲 Vert foncé | Vous l'avez validé à la main |
-| ⚪ Neutre | Connu, mais pas encore vérifié par vous |
-| 🔴 Rouge | Note communautaire faible (bientôt) |
+| 🍏 Vert clair | Pêché par un autre joueur (détecté par son addon) |
+| ⚪ Neutre | Connu, mais pas encore vérifié par vous ni pêché par un autre joueur |
+| 🔴 Rouge | Note communautaire faible |
 | ❌ Croix rouge | Supprimé par vous (masqué par défaut) |
 
 Prochaines versions : détection automatique en pêchant, compteur de prises, touche de pêche unique,
