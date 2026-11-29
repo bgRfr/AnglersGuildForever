@@ -342,6 +342,24 @@ Hover("Banc de bouches-noires huileux") -- hover again while fishing
 Loot(6362)
 check(D.current.catches == 3, "counter keeps going while fishing the same pool (" .. D.current.catches .. ")")
 check(F.session.lastItem == 6362, "last catch remembered for the panel")
+
+-- 1.0: the mouse-over picked a farther circle of the same name; the circle under the bobber is used
+C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.80, 0.60 end } end
+local farA = Data.Add(1446, 0.80, 0.52, "fish", nil, "Banc de sagerelles")
+farA.mine = nil
+local nearB = Data.Add(1446, 0.80, 0.583, "fish")
+nearB.mine = nil; nearB.tname = nil
+curY = 600
+Hover("Banc de sagerelles")
+check(D.focus.spotId == farA.id, "rough mouse-over estimate picks the far circle")
+curY = 432
+Loot(6362)
+check(D.current and D.current.spotId == nearB.id, "catch goes to the circle under the bobber")
+check(Data.Status(nearB) == "fished" and nearB.tname == "Banc de sagerelles", "that circle is validated and named")
+check(D.focus.spotId == nearB.id, "focus moved to it")
+Loot(6362)
+check(D.current.catches == 2, "quota counts in it")
+C_Map.GetPlayerMapPosition = pmap
 local nb = 0
 for _, sp in Data.All() do if sp.tname == "Banc de bouches-noires huileux" then nb = nb + 1 end end
 check(nb == 1, "one circle for this pool (" .. nb .. ")")

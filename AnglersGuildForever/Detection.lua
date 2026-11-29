@@ -305,7 +305,18 @@ local function PoolOfCatch(mapID, bx, by)
     end
     -- a known spot right under the bobber, hovered recently
     local spot = Data.FindNear(mapID, bx, by, KNOWN_YARDS)
-    if spot and spot.hovered and time() - spot.hovered < FOCUS_TIME then return spot end
+    if spot and spot.mine ~= "deleted" and spot.hovered and time() - spot.hovered < FOCUS_TIME then return spot end
+    -- 1.0: a pool was hovered just before, but the mouse-over estimate (very rough when the cursor is
+    -- high on the screen) linked it to another circle of the same name, farther away. The known circle
+    -- under the bobber is that pool: the focus moves to it.
+    if f and time() - f.t < POOL_GAP and spot and spot.mine ~= "deleted" then
+        local hovered = Data.Get(f.spotId)
+        if hovered and hovered.tname then Data.Observe(spot, hovered.fam or "fish", hovered.tname) end
+        spot.hovered = time()
+        D.focus = { spotId = spot.id, t = time() }
+        ns.Debug("focus moved to the circle under the bobber: %s", spot.id)
+        return spot
+    end
     return nil
 end
 

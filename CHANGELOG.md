@@ -8,6 +8,9 @@ Première version complète, en test (bêta) avant la 1.0.
   Il s'ouvre au démarrage du jeu (pas après un /reload) tant que **"Ne plus afficher au démarrage"** n'est pas coché.
   Revoir : Options → Général → **Revoir le tutoriel**, ou `/os tuto`. Fermeture : croix, Échap ou "C'est parti !".
   S'il change un jour, il se réaffiche une fois pour tout le monde.
+- Correction : en survolant un banc avec la souris haut sur l'écran (loin), l'addon pouvait le relier à un
+  autre cercle du même nom plus loin ; les prises partaient alors en "eau libre" (pas de quota, cercle resté blanc).
+  Maintenant, si un banc vient d'être survolé, le cercle connu sous le bouchon devient ce banc (validé, quota, butin).
 
 ## 0.6.2 - 2026-11-29
 
