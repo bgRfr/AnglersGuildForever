@@ -6,7 +6,7 @@ local L = ns.L
 local T = {}
 ns.Tutorial = T
 
-T.VERSION = 1
+T.VERSION = 2 -- 1.3: language flags on the first page: shown once more
 local ACCENT = { 0.35, 0.75, 1.0 }
 local W, H = 560, 580
 local IMG_W, IMG_H = 512, 256

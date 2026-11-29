@@ -816,4 +816,22 @@ check(bw and bw.src == "sync", "a far one is new")
 Sy._OnMessage("L|zz2|6362.f.3.0.4", "Bob")
 local _, totB = ns.Loot.Items({ scope = "spot", spot = bw, fam = "fish" })
 check(totB == 4 and Wa.Visible(bw), "its loot shared")
+-- 1.3: where the orange circle is drawn
+do
+    local shore = { m = 1446, x = 0.50, y = 0.80 }
+    local cs = {}
+    for k = 0, 4 do -- along a shore (west to east), fishing north
+        table.insert(cs, { m = 1446, x = 0.45 + k * 0.025, y = 0.80, bx = 0.45 + k * 0.025, by = 0.783 })
+    end
+    local px, py = Wa.DisplayPos(shore, cs)
+    check(py < 0.783 - 0.02, "shore: out in the water, beyond the bobbers (" .. string.format("%.3f", py) .. ")")
+    local ring = {}
+    for k = 0, 7 do -- all around a lake centred on 0.30, 0.90
+        local a = k * math.pi / 4
+        table.insert(ring, { m = 1446, x = 0.30 + 0.05 * math.cos(a), y = 0.90 + 0.05 * math.sin(a),
+            bx = 0.30 + 0.035 * math.cos(a), by = 0.90 + 0.035 * math.sin(a) })
+    end
+    local lx, ly = Wa.DisplayPos({ m = 1446, x = 0.30, y = 0.90 }, ring)
+    check(math.abs(lx - 0.30) < 0.005 and math.abs(ly - 0.90) < 0.005, "lake: in the middle")
+end
 print("all tests passed")

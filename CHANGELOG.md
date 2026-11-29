@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3-beta2 - 2026-11-29
+
+- **Nouvelles images de fond** (créées par bgR) à la place de l'ancien pêcheur : journal, options et recherche
+  tirent une image **au hasard** à chaque ouverture et toutes les 5 minutes, en couleur ou en noir et blanc au
+  hasard aussi. Bouton "Fond" : clic = aléatoire / couleur / noir et blanc / aucun ; **clic droit = garder
+  l'image affichée** (le mot "aléatoire" est barré), nouveau clic droit pour la laisser changer. La fiche d'un
+  spot garde ses images par onglet.
+- **Choix de la langue dans le tutoriel** : drapeaux English / Français en haut de la première page (rechargement
+  de l'interface). Le tutoriel se réaffiche une fois pour le montrer.
+- **Cercles orange placés au large** : le long d'une côte, au-delà de l'endroit où tombe le bouchon et sans toucher
+  les bancs ; pour un lac pêché tout autour, au milieu. Les prises notent maintenant la position du bouchon ; pour
+  les anciennes, le côté de l'eau est deviné grâce aux bancs voisins.
+- Textes anglais relus et validés.
+
 ## 1.3-beta - 2026-11-29
 
 - **Cercles orange "spot large · eau libre"** : les prises faites hors des bancs sont regroupées par secteur
