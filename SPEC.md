@@ -276,6 +276,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
 | 0.6.1 | Renommé "Angler's Guild" (nom affiché ; dossier OndursShoals, données OndursShoalsDB, préfixe de partage inchangés), /ag |
 | 0.6.2 | Choix de la langue, seuil de fiabilité et filtre "spots fiables" actifs, dossiers renommés AnglersGuildForever (titre "Angler's Guild Forever"), renommer une source, statut "pêché par N", recherche et défilement de la liste des spots |
+| 1.0-beta | Tutoriel 4 pages au démarrage (case "ne plus afficher", bouton dans Options → Général, /os tuto) |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -320,6 +321,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] v0.6.2 : renommer une source importée (clic sur le nom ou le crayon).
 - [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
 - [ ] v0.6.2 : barre de recherche de la liste des spots, flèches et barre de défilement décalée.
+- [ ] 1.0-beta : tutoriel (ouverture au démarrage, case, bouton Revoir, images, Échap).
 
 ## 13 bis. À faire (notés pendant les tests)
 
@@ -327,7 +329,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (ou réduire le texte).
 - [x] (0.4.6, logo A) Changer le logo de l'addon (bgR ne le trouve pas beau) : en reparler ensemble avant de le refaire
       (idées, style, couleurs).
-- [ ] (avant la publication) Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
+- [x] (1.0-beta) Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
       cette fenêtre". Contenu à définir avec bgR : en reparler ensemble avant de le faire.
 - [~] (0.4.6 : bouton "Couche" qui passe par LayerSwap s'il est installé ; détection de la couche à faire en 0.5)
       Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)

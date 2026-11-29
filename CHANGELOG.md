@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0-beta - 2026-11-29
+
+Première version complète, en test (bêta) avant la 1.0.
+
+- **Tutoriel** en 4 pages (bienvenue, la carte, pêcher, journal et partage), avec des captures du jeu.
+  Il s'ouvre au démarrage du jeu (pas après un /reload) tant que **"Ne plus afficher au démarrage"** n'est pas coché.
+  Revoir : Options → Général → **Revoir le tutoriel**, ou `/os tuto`. Fermeture : croix, Échap ou "C'est parti !".
+  S'il change un jour, il se réaffiche une fois pour tout le monde.
+
 ## 0.6.2 - 2026-11-29
 
 - Titre dans la liste des addons : **Angler's Guild Forever** (les fenêtres du jeu gardent "Angler's Guild").
