@@ -516,7 +516,10 @@ local function BuildData(p)
                     end
                 end)
             else
-                ShowOnMap(spot)
+                -- the spot sheet, docked to the right of the options window (a Blizzard window:
+                -- it is not moved; the sheet stays on the screen)
+                local host = SettingsPanel or InterfaceOptionsFrame or p
+                ns.SpotSheet.Open(spot, host, false)
             end
         end)
         r:SetScript("OnEnter", function(self)

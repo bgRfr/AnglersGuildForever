@@ -135,7 +135,8 @@ end
 -- settings.bgMode: "color" | "bw" | "none" (one setting for every window)
 ---------------------------------------------------------------------------
 Look.BG_ASPECT = { fisher = 1.279, cart = 1.152, swirl = 1.437, fish = 1.281, bobber = 1.088, debris = 1.304 }
-Look.SHEET_IMAGES = { "fish", "cart", "swirl", "bobber" }
+Look.SHEET_IMAGES = { "fish", "cart", "debris", "swirl", "bobber" }
+Look.SHEET_DEFAULT = { fish = "fish", debris = "debris", other = "cart" } -- picture of each tab
 local bgFrames = {}
 local bgTex, bgKey = {}, {} -- frame -> background texture / picture name
 

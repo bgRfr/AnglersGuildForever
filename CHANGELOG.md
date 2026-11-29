@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4 - 2026-11-29
+
+- **Onglet Données** : un clic sur une ligne ouvre la fiche du butin du cercle, à droite de la fenêtre
+  des options (clic droit : menu avec "Voir sur la carte").
+- **Recherche** : la recherche et la fiche du butin sont recentrées ensemble à l'écran.
+- **Fiche du butin** : une image par onglet (Poisson → poissons, Débris → débris, Autre → trésor),
+  changer l'image d'un onglet ne change plus les autres ; onglet sélectionné plus visible (texte doré).
+
 ## 0.4.3 - 2026-11-29
 
 - **Correction** : les cercles pouvaient disparaître en zoomant / dézoomant ou en changeant de carte.

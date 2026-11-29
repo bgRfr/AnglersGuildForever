@@ -134,10 +134,12 @@ local function Build()
     pic.text:SetPoint("RIGHT")
     pic.text:SetTextColor(0.6, 0.63, 0.67)
     pic:SetScript("OnClick", function()
-        local list, cur = ns.Look.SHEET_IMAGES, ns.db.settings.sheetImage or "fish"
+        -- each tab (fish / debris / other) keeps its own picture
+        local list, imgs = ns.Look.SHEET_IMAGES, ns.db.settings.sheetImages
+        local cur = imgs[state.fam] or ns.Look.SHEET_DEFAULT[state.fam]
         local i = 1
         for k, v in ipairs(list) do if v == cur then i = k end end
-        ns.db.settings.sheetImage = list[i % #list + 1]
+        imgs[state.fam] = list[i % #list + 1]
         Refresh()
     end)
     pic:SetScript("OnEnter", function(self)
@@ -250,14 +252,21 @@ Refresh = function()
         L.REGION_LVL:format(lvl or "?"), L["STATUS_" .. Data.Status(spot)]))
 
     -- background picture
-    local key = (state.fam == "debris") and "debris" or (ns.db.settings.sheetImage or "fish")
+    local key = ns.db.settings.sheetImages[state.fam] or ns.Look.SHEET_DEFAULT[state.fam]
     ns.Look.SetBackground(win, key)
-    win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. (ns.db.settings.sheetImage or "fish")]))
-    win.pic:SetShown((ns.db.settings.bgMode or "color") ~= "none" and state.fam ~= "debris")
+    win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. key]))
+    win.pic:SetShown((ns.db.settings.bgMode or "color") ~= "none")
 
     local share = Loot.FamilyShare(spot)
     for fam, t in pairs(win.tabs) do
-        if fam == state.fam then t:LockHighlight(); t:SetAlpha(1) else t:UnlockHighlight(); t:SetAlpha(share[fam] > 0 and 0.85 or 0.45) end
+        -- selected tab: highlighted, golden text; the others greyed
+        if fam == state.fam then
+            t:LockHighlight(); t:SetAlpha(1)
+            t:SetText("|cffffd100" .. L["FAM_" .. fam] .. "|r")
+        else
+            t:UnlockHighlight(); t:SetAlpha(share[fam] > 0 and 0.7 or 0.45)
+            t:SetText("|cffb0b0b0" .. L["FAM_" .. fam] .. "|r")
+        end
         t.pct:SetText(L.SHEET_SEEN_PCT:format(share[fam]))
     end
     for _, b in ipairs(Loot.BRACKETS) do win["br_" .. b.key]:SetChecked(state.brackets[b.key]) end
@@ -316,10 +325,18 @@ Refresh = function()
 end
 
 -- dockTo: a window to stick to (its right side), e.g. the search window
-function Sheet.Open(spot, dockTo)
+-- dockTo: a window to stick to (its right side), e.g. the search window or the options.
+-- recenter: dockTo is one of our windows -> move it so that both windows are centred together.
+function Sheet.Open(spot, dockTo, recenter)
     if not spot then return end
     if not win then Build() end
     if dockTo then
+        if recenter then
+            local dw, ww = dockTo:GetWidth() or 0, win:GetWidth() or 0
+            local total = dw + 4 + ww
+            dockTo:ClearAllPoints()
+            dockTo:SetPoint("CENTER", UIParent, "CENTER", (dw - total) / 2, 20)
+        end
         win:ClearAllPoints()
         win:SetPoint("TOPLEFT", dockTo, "TOPRIGHT", 4, 0)
     end

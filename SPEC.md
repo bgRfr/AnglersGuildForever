@@ -260,6 +260,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 0.1.2 | Clic sur les cercles (Maj + clic gauche), Maj + clic droit pour ajouter, Annuler / Rétablir, recherche plus claire, pluriels |
 | 0.1.1 | Retours de test : boutons déplaçables (carte + minicarte), recherche, options en onglets, onglet Données (compteur, interface import / export et sources), préparation fiabilité et sources |
 | 0.2a (0.2.0) | Touche unique, choix de l'appât, panneau compact, mode son, journal des prises enregistré |
+| 0.4.4 | Fiche ouverte depuis la liste des spots, recherche + fiche recentrées, une image par onglet de la fiche |
 | 0.4.3 | Cercles redessinés après zoom, bandeau de recherche active, poissons par défaut, touche ON/OFF dans Général, icônes des menus |
 | 0.4.2 | Import de la base communautaire réparé, arrière-plans partout (réglage commun), filtre de zone complet, sessions d'avant |
 | 0.4.1 | Journal plus large + fond au choix, accès au journal partout, quota en prises (vert/orange/rouge), Région niv., colonne NIV., S'y rendre, recherche élargie + effacer + fiche collée |

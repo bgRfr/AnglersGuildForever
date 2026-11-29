@@ -151,7 +151,7 @@ function ns.Migrate(db)
     end
     -- 0.4.3: the fish picture is the first choice of the spot sheet; dimmed spots less pale
     if not db.state.v043 then
-        if db.settings.sheetImage == "cart" then db.settings.sheetImage = "fish" end
+        db.settings.sheetImage = nil -- replaced by one picture per tab (sheetImages)
         if db.settings.search and db.settings.search.dimAlpha == 0.25 then db.settings.search.dimAlpha = 0.4 end
         db.state.v043 = true
     end
