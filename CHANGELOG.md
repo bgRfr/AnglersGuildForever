@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2-beta2 - 2026-11-29
+
+- Calcul du marché : un coffre est reconnu **même s'il n'a encore jamais été ouvert** ("Clic droit pour ouvrir"
+  dans son info-bulle) ; sa ligne indique "(fermés : 2, ouverts : 1)".
+
 ## 1.2-beta - 2026-11-29
 
 - **Contenu des coffres pêchés** (Malle étanche, coffres, palourdes...) : quand vous ouvrez un coffre depuis vos

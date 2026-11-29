@@ -658,7 +658,12 @@ function MP.Refresh(p)
             else
             r.icon:SetTexture(F.ItemIcon(l.id))
             local nm = Loot.ColoredName(l.id)
-            if l.kind == "chest" and (l.opened or 0) > 0 then nm = nm .. " |cff777777(" .. L.MKT_OPENED:format(l.opened) .. ")|r" end
+            if l.kind == "chest" then
+                local parts = {}
+                if (l.closed or 0) > 0 then table.insert(parts, L.MKT_CLOSED_N:format(l.closed)) end
+                if (l.opened or 0) > 0 then table.insert(parts, L.MKT_OPENED:format(l.opened)) end
+                if #parts > 0 then nm = nm .. " |cff777777(" .. table.concat(parts, ", ") .. ")|r" end
+            end
             r.name:SetText(nm)
             r.check:SetChecked(l.on and true or false)
             r.check:SetScript("OnClick", function(self)

@@ -158,7 +158,23 @@ function C.Stats(id)
     return { n = n, money = m / n, items = list }
 end
 
-function C.IsChest(id) return C.Stats(id) ~= nil end
+-- an item that opens with a right-click ("<Right Click to Open>" in its tooltip), even never opened yet
+local openable = {}
+function C.IsOpenable(id)
+    if openable[id] ~= nil then return openable[id] end
+    local text = _G.ITEM_OPENABLE
+    if not (text and C_TooltipInfo and C_TooltipInfo.GetItemByID) then return false end
+    local data = C_TooltipInfo.GetItemByID(id)
+    if not (data and data.lines) then return false end -- not loaded yet: asked again later
+    local yes = false
+    for _, line in ipairs(data.lines) do
+        if line.leftText and line.leftText:find(text, 1, true) then yes = true break end
+    end
+    openable[id] = yes
+    return yes
+end
+
+function C.IsChest(id) return C.Stats(id) ~= nil or C.IsOpenable(id) end
 
 -- average value of one opening (best of vendor / auction house for each item, plus the coins)
 function C.ExpectedValue(id)
