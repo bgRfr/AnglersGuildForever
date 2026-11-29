@@ -425,6 +425,9 @@ local function SessionCatches(sess)
     return list
 end
 
+J.AllSessions = function() return AllSessions() end
+J.SessionCatches = function(sess) return SessionCatches(sess) end
+
 local function BuildPast(p)
     p.listView = CreateFrame("Frame", nil, p)
     p.listView:SetAllPoints()
@@ -618,6 +621,9 @@ end
 local PAGES = {
     { key = "session", label = "J_TAB_SESSION", build = function(p) BuildStatsPage(p, true) end, refresh = RefreshSession },
     { key = "past", label = "J_TAB_PAST", build = BuildPast, refresh = RefreshPast },
+    -- 1.1: under "Sessions" (it works on one or several sessions)
+    { key = "market", label = "J_TAB_MARKET", sub = true,
+        build = function(p) ns.MarketPage.Build(p) end, refresh = function(p) ns.MarketPage.Refresh(p) end },
     { key = "all", label = "J_TAB_ALL", build = function(p) BuildStatsPage(p, false) end, refresh = RefreshAll },
     { key = "zones", label = "J_TAB_ZONES", build = BuildZones, refresh = RefreshZones },
     { key = "best", label = "J_TAB_BEST", build = BuildBest, refresh = RefreshBest },
@@ -661,8 +667,16 @@ local function Build()
         local b = CreateFrame("Button", nil, win)
         b:SetSize(158, 26)
         b:SetPoint("TOPLEFT", 2, -54 - (i - 1) * 28)
-        b.text = Label(b, L[def.label], "GameFontHighlight")
-        b.text:SetPoint("LEFT", 14, 0)
+        b.text = Label(b, L[def.label], def.sub and "GameFontHighlightSmall" or "GameFontHighlight")
+        b.text:SetPoint("LEFT", def.sub and 34 or 14, 0)
+        if def.sub then -- small elbow: it belongs to the line above
+            local v = b:CreateTexture(nil, "ARTWORK")
+            v:SetColorTexture(0.6, 0.63, 0.67, 0.6)
+            v:SetSize(1, 10); v:SetPoint("LEFT", 22, 4)
+            local h = b:CreateTexture(nil, "ARTWORK")
+            h:SetColorTexture(0.6, 0.63, 0.67, 0.6)
+            h:SetSize(7, 1); h:SetPoint("LEFT", 22, -1)
+        end
         b.bar = b:CreateTexture(nil, "ARTWORK")
         b.bar:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 1)
         b.bar:SetSize(3, 22)

@@ -1,0 +1,449 @@
+-- Angler's Guild - journal, "Market" page under "Sessions" (1.1): what selling the loot of one or several
+-- sessions would bring. 1) tick sessions and, in each, its pools / open water; 2) one line per item:
+-- tick it, quantity to sell (arrows), auction house or vendor, unit price, total.
+local ADDON, ns = ...
+local L = ns.L
+local M, F, Data, Loot = ns.Market, ns.Fishing, ns.Data, ns.Loot
+
+local MP = {}
+ns.MarketPage = MP
+
+local ACCENT = { 0.35, 0.75, 1.0 }
+local GRAY = { 0.6, 0.63, 0.67 }
+local SEL_ROWS, ITEM_ROWS = 6, 8
+
+-- what the player chose (kept while the game runs)
+local state = {
+    sessions = {}, -- [sessionKey] = true
+    groups = {},   -- [sessionKey .. "|" .. groupKey] = false when unticked (ticked by default)
+    off = {},      -- [itemID] = true when the item is unticked
+    qty = {},      -- [itemID] = quantity chosen with the arrows
+    mode = {},     -- [itemID] = "ah" | "vendor" (else the best price)
+    selOffset = 0, itemOffset = 0, initialised = false,
+}
+MP.state = state
+
+local function Label(parent, text, template)
+    local fs = parent:CreateFontString(nil, "ARTWORK", template or "GameFontHighlightSmall")
+    fs:SetText(text or "")
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    return fs
+end
+
+local function SessKey(sess) return tostring(sess.first) end
+
+local function BagCount(id)
+    if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(id) or 0 end
+    if GetItemCount then return GetItemCount(id) or 0 end
+    return 0
+end
+
+---------------------------------------------------------------------------
+-- Data
+---------------------------------------------------------------------------
+-- the pools (or open water of a zone) of a session: { key, label, n, t }
+local function Groups(sess)
+    local byKey, list = {}, {}
+    for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
+        if not c.src then
+            local key = c.sp or ("w" .. (c.m or 0))
+            local g = byKey[key]
+            if not g then
+                local spot = c.sp and ns.db.spots[c.sp]
+                local label
+                if spot then
+                    label = spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]
+                else
+                    label = "~ " .. L.J_OPEN_WATER .. " · " .. (c.m and Data.ZoneName(c.m) or "?")
+                end
+                g = { key = key, label = label, n = 0, t = c.t }
+                byKey[key] = g
+                table.insert(list, g)
+            end
+            g.n = g.n + 1
+            if c.t and c.t < (g.t or c.t + 1) then g.t = c.t end
+        end
+    end
+    table.sort(list, function(a, b) return (a.t or 0) < (b.t or 0) end)
+    return list
+end
+
+-- rows of step 1: sessions, and the pools of the ticked ones
+local function SelectionRows()
+    local rows = {}
+    for _, sess in ipairs(ns.Journal.AllSessions()) do
+        local sk = SessKey(sess)
+        table.insert(rows, { kind = "session", sess = sess, key = sk })
+        if state.sessions[sk] then
+            for _, g in ipairs(Groups(sess)) do
+                table.insert(rows, { kind = "group", sess = sess, key = sk .. "|" .. g.key, group = g })
+            end
+        end
+    end
+    return rows
+end
+
+-- caught items in the selection: { [itemID] = count }
+local function Caught()
+    local counts = {}
+    for _, sess in ipairs(ns.Journal.AllSessions()) do
+        local sk = SessKey(sess)
+        if state.sessions[sk] then
+            for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
+                if not c.src then
+                    local gk = sk .. "|" .. (c.sp or ("w" .. (c.m or 0)))
+                    if state.groups[gk] ~= false then
+                        counts[c.i] = (counts[c.i] or 0) + (c.n or 1)
+                    end
+                end
+            end
+        end
+    end
+    return counts
+end
+
+-- best way to sell one item: "ah" if its auction price (after the 5 %) beats the vendor
+local function BestMode(id)
+    local v = M.VendorPrice(id) or 0
+    local e = M.AHPrice(id)
+    local ah = (e and (e.p or 0) > 0) and e.p * (1 - M.AH_CUT) or 0
+    if ah > v then return "ah" end
+    return "vendor"
+end
+
+-- net unit price for a mode (auction house: after the 5 % cut); nil = unknown
+local function UnitNet(id, mode)
+    if mode == "ah" then
+        local e = M.AHPrice(id)
+        if not e or (e.p or 0) == 0 then return nil end
+        return e.p * (1 - M.AH_CUT)
+    end
+    return M.VendorPrice(id)
+end
+
+-- item lines: { id, caught, bag, qty, mode, unit, total, on }
+function MP.Lines()
+    local list = {}
+    for id, n in pairs(Caught()) do
+        local bag = BagCount(id)
+        local maxQ = n
+        local q = state.qty[id]
+        if q == nil then q = math.min(n, bag) end
+        q = math.max(0, math.min(q, maxQ))
+        local mode = state.mode[id] or BestMode(id)
+        local unit = UnitNet(id, mode)
+        local on = not state.off[id]
+        table.insert(list, { id = id, caught = n, bag = bag, qty = q, mode = mode, unit = unit,
+            total = (on and unit) and unit * q or 0, on = on, max = maxQ })
+    end
+    table.sort(list, function(a, b)
+        if a.total ~= b.total then return a.total > b.total end
+        return a.id < b.id
+    end)
+    return list
+end
+
+function MP.Totals(lines)
+    local vendor, ah, missing = 0, 0, 0
+    for _, l in ipairs(lines) do
+        if l.on and l.qty > 0 then
+            if l.unit then
+                if l.mode == "ah" then ah = ah + l.unit * l.qty else vendor = vendor + l.unit * l.qty end
+            else
+                missing = missing + 1
+            end
+        end
+    end
+    return vendor, ah, missing
+end
+
+---------------------------------------------------------------------------
+-- Page
+---------------------------------------------------------------------------
+local function SmallCheck(parent)
+    local c = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    c:SetSize(18, 18)
+    return c
+end
+
+local function Arrow(parent, dir)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(16, 16)
+    local base = "Interface\\Buttons\\UI-ScrollBar-Scroll" .. dir .. "Button-"
+    b:SetNormalTexture(base .. "Up")
+    b:SetPushedTexture(base .. "Down")
+    b:SetDisabledTexture(base .. "Disabled")
+    b:SetHighlightTexture(base .. "Highlight", "ADD")
+    return b
+end
+
+function MP.Build(p)
+    local W = 604
+    p.mp = {}
+    local t1 = Label(p, L.MKT_STEP1, "GameFontNormal")
+    t1:SetPoint("TOPLEFT", 0, 0)
+    t1:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
+
+    -- step 1: sessions and pools
+    local selFrame = CreateFrame("Frame", nil, p)
+    selFrame:SetPoint("TOPLEFT", 0, -18)
+    selFrame:SetSize(W, SEL_ROWS * 19)
+    selFrame:EnableMouseWheel(true)
+    selFrame:SetScript("OnMouseWheel", function(_, d)
+        state.selOffset = math.max(0, state.selOffset - d)
+        MP.Refresh(p)
+    end)
+    p.mp.selRows = {}
+    for i = 1, SEL_ROWS do
+        local r = CreateFrame("Frame", nil, selFrame)
+        r:SetSize(W, 19)
+        r:SetPoint("TOPLEFT", 0, -(i - 1) * 19)
+        r.check = SmallCheck(r)
+        r.text = Label(r, "", "GameFontHighlightSmall")
+        r.text:SetWidth(W - 60)
+        p.mp.selRows[i] = r
+    end
+    p.mp.selEmpty = Label(selFrame, L.MKT_NO_SESSION, "GameFontDisable")
+    p.mp.selEmpty:SetPoint("TOPLEFT", 6, -4)
+
+    -- step 2: items
+    local y2 = -18 - SEL_ROWS * 19 - 10
+    local line = p:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.3)
+    line:SetSize(W, 1)
+    line:SetPoint("TOPLEFT", 0, y2 + 4)
+    local t2 = Label(p, L.MKT_STEP2, "GameFontNormal")
+    t2:SetPoint("TOPLEFT", 0, y2)
+    t2:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
+    local COLS = { { L.MKT_COL_ITEM, 22 }, { L.MKT_COL_HAVE, 210 }, { L.MKT_COL_SELL, 300 },
+        { L.MKT_COL_WHERE, 368 }, { L.MKT_COL_UNIT, 440 }, { L.MKT_COL_TOTAL, 520 } }
+    for _, c in ipairs(COLS) do
+        local h = Label(p, c[1], "GameFontNormalSmall")
+        h:SetPoint("TOPLEFT", c[2], y2 - 18)
+        h:SetTextColor(GRAY[1], GRAY[2], GRAY[3])
+    end
+    local itemFrame = CreateFrame("Frame", nil, p)
+    itemFrame:SetPoint("TOPLEFT", 0, y2 - 34)
+    itemFrame:SetSize(W, ITEM_ROWS * 21)
+    itemFrame:EnableMouseWheel(true)
+    itemFrame:SetScript("OnMouseWheel", function(_, d)
+        state.itemOffset = math.max(0, state.itemOffset - d)
+        MP.Refresh(p)
+    end)
+    p.mp.itemRows = {}
+    for i = 1, ITEM_ROWS do
+        local r = CreateFrame("Frame", nil, itemFrame)
+        r:SetSize(W, 21)
+        r:SetPoint("TOPLEFT", 0, -(i - 1) * 21)
+        local bg = r:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.035 or 0)
+        r.check = SmallCheck(r)
+        r.check:SetPoint("LEFT", 0, 0)
+        -- item: icon + name, hover = game tooltip + prices
+        r.itemBtn = CreateFrame("Button", nil, r)
+        r.itemBtn:SetSize(184, 20)
+        r.itemBtn:SetPoint("LEFT", 22, 0)
+        r.icon = r.itemBtn:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(16, 16)
+        r.icon:SetPoint("LEFT", 0, 0)
+        r.name = Label(r.itemBtn, "", "GameFontHighlightSmall")
+        r.name:SetPoint("LEFT", 20, 0)
+        r.name:SetWidth(164)
+        r.itemBtn:SetScript("OnEnter", function(self)
+            local row = self:GetParent()
+            if not row.id then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(row.id)
+            GameTooltip:AddLine(" ")
+            M.AddPriceLines(GameTooltip, row.id)
+            GameTooltip:Show()
+        end)
+        r.itemBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        r.have = Label(r, "", "GameFontHighlightSmall")
+        r.have:SetPoint("LEFT", 210, 0)
+        r.have:SetWidth(88)
+        r.down = Arrow(r, "Down")
+        r.down:SetPoint("LEFT", 298, 0)
+        r.qty = Label(r, "", "GameFontHighlight")
+        r.qty:SetPoint("LEFT", 316, 0)
+        r.qty:SetWidth(26)
+        r.qty:SetJustifyH("CENTER")
+        r.up = Arrow(r, "Up")
+        r.up:SetPoint("LEFT", 342, 0)
+        r.where = CreateFrame("Button", nil, r)
+        r.where:SetSize(66, 18)
+        r.where:SetPoint("LEFT", 366, 0)
+        r.where:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        local wbg = r.where:CreateTexture(nil, "BACKGROUND")
+        wbg:SetAllPoints()
+        wbg:SetColorTexture(1, 1, 1, 0.06)
+        local whl = r.where:CreateTexture(nil, "HIGHLIGHT")
+        whl:SetAllPoints()
+        whl:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.2)
+        r.where.text = Label(r.where, "", "GameFontHighlightSmall")
+        r.where.text:SetPoint("CENTER")
+        r.where:SetScript("OnEnter", function(self)
+            local row = self:GetParent()
+            if not row.id then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(L.MKT_WHERE_TT_TITLE, 1, 1, 1)
+            M.AddPriceLines(GameTooltip, row.id)
+            GameTooltip:AddLine(L.MKT_WHERE_TT, 0.4, 0.8, 1, true)
+            GameTooltip:Show()
+        end)
+        r.where:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        r.unit = Label(r, "", "GameFontHighlightSmall")
+        r.unit:SetPoint("LEFT", 440, 0)
+        r.unit:SetWidth(78)
+        r.total = Label(r, "", "GameFontHighlightSmall")
+        r.total:SetPoint("LEFT", 520, 0)
+        r.total:SetWidth(84)
+        p.mp.itemRows[i] = r
+    end
+    p.mp.itemEmpty = Label(itemFrame, L.MKT_NO_ITEM, "GameFontDisable")
+    p.mp.itemEmpty:SetPoint("TOPLEFT", 6, -4)
+
+    -- totals
+    local yb = y2 - 34 - ITEM_ROWS * 21 - 6
+    local line2 = p:CreateTexture(nil, "ARTWORK")
+    line2:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.3)
+    line2:SetSize(W, 1)
+    line2:SetPoint("TOPLEFT", 0, yb)
+    p.mp.totals = Label(p, "", "GameFontHighlight")
+    p.mp.totals:SetPoint("TOPLEFT", 0, yb - 8)
+    p.mp.grand = Label(p, "", "GameFontNormalLarge")
+    p.mp.grand:SetPoint("TOPLEFT", 0, yb - 28)
+    local best = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    best:SetSize(170, 22)
+    best:SetPoint("TOPRIGHT", 0, yb - 8)
+    best:SetText(L.MKT_BEST)
+    best:SetScript("OnClick", function() state.mode = {}; MP.Refresh(p) end)
+    best:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.MKT_BEST_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    best:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    p.mp.status = Label(p, "", "GameFontDisableSmall")
+    p.mp.status:SetPoint("TOPLEFT", 0, yb - 50)
+    p.mp.status:SetWidth(W)
+end
+
+local function HaveText(l)
+    local bagCol = l.bag >= l.caught and "cccccc" or "ff9933"
+    return L.MKT_HAVE:format(l.caught, bagCol, l.bag)
+end
+
+function MP.Refresh(p)
+    if not p.mp then return end
+    -- the current session is ticked the first time
+    if not state.initialised then
+        state.initialised = true
+        local first = ns.Journal.AllSessions()[1]
+        if first then state.sessions[SessKey(first)] = true end
+    end
+
+    -- step 1
+    local rows = SelectionRows()
+    state.selOffset = math.min(state.selOffset, math.max(0, #rows - SEL_ROWS))
+    p.mp.selEmpty:SetShown(#rows == 0)
+    for i, r in ipairs(p.mp.selRows) do
+        local row = rows[state.selOffset + i]
+        if row then
+            local indent = row.kind == "group" and 22 or 0
+            r.check:ClearAllPoints()
+            r.check:SetPoint("LEFT", indent, 0)
+            r.text:ClearAllPoints()
+            r.text:SetPoint("LEFT", indent + 22, 0)
+            if row.kind == "session" then
+                local s = row.sess
+                local when = s.current and ("|cff33ff55" .. L.J_CURRENT .. "|r") or date("%d/%m %H:%M", s.first)
+                r.text:SetText(("%s  |cffffd100%s|r  |cff9aa4ae%s|r"):format(when, s.zoneName or "?",
+                    ns.Plural(s.catches or 0, "N_CATCH", "N_CATCHES")))
+                r.check:SetChecked(state.sessions[row.key] and true or false)
+                r.check:SetScript("OnClick", function(self)
+                    state.sessions[row.key] = self:GetChecked() and true or nil
+                    MP.Refresh(p)
+                end)
+            else
+                local g = row.group
+                r.text:SetText(("|cffd9c88c%s|r  %s  |cff9aa4ae%s|r"):format(g.t and date("%H:%M", g.t) or "",
+                    g.label, ns.Plural(g.n, "N_CATCH", "N_CATCHES")))
+                r.check:SetChecked(state.groups[row.key] ~= false)
+                r.check:SetScript("OnClick", function(self)
+                    state.groups[row.key] = (not self:GetChecked()) and false or nil
+                    MP.Refresh(p)
+                end)
+            end
+            r:Show()
+        else
+            r:Hide()
+        end
+    end
+
+    -- step 2
+    local lines = MP.Lines()
+    state.itemOffset = math.min(state.itemOffset, math.max(0, #lines - ITEM_ROWS))
+    p.mp.itemEmpty:SetShown(#lines == 0)
+    for i, r in ipairs(p.mp.itemRows) do
+        local l = lines[state.itemOffset + i]
+        if l then
+            r.id = l.id
+            r.icon:SetTexture(F.ItemIcon(l.id))
+            r.name:SetText(Loot.ColoredName(l.id))
+            r.check:SetChecked(l.on)
+            r.check:SetScript("OnClick", function(self)
+                state.off[l.id] = (not self:GetChecked()) or nil
+                MP.Refresh(p)
+            end)
+            r.have:SetText(HaveText(l))
+            r.qty:SetText(l.on and l.qty or ("|cff777777" .. l.qty .. "|r"))
+            r.down:SetEnabled(l.on and l.qty > 0)
+            r.up:SetEnabled(l.on and l.qty < l.max)
+            r.down:SetScript("OnClick", function()
+                state.qty[l.id] = math.max(0, l.qty - (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
+            end)
+            r.up:SetScript("OnClick", function()
+                state.qty[l.id] = math.min(l.max, l.qty + (IsShiftKeyDown() and 5 or 1)); MP.Refresh(p)
+            end)
+            local age = l.mode == "ah" and M.AHAge(l.id) or nil
+            if l.mode == "ah" then
+                r.where.text:SetText(("|cff%s%s|r"):format(M.AGE_COLOR[age] or "ffd100", L.MKT_AH_SHORT))
+            else
+                r.where.text:SetText("|cffcccccc" .. L.MKT_VENDOR_SHORT .. "|r")
+            end
+            r.where:SetScript("OnClick", function(_, btn)
+                if btn == "RightButton" then state.mode[l.id] = nil
+                else state.mode[l.id] = (l.mode == "ah") and "vendor" or "ah" end
+                MP.Refresh(p)
+            end)
+            r.unit:SetText(l.unit and M.Money(l.unit) or "|cff999999?|r")
+            r.total:SetText((l.on and l.unit and l.qty > 0) and M.Money(l.total) or "|cff777777—|r")
+            r:SetAlpha(l.on and 1 or 0.55)
+            r:Show()
+        else
+            r.id = nil
+            r:Hide()
+        end
+    end
+
+    -- totals
+    local vendor, ah, missing = MP.Totals(lines)
+    p.mp.totals:SetText(L.MKT_TOTALS:format(M.Money(vendor), M.Money(ah)))
+    p.mp.grand:SetText(L.MKT_GRAND:format(M.Money(vendor + ah)))
+    local known, newest = 0, nil
+    for _, id in ipairs(M.KnownItems()) do
+        local e = M.AHPrice(id)
+        if e then
+            known = known + 1
+            if not newest or (e.t or 0) > newest then newest = e.t end
+        end
+    end
+    local status = known > 0 and L.MKT_STATUS:format(known, M.AgeText(newest)) or L.MKT_STATUS_NONE
+    if missing > 0 then status = status .. "  ·  |cffff9933" .. L.MKT_MISSING:format(missing) .. "|r" end
+    p.mp.status:SetText(status)
+end
+
+ns.On("PRICES_CHANGED", function() if ns.Journal and ns.Journal.Refresh then ns.Journal.Refresh() end end)

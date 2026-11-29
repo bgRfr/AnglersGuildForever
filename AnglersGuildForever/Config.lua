@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "1.0-beta4"
+ns.VERSION = "1.1-beta"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\AnglersGuildForever\\Media\\"
 
@@ -56,6 +56,7 @@ ns.DEFAULTS = {
     sync = { enabled = true, public = true, guild = true, group = true, anonymous = false, ignore = {} },
     bgMode = "color",       -- background pictures of the windows: "color" | "bw" | "none"
     sheetImages = { fish = "fish", debris = "debris", other = "cart" }, -- picture of each tab of the spot sheet
+    market = { autoScan = true, share = true }, -- 1.1: auction house prices read when it opens, shared
     detectSeen = true,      -- pools seen (mouse-over / soft target) update the known spots
     seenCreate = true,      -- ... and create new spots "to confirm" (approximate position)
     search = {

@@ -7,6 +7,7 @@
 --   S|rec;rec;rec          spots (Share.EncodeSpot)
 --   L|spotId|entries       loot of a spot (Share.EncodeLoot), split if long
 --   K|spotId|item.skill+.. average fishing skill per item on that spot (1.0, ignored before)
+--   P|faction|id.price.time+..  auction house prices (1.1), same realm and faction only
 -- A newcomer receives (by whisper) every spot I can share; then only the changes are sent.
 local ADDON, ns = ...
 local L = ns.L
@@ -125,7 +126,28 @@ function Sync.Shareable()
     return list
 end
 
+-- Auction house prices (copper per unit + when they were read)
+local function PushPricesTo(ids, dist, target)
+    if not (ns.Market and ns.db.settings.market.share) then return end
+    local head = "P|" .. ns.Market.MyFaction() .. "|"
+    local chunk, len = {}, #head
+    for _, part in ipairs(ns.Market.EncodePrices(ids)) do
+        if len + #part + 1 > MAX_LEN and #chunk > 0 then
+            Push(head .. table.concat(chunk, "+"), dist, target)
+            chunk, len = {}, #head
+        end
+        table.insert(chunk, part)
+        len = len + #part + 1
+    end
+    if #chunk > 0 then Push(head .. table.concat(chunk, "+"), dist, target) end
+end
+
+function Sync.PushPrices(ids)
+    if CanSend() and ids and #ids > 0 then PushPricesTo(ids, "WORLD") end
+end
+
 local function PushEverything(dist, target)
+    if ns.Market then PushPricesTo(ns.Market.FreshIds(), dist, target) end
     local spots = Sync.Shareable()
     PushSpots(spots, dist, target)
     for _, spot in ipairs(spots) do
@@ -221,6 +243,8 @@ local function OnMessage(msg, sender)
                 peer.lootBatch, peer.lootAt = localId, time()
             end
         end
+    elseif kind == "P" then -- 1.1: auction house prices
+        if ns.Market and ns.db.settings.market.share then ns.Market.ReceivePrices(rest, sender) end
     elseif kind == "K" then -- 1.0: average skill per item (after the "L" lines of the spot)
         local sid, text = rest:match("^([^|]+)|(.*)$")
         if sid then

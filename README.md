@@ -7,13 +7,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **1.0-beta4** - par **bgR** - licence MIT
+Version **1.1-beta** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v1.0-beta4)
+### Ce que fait l'addon (v1.1-beta)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -61,6 +61,7 @@ emplacements de bancs connus, pour avoir une carte déjà remplie).
 | Ajouter un banc à un endroit précis | **Maj + clic droit** sur la carte d'une zone |
 | Ajouter un banc là où vous êtes | Menu du logo, ou `/os add poisson` |
 | **Voir le butin d'un spot** | **Clic gauche sur un cercle** (onglets Poisson / Débris / Autres, filtres) |
+| **Calcul du marché** | Journal → Sessions → Calcul du marché : ce que rapporterait la vente du butin (marchand / HV) |
 | **Journal de pêche** | Menu du logo, bouton en haut des options, bouton 📖 du panneau, ou `/os journal` |
 | **S'y rendre** | Bouton dans la fiche d'un spot (épingle sur la carte) |
 | **Partage entre joueurs** | Automatique avec les joueurs qui ont l'addon (guilde, groupe, canal caché). Options → onglet **Partage** |
@@ -120,7 +121,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Qua
 
 ## English
 
-### What it does (v1.0-beta4)
+### What it does (v1.1-beta)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.

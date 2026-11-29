@@ -89,13 +89,33 @@ OndursShoalsDB = {
     spots = { old1 = { id = "old1", m = 1446, x = 0.2, y = 0.2, fam = "fish", mine = "manual", creator = "Teth Ondur" } },
 }
 
+-- 1.1: a fake auction house (modern API) and item prices
+AH_PRICES = { [6362] = 950, [4603] = 400 } -- copper per unit; others: nothing on sale
+AH_QUERIES = {}
+C_AuctionHouse = {
+    MakeItemKey = function(id) return { itemID = id } end,
+    SendSearchQuery = function(key) table.insert(AH_QUERIES, key.itemID) end,
+    SendBrowseQuery = function() end,
+    IsThrottledMessageSystemReady = function() return true end,
+    GetNumCommoditySearchResults = function(id) return AH_PRICES[id] and 1 or 0 end,
+    GetCommoditySearchResultInfo = function(id) return { unitPrice = AH_PRICES[id] } end,
+}
+function hooksecurefunc(t, name, fn)
+    local orig = t[name]
+    t[name] = function(...) local r = { orig(...) }; fn(...); return unpack(r) end
+end
+VENDOR = { [6362] = 6, [4603] = 2, [6358] = 4 }
+function GetItemInfo(id) return "item" .. id, nil, nil, nil, nil, nil, nil, nil, nil, nil, VENDOR[id] or 1 end
+function UnitFactionGroup() return "Alliance" end
+function GetRealmName() return "Forever" end
+
 -- ---------------------------------------------------------------- load
 local ns = {}
 local function load(file)
     local chunk = assert(loadfile(ADDON_DIR .. file))
     chunk("AnglersGuildForever", ns)
 end
-for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
+for _, f in ipairs({ "Locales/Locales.lua", "Config.lua", "Core.lua", "Data.lua", "History.lua", "Look.lua", "Search.lua", "Fishing.lua", "Layer.lua", "Detection.lua", "Sound.lua", "Loot.lua", "Prefill.lua", "Travel.lua", "LayerSwapBridge.lua", "Share.lua", "Market.lua", "Sync.lua", "ImportExport.lua" }) do load(f) end
 
 -- fire ADDON_LOADED on the core frame
 for _, f in ipairs(frames) do
@@ -688,4 +708,30 @@ for _, n in ipairs(sA.pnames or {}) do if n == "Banc de bouches-noires huileux" 
 check(hasName and sA.tname == "Banc de lutjans nagefeu", "the other pool name is kept in the list")
 local far = Data.Add(1446, 0.15, 0.99, "fish", nil, "Banc de saumons"); far.mine = nil
 check(D.MergeDuplicates(25, sA) == 0 and ns.db.spots[far.id], "a circle 50 yd away is another spawn point")
+-- 1.1: auction house prices
+local Mk = ns.Market
+check(Mk.Money(12345):find("1") ~= nil, "money text (" .. Mk.Money(12345) .. ")")
+check(Mk.VendorPrice(6362) == 6, "vendor price from the game")
+check(Mk.AHAge(6362) == "unknown", "no auction price before the auction house")
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "AUCTION_HOUSE_SHOW") end end
+local guard = 0
+while Mk.scan.waiting and guard < 500 do
+    guard = guard + 1
+    local id = Mk.scan.waiting.id
+    for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "COMMODITY_SEARCH_RESULTS_UPDATED", id) end end
+end
+check(#AH_QUERIES >= 20 and Mk.AHPrice(6362).p == 950 and Mk.AHAge(6362) == "fresh", "auction house read item by item (" .. #AH_QUERIES .. " searches)")
+check(Mk.AHAge(13754) == "none", "nothing on sale remembered")
+local q0 = #AH_QUERIES
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "AUCTION_HOUSE_SHOW") end end
+check(#AH_QUERIES == q0, "prices read less than 1 h ago are not read again")
+-- sharing
+local enc = Mk.EncodePrices({ 6362 })
+check(enc[1] == ("6362.950.%d"):format(Mk.AHPrice(6362).t), "price encoded")
+check(Mk.ReceivePrices("H|4603.1.1", "Horde1") == 0, "other faction refused")
+check(Mk.ReceivePrices("A|6358.300." .. (time() - 60), "Bob-OtherRealm") == 0, "other realm refused")
+check(Mk.ReceivePrices("A|9999.300." .. (time() - 60) .. "+6362.10.5", "Bob") == 1 and Mk.AHPrice(9999).p == 300
+    and Mk.AHPrice(9999).by == "Bob" and Mk.AHPrice(6362).p == 950, "shared price taken, older one ignored")
+Sy._OnMessage("P|A|9998.777." .. (time() - 30), "Carl")
+check(Mk.AHPrice(9998) and Mk.AHPrice(9998).p == 777, "P message received through the sharing")
 print("all tests passed")

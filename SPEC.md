@@ -280,6 +280,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.0-beta2 | Correction : banc relié à un cercle lointain (survol imprécis) → prises en eau libre ; le cercle sous le bouchon devient le banc |
 | 1.0-beta3 | Touche de pêche depuis le menu du logo, bouton Couche (clic = fenêtre LayerSwap), vert clair "pêché par un autre joueur", niveau de pêche dans le butin partagé, debug moins bavard |
 | 1.0-beta4 | Un seul cercle par point d'apparition (20 m, tous noms, avec toutes les données), heure de la première prise devant chaque banc dans les sessions |
+| 1.1-beta | Calcul du marché (journal → Sessions), prix marchand, relevé automatique des prix HV à l'ouverture de l'HV, prix HV partagés (royaume + faction) |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
@@ -348,7 +349,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       en anglais ou en français : à choisir avec bgR pour la prochaine version. Garder le dossier et les données
       (OndursShoalsDB) pour ne rien perdre : seul le nom affiché change.
 
-- [ ] (1.1, plan validé par bgR, à faire après les tests de la beta4) **Calcul du marché** : ce que rapporterait
+- [x] (1.1-beta, à tester en jeu) **Calcul du marché** : ce que rapporterait
       la vente du butin d'une ou plusieurs sessions.
       - **Place** : journal, sous-onglet décalé **sous "Sessions"** ("↳ Calcul du marché"), dans la même fenêtre.
       - **Étape 1, la sélection** : cocher une ou plusieurs sessions, et dans chacune ses bancs / l'eau libre par zone

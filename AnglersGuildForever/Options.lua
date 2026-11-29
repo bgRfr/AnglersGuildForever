@@ -890,7 +890,13 @@ local function BuildSync(p)
     y = Check(p, L.SYNC_GROUP, x + 20, y, function() return sy().group end, function(v) sy().group = v end)
     y = Check(p, L.SYNC_ANON, x, y, function() return sy().anonymous end, function(v) sy().anonymous = v end)
     y = y - 6
-    Button(p, L.SYNC_NOW_BTN, x, y, 220, function() ns.Sync.Now() end)
+    y = Button(p, L.SYNC_NOW_BTN, x, y, 220, function() ns.Sync.Now() end)
+    -- 1.1: auction house prices
+    y = y - 4
+    y = Header(p, L.MKT_OPT, x, y)
+    local mk = function() return S().market end
+    y = Check(p, L.MKT_OPT_SCAN, x, y, function() return mk().autoScan end, function(v) mk().autoScan = v end)
+    y = Check(p, L.MKT_OPT_SHARE, x, y, function() return mk().share end, function(v) mk().share = v end)
 
     -- right: status and players seen
     x, y = COL2, 0

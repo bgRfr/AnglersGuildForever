@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1-beta - 2026-11-29
+
+- **Calcul du marché** : journal → **Sessions → Calcul du marché**. ① Cochez une ou plusieurs sessions, et dans
+  chacune ses bancs / l'eau libre (avec l'heure et le nombre de prises). ② Une ligne par butin : case à cocher,
+  "pêché · en sac", quantité à vendre (flèches, Maj = 5 par 5 ; proposée : le plus petit des deux), HV ou
+  marchand (clic ; clic droit = meilleur prix), prix unitaire, total. Totaux marchand / HV (après la commission
+  de 5 %) et total estimé ; bouton "Meilleur prix pour tout".
+- **Prix de l'hôtel des ventes** : quand vous ouvrez l'HV, l'addon relève tout seul, doucement, le prix le plus bas
+  de tous les butins de pêche connus (pause si vous faites votre propre recherche ; rien n'est jamais acheté).
+  Les prix sont **partagés** avec les joueurs de votre royaume et de votre faction. Couleur selon l'âge du prix
+  (vert : moins d'un jour, jaune, orange : plus de 4 jours), l'info-bulle dit qui l'a relevé et quand.
+  Options → Partage → "Prix de l'hôtel des ventes" (relevé, partage).
+
 ## 1.0-beta4 - 2026-11-29
 
 - Journal → Sessions : chaque banc du détail d'une session montre **l'heure de la première prise** ("15:20"),
