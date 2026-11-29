@@ -281,16 +281,17 @@ local function Build()
 
     -- discreet "⇄ Layer" text button (only when LayerSwap is installed)
     local layer = CreateFrame("Button", nil, frame)
-    layer:SetSize(52, 16)
+    layer:SetSize(66, 20)
     layer:SetPoint("RIGHT", book, "LEFT", -8, 0)
     layer:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     layer.text = layer:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     layer.text:SetPoint("RIGHT")
     -- green so that it stands out a little (icon + text)
-    layer.text:SetText("|T" .. ns.MEDIA .. "swap:11:11:0:0:32:32:0:32:0:32:70:220:110|t " .. L.LS_BUTTON)
+    layer.text:SetText("|T" .. ns.MEDIA .. "swap:16:16:0:0:32:32:0:32:0:32:70:220:110|t " .. L.LS_BUTTON)
     layer.text:SetTextColor(0.3, 0.85, 0.45)
     layer:SetScript("OnClick", function(_, btn)
-        if btn == "RightButton" then ns.LayerSwap.Panel() else ns.LayerSwap.Swap() end
+        -- 1.0: click = the LayerSwap window (its "Swap layer" button works every time), right-click = quick swap
+        if btn == "RightButton" then ns.LayerSwap.Swap() else ns.LayerSwap.Panel() end
     end)
     layer:SetScript("OnEnter", function(self)
         self.text:SetTextColor(0.5, 1, 0.6)

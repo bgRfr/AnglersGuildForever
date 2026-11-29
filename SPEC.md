@@ -365,6 +365,12 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       laquelle un addon peut accrocher une animation. À tester sur Forever : /console SoftTargetNameplateInteract 1.
       Testé par bgR (1.0-beta2) : la commande ne fait rien sur Forever. Abandonné ; le mode son reste l'avertisseur.
 
+- [ ] (idée de bgR, à discuter ensemble avant de faire) **Changement de couche intégré**, sans l'addon LayerSwap.
+      LayerSwap est "tous droits réservés" : on ne copie pas son code. Possible : notre propre système, écrit
+      de zéro, sur le canal caché d'Angler's Guild (les joueurs qui ont l'addon et activent "hôte" invitent en
+      groupe celui qui demande ; on rejoint sa couche, puis on quitte le groupe). Il ne marcherait qu'entre
+      joueurs d'Angler's Guild (pas avec ceux de LayerSwap). LayerSwap reste utilisé s'il est installé.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```

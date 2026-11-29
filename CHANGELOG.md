@@ -5,6 +5,8 @@
 - **Touche de pêche en 2 clics** : clic droit sur le logo → **"Touche de pêche : ..."** ouvre une petite fenêtre,
   il suffit d'appuyer sur la touche voulue (Échap = annuler, bouton "Retirer la touche"). Plus besoin d'aller dans
   les options. Le tutoriel l'indique.
+- Bouton **Couche** du panneau : icône plus grande ; **clic = ouvre la fenêtre LayerSwap** (son bouton
+  "Swap layer" marche à chaque fois), clic droit = changement rapide.
 
 ## 1.0-beta2 - 2026-11-29
 
