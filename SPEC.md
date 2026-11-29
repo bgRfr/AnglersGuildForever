@@ -300,6 +300,8 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       (idées, style, couleurs).
 - [ ] Didacticiel : une fenêtre qui s'ouvre (au premier lancement), avec une case "Ne plus montrer
       cette fenêtre". Contenu à définir avec bgR : en reparler ensemble avant de le faire.
+- [ ] Intégrer un système de changement de couche ("layer swap", comme l'addon LayerSwap utilisé par bgR)
+      avec la 0.5 (couches) : en reparler ensemble (fonctionnement, ce qui est permis par Blizzard).
 
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
