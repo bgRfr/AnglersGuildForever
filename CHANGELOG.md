@@ -2,6 +2,7 @@
 
 ## 0.6.2 - 2026-11-29
 
+- Titre dans la liste des addons : **Angler's Guild Forever**.
 - **Dossiers renommés** : `AnglersGuild` et `AnglersGuild_Data` (au lieu de `OndursShoals...`).
   Supprimez les anciens dossiers. Pour garder vos données : jeu fermé, dans `WTF\Account\<compte>\SavedVariables`,
   copiez `OndursShoals.lua` sous le nom `AnglersGuild.lua` (l'addon le rappelle en jeu si ses données sont vides).
