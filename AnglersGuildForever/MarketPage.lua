@@ -43,9 +43,9 @@ end
 -- Data
 ---------------------------------------------------------------------------
 -- the pools (or open water of a zone) of a session: { key, label, n, t }
-local function Groups(sess)
+local function Groups(catches)
     local byKey, list = {}, {}
-    for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
+    for _, c in ipairs(catches) do
         if not c.src then
             local key = c.sp or ("w" .. (c.m or 0))
             local g = byKey[key]
@@ -69,15 +69,48 @@ local function Groups(sess)
     return list
 end
 
--- rows of step 1: sessions, and the pools of the ticked ones
+-- Sessions of the same day in the same zone, one after the other (no other zone between them),
+-- make one block. Its key is the one of its oldest session (it stays when a new session joins it).
+function MP.Blocks()
+    local all = ns.Journal.AllSessions() -- newest first
+    local blocks = {}
+    local cur
+    for i = #all, 1, -1 do
+        local sess = all[i]
+        local day = date("%Y%m%d", sess.first)
+        if cur and cur.day == day and cur.zoneName == sess.zoneName then
+            table.insert(cur.sessions, sess)
+            cur.last = math.max(cur.last, sess.last or sess.first)
+            cur.catches = cur.catches + (sess.catches or 0)
+            cur.current = cur.current or sess.current
+        else
+            cur = { key = SessKey(sess), day = day, zoneName = sess.zoneName, sessions = { sess },
+                first = sess.first, last = sess.last or sess.first, catches = sess.catches or 0, current = sess.current }
+            table.insert(blocks, 1, cur)
+        end
+    end
+    return blocks
+end
+
+-- every catch of a block
+local function BlockCatches(block)
+    local list = {}
+    for _, sess in ipairs(block.sessions) do
+        for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
+            if not c.src then table.insert(list, c) end
+        end
+    end
+    return list
+end
+
+-- rows of step 1: blocks of sessions, and the pools of the ticked ones
 local function SelectionRows()
     local rows = {}
-    for _, sess in ipairs(ns.Journal.AllSessions()) do
-        local sk = SessKey(sess)
-        table.insert(rows, { kind = "session", sess = sess, key = sk })
-        if state.sessions[sk] then
-            for _, g in ipairs(Groups(sess)) do
-                table.insert(rows, { kind = "group", sess = sess, key = sk .. "|" .. g.key, group = g })
+    for _, b in ipairs(MP.Blocks()) do
+        table.insert(rows, { kind = "session", block = b, key = b.key })
+        if state.sessions[b.key] then
+            for _, g in ipairs(Groups(BlockCatches(b))) do
+                table.insert(rows, { kind = "group", key = b.key .. "|" .. g.key, group = g })
             end
         end
     end
@@ -87,15 +120,12 @@ end
 -- caught items in the selection: { [itemID] = count }
 local function Caught()
     local counts = {}
-    for _, sess in ipairs(ns.Journal.AllSessions()) do
-        local sk = SessKey(sess)
-        if state.sessions[sk] then
-            for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
-                if not c.src then
-                    local gk = sk .. "|" .. (c.sp or ("w" .. (c.m or 0)))
-                    if state.groups[gk] ~= false then
-                        counts[c.i] = (counts[c.i] or 0) + (c.n or 1)
-                    end
+    for _, b in ipairs(MP.Blocks()) do
+        if state.sessions[b.key] then
+            for _, c in ipairs(BlockCatches(b)) do
+                local gk = b.key .. "|" .. (c.sp or ("w" .. (c.m or 0)))
+                if state.groups[gk] ~= false then
+                    counts[c.i] = (counts[c.i] or 0) + (c.n or 1)
                 end
             end
         end
@@ -341,8 +371,8 @@ function MP.Refresh(p)
     -- the current session is ticked the first time
     if not state.initialised then
         state.initialised = true
-        local first = ns.Journal.AllSessions()[1]
-        if first then state.sessions[SessKey(first)] = true end
+        local first = MP.Blocks()[1]
+        if first then state.sessions[first.key] = true end
     end
 
     -- step 1
@@ -358,10 +388,13 @@ function MP.Refresh(p)
             r.text:ClearAllPoints()
             r.text:SetPoint("LEFT", indent + 22, 0)
             if row.kind == "session" then
-                local s = row.sess
-                local when = s.current and ("|cff33ff55" .. L.J_CURRENT .. "|r") or date("%d/%m %H:%M", s.first)
-                r.text:SetText(("%s  |cffffd100%s|r  |cff9aa4ae%s|r"):format(when, s.zoneName or "?",
-                    ns.Plural(s.catches or 0, "N_CATCH", "N_CATCHES")))
+                local b = row.block
+                local when = date("%d/%m %H:%M", b.first)
+                if #b.sessions > 1 or b.last - b.first > 60 then when = when .. date("-%H:%M", b.last) end
+                if b.current then when = when .. " |cff33ff55(" .. L.J_CURRENT .. ")|r" end
+                local extra = #b.sessions > 1 and ("  |cff777777" .. L.MKT_N_SESSIONS:format(#b.sessions) .. "|r") or ""
+                r.text:SetText(("%s  |cffffd100%s|r  |cff9aa4ae%s|r%s"):format(when, b.zoneName or "?",
+                    ns.Plural(b.catches, "N_CATCH", "N_CATCHES"), extra))
                 r.check:SetChecked(state.sessions[row.key] and true or false)
                 r.check:SetScript("OnClick", function(self)
                     state.sessions[row.key] = self:GetChecked() and true or nil
@@ -373,7 +406,7 @@ function MP.Refresh(p)
                     g.label, ns.Plural(g.n, "N_CATCH", "N_CATCHES")))
                 r.check:SetChecked(state.groups[row.key] ~= false)
                 r.check:SetScript("OnClick", function(self)
-                    state.groups[row.key] = (not self:GetChecked()) and false or nil
+                    if self:GetChecked() then state.groups[row.key] = nil else state.groups[row.key] = false end
                     MP.Refresh(p)
                 end)
             end
@@ -395,7 +428,7 @@ function MP.Refresh(p)
             r.name:SetText(Loot.ColoredName(l.id))
             r.check:SetChecked(l.on)
             r.check:SetScript("OnClick", function(self)
-                state.off[l.id] = (not self:GetChecked()) or nil
+                if self:GetChecked() then state.off[l.id] = nil else state.off[l.id] = true end
                 MP.Refresh(p)
             end)
             r.have:SetText(HaveText(l))

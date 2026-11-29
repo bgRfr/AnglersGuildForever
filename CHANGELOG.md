@@ -2,6 +2,10 @@
 
 ## 1.1-beta2 (en préparation)
 
+- Calcul du marché : **correction**, les bancs d'une session ne pouvaient pas être décochés.
+- Calcul du marché : les sessions **du même jour dans la même zone** (sans être allé ailleurs entre-temps)
+  forment un seul bloc ("29/11 17:42-18:33 Les Paluns 16 prises (3 sessions)"), avec tous leurs bancs dessous.
+
 - Journal → Sessions : moins d'espace entre la date et la zone ; la colonne "butin le plus rare" a plus de place.
 
 ## 1.1-beta - 2026-11-29
