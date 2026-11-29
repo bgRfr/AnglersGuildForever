@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1-beta3 (en préparation)
+
+- Calcul du marché : les prises faites **avant que les sessions soient enregistrées** (ou hors de toute session
+  gardée) apparaissent aussi, regroupées par jour et par zone, "(avant les sessions)".
+- Le journal garde maintenant les **300 dernières sessions** (au lieu de 50).
+
 ## 1.1-beta2 - 2026-11-29
 
 - Calcul du marché : le choix HV / marchand devient un **interrupteur à deux côtés [ HV | Marchand ]** : le côté

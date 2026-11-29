@@ -76,8 +76,12 @@ end
 
 -- Sessions of the same day in the same zone, one after the other (no other zone between them),
 -- make one block. Its key is the one of its oldest session (it stays when a new session joins it).
+local blockCache, blockCacheKey
 function MP.Blocks()
     local all = ns.Journal.AllSessions() -- newest first
+    local ck = #(ns.db.catches or {}) .. ":" .. #all .. ":" .. (all[1] and (all[1].last or all[1].first) or 0)
+        .. ":" .. tostring(ns.Journal.AllSessions)
+    if blockCache and ck == blockCacheKey then return blockCache end
     local blocks = {}
     local cur
     for i = #all, 1, -1 do
@@ -94,11 +98,41 @@ function MP.Blocks()
             table.insert(blocks, 1, cur)
         end
     end
+    -- catches made before the sessions were kept (or out of every kept session): grouped the same way
+    local ranges = {}
+    for _, sess in ipairs(all) do table.insert(ranges, { sess.first, (sess.last or sess.first) + 5 }) end
+    local loose = {}
+    for _, c in ipairs(ns.db.catches or {}) do
+        if not c.src and c.t then
+            local inside = false
+            for _, r in ipairs(ranges) do
+                if c.t >= r[1] and c.t <= r[2] then inside = true break end
+            end
+            if not inside then table.insert(loose, c) end
+        end
+    end
+    table.sort(loose, function(a, b) return a.t < b.t end)
+    local old
+    for _, c in ipairs(loose) do
+        local day, zone = date("%Y%m%d", c.t), c.m and Data.ZoneName(c.m) or "?"
+        if old and old.day == day and old.zoneName == zone then
+            table.insert(old.list, c)
+            old.last = c.t
+            old.catches = old.catches + 1
+        else
+            old = { key = "old" .. c.t, day = day, zoneName = zone, sessions = {}, list = { c }, old = true,
+                first = c.t, last = c.t, catches = 1 }
+            table.insert(blocks, old)
+        end
+    end
+    table.sort(blocks, function(a, b) return a.first > b.first end)
+    blockCache, blockCacheKey = blocks, ck
     return blocks
 end
 
 -- every catch of a block
 local function BlockCatches(block)
+    if block.list then return block.list end
     local list = {}
     for _, sess in ipairs(block.sessions) do
         for _, c in ipairs(ns.Journal.SessionCatches(sess)) do
@@ -485,6 +519,7 @@ function MP.Refresh(p)
                 if #b.sessions > 1 or b.last - b.first > 60 then when = when .. date("-%H:%M", b.last) end
                 if b.current then when = when .. " |cff33ff55(" .. L.J_CURRENT .. ")|r" end
                 local extra = #b.sessions > 1 and ("  |cff777777" .. L.MKT_N_SESSIONS:format(#b.sessions) .. "|r") or ""
+                if b.old then extra = "  |cff777777" .. L.MKT_OLD .. "|r" end
                 r.text:SetText(("%s  |cffffd100%s|r  |cff9aa4ae%s|r%s"):format(when, b.zoneName or "?",
                     ns.Plural(b.catches, "N_CATCH", "N_CATCHES"), extra))
                 r.check:SetChecked(state.sessions[row.key] and true or false)

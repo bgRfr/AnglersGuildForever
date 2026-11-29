@@ -166,7 +166,7 @@ function F.CurrentZone()
     return mapID
 end
 
--- The session that ends is kept in the journal ("Previous sessions", 50 max)
+-- The session that ends is kept in the journal ("Previous sessions", 300 max)
 local function Archive(s)
     if not (s and s.first and ((s.catches or 0) > 0 or (s.casts or 0) > 0)) then return end
     ns.db.sessions = ns.db.sessions or {}
@@ -176,7 +176,7 @@ local function Archive(s)
         gain = (rank and s.startRank) and (rank - s.startRank) or 0,
         zone = s.zone, zoneName = s.zone and ns.Data.ZoneName(s.zone) or nil,
     })
-    while #ns.db.sessions > 50 do table.remove(ns.db.sessions) end
+    while #ns.db.sessions > 300 do table.remove(ns.db.sessions) end -- 1.1: 300 (was 50)
 end
 
 function F.NewSession(silent)
