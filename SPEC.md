@@ -202,6 +202,12 @@ Sessions : nouvelle après 5 min sans pêcher, à la connexion ou avec ↺ (plus
 
 ## 9. Communauté (v0.6)
 
+**Décisions de bgR (à réévaluer après les tests)** : partage guilde + groupe + canal caché public
+(case pour le couper) ; partage des cercles, validations, "spot faux" et du butin en **totaux par spot**
+(sessions et journal privés) ; nom visible par défaut, case "Partager anonymement" ; une voix par joueur,
+poids x2 pour amis et guilde, joueurs ignorables ; import / export en texte. Tests : il faut un 2e joueur.
+
+
 - **Fiabilité** : un spot est **vrai par défaut**. Il ne devient "douteux" (rouge) que si son % descend
   **sous un seuil réglable (30 % par défaut) avec assez de votes (5)**, jamais sur un seul vote.
 - **% d'existence** = part des votes "existe" (validations, pêches) contre "spot faux".
