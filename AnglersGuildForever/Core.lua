@@ -117,6 +117,8 @@ local function SlashHandler(msg)
         ns.LayerSwap.Swap()
     elseif cmd == "import" then
         ns.Prefill.Import(true)
+    elseif cmd == "tuto" or cmd == "tutorial" or cmd == "tutoriel" then
+        ns.Tutorial.Show(1)
     elseif cmd == "journal" then
         ns.Journal.Toggle()
     elseif cmd == "search" or cmd == "recherche" then

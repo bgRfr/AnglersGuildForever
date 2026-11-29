@@ -1,0 +1,191 @@
+-- Angler's Guild - tutorial: 4 short pages shown when the game starts, until "do not show again" is ticked.
+-- Raise TUTO_VERSION when the tutorial changes: it is shown once more to everybody.
+local ADDON, ns = ...
+local L = ns.L
+
+local T = {}
+ns.Tutorial = T
+
+T.VERSION = 1
+local ACCENT = { 0.35, 0.75, 1.0 }
+local W, H = 560, 580
+local IMG_W, IMG_H = 512, 256
+
+-- picture and texts of each page (texts are locale keys)
+local PAGES = {
+    { img = "tuto_1", title = "TUTO_T1", icons = {
+        { "book", "TUTO_1A" }, { "glyph_fish", "TUTO_1B" }, { "swap", "TUTO_1C" }, { "reset", "TUTO_1D" } } },
+    { img = "tuto_2", title = "TUTO_T2", inset = "tuto_sheet", lines = { "TUTO_2A", "TUTO_2B", "TUTO_2C", "TUTO_2D" } },
+    { img = "tuto_3", title = "TUTO_T3", lines = { "TUTO_3A", "TUTO_3B", "TUTO_3C" } },
+    { img = "tuto_4", title = "TUTO_T4", lines = { "TUTO_4A", "TUTO_4B", "TUTO_4C", "TUTO_4D" } },
+}
+
+local win, page = nil, 1
+
+local function Label(parent, text, template)
+    local fs = parent:CreateFontString(nil, "ARTWORK", template or "GameFontHighlight")
+    fs:SetText(text or "")
+    fs:SetJustifyH("LEFT")
+    return fs
+end
+
+local function Hidden()
+    return (ns.db.settings.tutoHidden or 0) >= T.VERSION
+end
+
+local function Build()
+    win = CreateFrame("Frame", "OndursShoalsTutorial", UIParent, "BackdropTemplate")
+    win:SetSize(W, H)
+    win:SetPoint("CENTER", 0, 40)
+    win:SetFrameStrata("DIALOG")
+    win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    win:SetBackdropColor(0.05, 0.06, 0.08, 0.97)
+    win:SetBackdropBorderColor(0.25, 0.30, 0.36, 1)
+    win:EnableMouse(true)
+    win:SetMovable(true)
+    win:SetClampedToScreen(true)
+    win:RegisterForDrag("LeftButton")
+    win:SetScript("OnDragStart", win.StartMoving)
+    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    table.insert(UISpecialFrames, "OndursShoalsTutorial") -- Escape closes it
+
+    local title = Label(win, "ANGLER'S GUILD  |cff9aa4ae" .. L.TUTO_WINDOW .. "|r", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -14)
+    title:SetTextColor(ACCENT[1], ACCENT[2], ACCENT[3])
+    local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -2, -2)
+
+    win.pageTitle = Label(win, "", "GameFontNormalLarge")
+    win.pageTitle:SetPoint("TOPLEFT", 24, -46)
+
+    -- picture
+    local frame = CreateFrame("Frame", nil, win, "BackdropTemplate")
+    frame:SetSize(IMG_W + 2, IMG_H + 2)
+    frame:SetPoint("TOP", 0, -72)
+    frame:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    frame:SetBackdropBorderColor(0.25, 0.30, 0.36, 1)
+    win.img = frame:CreateTexture(nil, "ARTWORK")
+    win.img:SetPoint("TOPLEFT", 1, -1)
+    win.img:SetSize(IMG_W, IMG_H)
+    -- small picture over the big one (page 2: the spot sheet)
+    local insetFrame = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    insetFrame:SetSize(152, 152)
+    insetFrame:SetPoint("BOTTOMRIGHT", -8, 8)
+    insetFrame:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
+    insetFrame:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], 0.9)
+    win.inset = insetFrame:CreateTexture(nil, "OVERLAY")
+    win.inset:SetPoint("TOPLEFT", 2, -2)
+    win.inset:SetPoint("BOTTOMRIGHT", -2, 2)
+    win.insetFrame = insetFrame
+
+    -- text lines (with an icon on the first page)
+    win.lines, win.icons = {}, {}
+    for i = 1, 4 do
+        local ic = win:CreateTexture(nil, "ARTWORK")
+        ic:SetSize(20, 20)
+        win.icons[i] = ic
+        local fs = Label(win, "", "GameFontHighlight")
+        fs:SetWidth(W - 80)
+        fs:SetWordWrap(true)
+        fs:SetSpacing(2)
+        win.lines[i] = fs
+    end
+
+    -- bottom: do not show again · 1 / 4 · previous / next
+    local bar = win:CreateTexture(nil, "BACKGROUND", nil, 2)
+    bar:SetColorTexture(0, 0, 0, 0.35)
+    bar:SetPoint("BOTTOMLEFT", 1, 1)
+    bar:SetPoint("BOTTOMRIGHT", -1, 1)
+    bar:SetHeight(44)
+    local check = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    check:SetSize(24, 24)
+    check:SetPoint("BOTTOMLEFT", 12, 10)
+    local cl = Label(win, L.TUTO_DONT_SHOW, "GameFontHighlightSmall")
+    cl:SetPoint("LEFT", check, "RIGHT", 2, 0)
+    check:SetScript("OnClick", function(self)
+        ns.db.settings.tutoHidden = self:GetChecked() and T.VERSION or 0
+    end)
+    win.check = check
+
+    win.counter = Label(win, "", "GameFontNormal")
+    win.counter:SetPoint("BOTTOM", 20, 18)
+
+    local nextB = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    nextB:SetSize(110, 24)
+    nextB:SetPoint("BOTTOMRIGHT", -12, 10)
+    nextB:SetScript("OnClick", function()
+        if page < #PAGES then T.Show(page + 1) else win:Hide() end
+    end)
+    win.nextB = nextB
+    local prevB = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    prevB:SetSize(90, 24)
+    prevB:SetPoint("RIGHT", nextB, "LEFT", -6, 0)
+    prevB:SetText(L.TUTO_PREV)
+    prevB:SetScript("OnClick", function() T.Show(page - 1) end)
+    win.prevB = prevB
+end
+
+function T.Show(n)
+    if not win then Build() end
+    page = math.max(1, math.min(#PAGES, n or 1))
+    local def = PAGES[page]
+    win.pageTitle:SetText(L[def.title])
+    win.img:SetTexture(ns.MEDIA .. def.img)
+    if def.inset then
+        win.inset:SetTexture(ns.MEDIA .. def.inset)
+        win.insetFrame:Show()
+    else
+        win.insetFrame:Hide()
+    end
+    local y = -72 - IMG_H - 16
+    for i = 1, 4 do
+        local fs, ic = win.lines[i], win.icons[i]
+        local key, icon
+        if def.icons and def.icons[i] then
+            icon, key = def.icons[i][1], def.icons[i][2]
+        elseif def.lines then
+            key = def.lines[i]
+        end
+        if key then
+            fs:ClearAllPoints()
+            if icon then
+                ic:SetTexture(ns.MEDIA .. icon)
+                ic:SetVertexColor(ACCENT[1], ACCENT[2], ACCENT[3])
+                ic:ClearAllPoints()
+                ic:SetPoint("TOPLEFT", 26, y + 2)
+                ic:Show()
+                fs:SetPoint("TOPLEFT", 54, y)
+                fs:SetWidth(W - 80)
+                fs:SetText(L[key])
+            else
+                ic:Hide()
+                fs:SetPoint("TOPLEFT", 28, y)
+                fs:SetWidth(W - 56)
+                fs:SetText("|cff59bfff•|r  " .. L[key])
+            end
+            fs:Show()
+            y = y - math.max(22, (fs:GetStringHeight() or 14) + 8)
+        else
+            fs:Hide(); ic:Hide()
+        end
+    end
+    win.counter:SetText(("%d / %d"):format(page, #PAGES))
+    win.prevB:SetEnabled(page > 1)
+    win.nextB:SetText(page < #PAGES and L.TUTO_NEXT or L.TUTO_GO)
+    win.check:SetChecked(Hidden())
+    win:Show()
+end
+
+function T.Toggle()
+    if win and win:IsShown() then win:Hide() else T.Show(1) end
+end
+
+-- shown when the game starts (not after a /reload), until "do not show again" is ticked
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_ENTERING_WORLD")
+f:SetScript("OnEvent", function(_, _, isLogin)
+    if not isLogin or not ns.db or not ns.IsEnabled() or Hidden() then return end
+    C_Timer.After(3, function()
+        if not InCombatLockdown() then T.Show(1) end
+    end)
+end)

@@ -233,6 +233,9 @@ local function BuildGeneral(p)
         StaticPopup_Show("ONDURSSHOALS_RELOAD_LANG")
     end)
     table.insert(refreshers, function() langBtn:SetText(LangLabel()) end)
+    y = y - 6
+    y = Header(p, L.TUTO_OPT, x, y)
+    y = Button(p, L.TUTO_OPT_BTN, x + 4, y, 220, function() ns.Tutorial.Show(1) end)
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)

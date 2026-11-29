@@ -40,3 +40,4 @@ MinimapButton.lua
 MapButton.lua
 Menus.lua
 Options.lua
+Tutorial.lua
