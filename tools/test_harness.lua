@@ -856,4 +856,19 @@ do
     local ok2, err2 = pcall(Sy._OnMessage, "H|1|0|3", "NewPlayer")
     check(ok2, "a newcomer gets everything without error (" .. tostring(err2) .. ")")
 end
+-- 1.3.8: one creature with another number does not change the layer; several do
+do
+    local Lyr = ns.Layer
+    Lyr.current = nil
+    for k in pairs(Lyr._seen) do Lyr._seen[k] = nil end
+    local function see(guid, id) Lyr._seen[guid] = { id = id, t = GetTime() }; Lyr._Vote() end
+    see("c1", "500"); see("c2", "500")
+    check(Lyr.current == "500", "first layer read with 2 creatures")
+    see("c3", "777")
+    check(Lyr.current == "500", "one creature with another number: no change")
+    see("c4", "777")
+    check(Lyr.current == "500", "2 against 2: no change")
+    see("c5", "777")
+    check(Lyr.current == "777", "a real change: 3 creatures agree, more than the current ones")
+end
 print("all tests passed")

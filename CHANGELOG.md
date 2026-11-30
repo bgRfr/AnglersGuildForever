@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.8 - 2026-11-30
+
+- **Couche** : la lettre ne défile plus toute seule. Une seule créature avec un autre numéro ne suffit plus :
+  la couche change quand au moins 3 créatures différentes vues dans les 2 dernières minutes sont d'accord,
+  et plus nombreuses que celles de la couche actuelle.
+
 ## 1.3.7 - 2026-11-30
 
 - Options → Général : la case s'appelle **"Cadrage automatique des fenêtres de l'addon"**, avec la note "Les

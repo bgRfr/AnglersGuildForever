@@ -40,18 +40,39 @@ function Layer.FromGUID(guid)
     return server
 end
 
+-- 1.3.8: one creature alone is not enough (some creatures carry another number without any layer change):
+-- the layer changes only when at least 3 different creatures seen in the last 2 minutes agree, and they are
+-- more than the ones agreeing with the current layer.
+local WINDOW, NEEDED, FIRST_NEEDED = 120, 3, 2
+local seen = {} -- [creature GUID] = { id = layer id, t = time }
+
+local function Vote()
+    local now, counts = GetTime(), {}
+    for guid, v in pairs(seen) do
+        if now - v.t > WINDOW then seen[guid] = nil else counts[v.id] = (counts[v.id] or 0) + 1 end
+    end
+    local best, bestN = nil, 0
+    for id, n in pairs(counts) do if n > bestN then best, bestN = id, n end end
+    local cur = Layer.current and (counts[Layer.current] or 0) or 0
+    local need = Layer.current and NEEDED or FIRST_NEEDED
+    if best and best ~= Layer.current and bestN >= need and bestN > cur then
+        local old = Layer.current
+        Layer.current = best
+        ns.Debug("layer %s -> %s (%s), %d creatures agree", tostring(old), best, Layer.Letter(best), bestN)
+        ns.Fire("LAYER_CHANGED", best, old)
+    end
+end
+Layer._Vote, Layer._seen = Vote, seen -- tests
+
 local function Read(unit)
     if not UnitExists or not UnitExists(unit) then return end
     if UnitIsPlayer and UnitIsPlayer(unit) then return end
     local ok, guid = pcall(UnitGUID, unit)
     if not ok or type(guid) ~= "string" then return end -- protected value in combat: ignored
     local id = Layer.FromGUID(guid)
-    if id and id ~= Layer.current then
-        local old = Layer.current
-        Layer.current = id
-        ns.Debug("layer %s -> %s (%s)", tostring(old), id, Layer.Letter(id))
-        ns.Fire("LAYER_CHANGED", id, old)
-    end
+    if not id then return end
+    seen[guid] = { id = id, t = GetTime() }
+    Vote()
 end
 
 function Layer.Text()
@@ -68,6 +89,7 @@ ev:SetScript("OnEvent", function(_, event, a1, a2)
         -- new connection: the letters start again (the numbers may have changed)
         if a1 == true then ns.db.state.layers = { letters = {}, count = 0 } end
         Layer.current = nil -- a loading screen may change the layer: read it again
+        for k in pairs(seen) do seen[k] = nil end
         ns.Fire("LAYER_CHANGED", nil)
     elseif event == "UPDATE_MOUSEOVER_UNIT" then
         Read("mouseover")
