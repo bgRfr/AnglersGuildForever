@@ -120,17 +120,20 @@ installez BugGrabber + BugSack et copiez le message.
 
 ---
 
-## Screenshots (to add, with these captions)
+## Screenshots (in this order, files in `release/screenshots/`)
 
-| # | Picture | Caption |
-|---|---|---|
-| 1 | Zone map full of circles | Every fishing pool on your map, coloured by what you know |
-| 2 | Spot sheet with loot | The loot sheet of every spot: %, skill, lure |
-| 3 | Fishing in a pool with the panel | One-key fishing and the fishing panel |
-| 4 | Market calculation | What your fishing is worth: vendor and auction prices |
-| 5 | Journal > Sessions | Your sessions, their value and gold per hour |
-| 6 | Minimap and logo menu | Circles on the minimap, everything one right-click away |
-| 7 | Tutorial welcome page | A short tutorial, in English or French |
-| 8 | Best spots by gold | Where fishing pays the most |
-| 9 | Search | Find a fish or a spot |
-| 10 | Options window | Options in their own window |
+| # | File | Caption (EN) | Légende (FR) |
+|---|---|---|---|
+| 1 | 01_map_circles.png | Every fishing pool on your map, coloured by what you know | Tous les bancs sur votre carte, colorés selon ce que vous savez |
+| 2 | 02_map_and_sheet.png | Click a circle: the loot sheet of the spot | Clic sur un cercle : la fiche de butin du spot |
+| 3 | 02c_sheet_three_tabs.png | Fish pools, floating debris, special pools: %, skill and lure | Bancs de poissons, débris, bancs spéciaux : %, niveau, appât |
+| 4 | 03_fishing_in_a_pool.png | One-key fishing and the fishing panel | Pêche en une touche et panneau de pêche |
+| 5 | 04_market.png | What your fishing is worth: vendor and auction house prices | Ce que rapporte votre pêche : prix marchand et HV |
+| 6 | 05_journal_sessions.png | Your sessions, their value and gold per hour | Vos sessions, leur valeur et l'or par heure |
+| 7 | 08_best_spots_gold.png | Where fishing pays the most (open water included) | Où la pêche rapporte le plus (eau libre comprise) |
+| 8 | 09_search_and_sheet.png | Find a fish or a spot | Trouver un poisson ou un spot |
+| 9 | 06_minimap_menu.png | Circles on the minimap, everything one right-click away | Cercles sur la minicarte, tout à un clic droit |
+| 10 | 07_tutorial_welcome.png | A short tutorial, in English or French | Un court tutoriel, en anglais ou en français |
+| 11 | 10_options.png | Options in their own window | Les options dans leur propre fenêtre |
+
+Spare pictures: 01b_map_tooltip.png, 02_sheet_a/b/c_*.png, 09b_search.png.
