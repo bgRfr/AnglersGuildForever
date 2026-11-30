@@ -271,9 +271,10 @@ Refresh = function()
 
     -- background picture
     local key = ns.db.settings.sheetImages[state.fam] or ns.Look.SHEET_DEFAULT[state.fam]
-    ns.Look.SetBackground(win, key)
+    ns.Look.SetBackground(win, key, "sheet")
     win.pic.text:SetText(L.SHEET_PIC:format(L["PIC_" .. key]))
-    win.pic:SetShown((ns.db.settings.bgMode or "color") ~= "none")
+    local bw = ns.db.settings.bgWin and ns.db.settings.bgWin.sheet
+    win.pic:SetShown((bw and bw.mode or "random") ~= "none")
 
     local share = Loot.FamilyShare(spot)
     for fam, t in pairs(win.tabs) do

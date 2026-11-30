@@ -766,7 +766,7 @@ local function Build()
     table.insert(UISpecialFrames, "OndursShoalsJournal")
 
     -- background picture, darkened (common setting: colour / black and white / none)
-    ns.Look.SetBackground(win, "random")
+    ns.Look.SetBackground(win, "random", "journal")
 
     local title = Label(win, "ANGLER'S GUILD  |cff9aa4ae" .. L.PANEL_JOURNAL .. "  v" .. ns.VERSION .. "|r", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -14)

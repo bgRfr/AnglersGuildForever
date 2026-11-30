@@ -997,6 +997,11 @@ local function Build()
     jb:SetPoint("TOPRIGHT", -16, -20)
     jb:SetText("|T" .. ns.MEDIA .. "book:14:14:0:0:32:32:0:32:0:32:120:200:255|t  " .. L.OPT_OPEN_JOURNAL)
     jb:SetScript("OnClick", function() ns.Journal.Show() end)
+    -- background picture of this window (its own setting, discreet)
+    local bgb = ns.Look.BgButton(panel)
+    bgb:SetPoint("TOPRIGHT", jb, "BOTTOMRIGHT", 0, -6)
+    bgb.text:ClearAllPoints()
+    bgb.text:SetPoint("RIGHT")
 
     for i, def in ipairs(PAGES) do
         local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
@@ -1022,7 +1027,7 @@ end)
 
 panel:SetScript("OnShow", function()
     Build()
-    if ns.Look.SetBackground then ns.Look.SetBackground(panel, "random") end
+    if ns.Look.SetBackground then ns.Look.SetBackground(panel, "random", "options") end
     RunRefreshers()
 end)
 

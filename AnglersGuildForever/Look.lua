@@ -143,13 +143,15 @@ end
 
 ---------------------------------------------------------------------------
 -- Background pictures of the windows (journal, options, search, spot sheet)
--- The picture fills the window without being distorted (cropped to fit).
--- settings.bgMode: "random" | "color" | "bw" | "none" (one setting for every window)
--- 1.3: the journal, options and search show one of bgR's pictures ("random"), drawn again each time the
--- window opens and every 5 minutes while it stays open; in "random" mode, colour or black and white too.
+-- The picture fills the window without being distorted (cropped to fit); black and white is made by the game.
+-- Each window has its own setting (1.3): settings.bgWin[window] = { mode, lock }
+--   mode: "random" | "color" | "bw" | "none"
+--   random: one of bgR's pictures, drawn again each time the window opens and every 5 minutes, in colour or
+--           black and white at random; lock = { pic, bw }: the picture the player kept (right-click)
+-- The spot sheet keeps its picture of each tab (random = colour or black and white at random).
 ---------------------------------------------------------------------------
 Look.PICS = { "pic1", "pic2", "pic3", "pic4", "pic5", "pic6" }
-Look.BG_ASPECT = { cart = 1.152, swirl = 1.437, fish = 1.281, bobber = 1.088, debris = 1.304,
+Look.BG_ASPECT = { cart = 0.585, swirl = 1.437, fish = 0.585, bobber = 1.088, debris = 0.576,
     pic1 = 1.327, pic2 = 1.327, pic3 = 1.327, pic4 = 1.327, pic5 = 1.327, pic6 = 1.327 }
 Look.SHEET_IMAGES = { "fish", "cart", "debris", "swirl", "bobber" }
 Look.SHEET_DEFAULT = { fish = "fish", debris = "debris", other = "cart" } -- picture of each tab
@@ -157,8 +159,17 @@ local PIC = {}
 for _, k in ipairs(Look.PICS) do PIC[k] = true end
 local REDRAW_EVERY = 5 * 60
 local bgFrames = {}
-local bgTex, bgKey, bgRandom, bgBW, bgAt = {}, {}, {}, {}, {} -- frame -> texture / picture / random? / b&w / drawn at
+-- frame -> texture / picture / window name / random picture? / black and white / drawn at
+local bgTex, bgKey, bgWin, bgRandom, bgBW, bgAt = {}, {}, {}, {}, {}, {}
 local lastPic
+
+local function Win(frame)
+    local s = ns.db.settings
+    s.bgWin = s.bgWin or {}
+    local w = bgWin[frame] or "journal"
+    s.bgWin[w] = s.bgWin[w] or { mode = "random" }
+    return s.bgWin[w]
+end
 
 local function FitCover(frame)
     local t = bgTex[frame]
@@ -183,39 +194,31 @@ local function DrawPic()
     return k
 end
 
-local function Mode() return ns.db.settings.bgMode or "random" end
-
--- draws again the picture (and colour / black and white) of a "random" window;
--- a picture fixed by the player (right-click on the button) never changes
+-- draws again the picture (and colour / black and white) of a window; a kept picture never changes
 local function Redraw(frame)
-    local lock = ns.db.settings.bgLock
+    local w = Win(frame)
+    local lock = w.mode == "random" and w.lock
     if bgRandom[frame] then bgKey[frame] = (lock and lock.pic) or DrawPic() end
-    if lock and Mode() == "random" then
+    if lock then
         bgBW[frame] = lock.bw and true or false
     else
-        bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
+        bgBW[frame] = (w.mode == "bw") or (w.mode == "random" and math.random(2) == 1)
     end
     bgAt[frame] = GetTime()
 end
 
-
 local function Paint(frame)
     local tex, key = bgTex[frame], bgKey[frame]
-    if Mode() == "none" or not key then tex:Hide() return end
-    if PIC[key] then
-        tex:SetTexture(ns.MEDIA .. "bg_" .. key)
-        if tex.SetDesaturated then tex:SetDesaturated(bgBW[frame] and true or false) end
-    else
-        -- the pictures of the spot sheet have their own black and white file
-        if tex.SetDesaturated then tex:SetDesaturated(false) end
-        tex:SetTexture(ns.MEDIA .. "bg_" .. key .. "_" .. (bgBW[frame] and "bw" or "color"))
-    end
+    if Win(frame).mode == "none" or not key then tex:Hide() return end
+    tex:SetTexture(ns.MEDIA .. "bg_" .. key)
+    if tex.SetDesaturated then tex:SetDesaturated(bgBW[frame] and true or false) end
     tex:Show()
     FitCover(frame)
 end
 
--- Shows a picture behind a window: `key` = a picture name, or "random" (one of bgR's pictures)
-function Look.SetBackground(frame, key)
+-- Shows a picture behind a window: key = a picture name, or "random" (one of bgR's pictures);
+-- window = "journal" | "options" | "search" | "sheet" (each one has its own setting)
+function Look.SetBackground(frame, key, window)
     local tex = bgTex[frame]
     if not tex then
         tex = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -227,12 +230,12 @@ function Look.SetBackground(frame, key)
         frame:HookScript("OnShow", function(self) Redraw(self); Paint(self) end)
         table.insert(bgFrames, frame)
     end
+    if window then bgWin[frame] = window end
     if key == "random" then
         if not bgRandom[frame] then bgRandom[frame] = true; Redraw(frame) end
     elseif key then
         bgRandom[frame] = nil
-        bgKey[frame] = key
-        bgBW[frame] = (Mode() == "bw") or (Mode() == "random" and math.random(2) == 1)
+        if bgKey[frame] ~= key then bgKey[frame] = key; Redraw(frame) end
     end
     Paint(frame)
 end
@@ -250,64 +253,56 @@ ticker:SetScript("OnUpdate", function(_, dt)
 end)
 
 local MODES = { "random", "color", "bw", "none" }
-function Look.NextBgMode()
-    local cur = Mode()
+-- left-click: next mode for this window (a kept picture is let go)
+function Look.NextBgMode(frame)
+    local w = Win(frame)
     local i = 1
-    for k, v in ipairs(MODES) do if v == cur then i = k end end
-    ns.db.settings.bgMode = MODES[i % #MODES + 1]
-    for _, f in ipairs(bgFrames) do Redraw(f); Paint(f) end
+    for k, v in ipairs(MODES) do if v == w.mode then i = k end end
+    w.mode = MODES[i % #MODES + 1]
+    w.lock = nil
+    Redraw(frame); Paint(frame)
     ns.Fire("BG_CHANGED")
 end
 
--- right-click on the button: keeps the picture of this window (and its colour / black and white) everywhere
-function Look.ToggleBgLock(frame)
-    local s = ns.db.settings
-    if s.bgLock then
-        s.bgLock = nil
-    elseif bgKey[frame] and PIC[bgKey[frame]] then
-        s.bgLock = { pic = bgKey[frame], bw = bgBW[frame] and true or false }
-    end
-    for _, f in ipairs(bgFrames) do Redraw(f); Paint(f) end
+-- right-click: keeps the picture shown now (and its colour / black and white); clicking again changes nothing
+function Look.KeepBg(frame)
+    local w = Win(frame)
+    if w.mode ~= "random" or w.lock or not bgKey[frame] then return end
+    w.lock = { pic = bgKey[frame], bw = bgBW[frame] and true or false }
     ns.Fire("BG_CHANGED")
 end
 
-function Look.BgModeText()
-    return ns.L.J_BG:format(ns.L["J_BG_" .. Mode()])
+function Look.BgModeText(frame)
+    return ns.L.J_BG:format(ns.L["J_BG_" .. Win(frame).mode])
 end
 
--- Small button "Background: random" (left-click: random / colour / black & white / none;
--- right-click: keep the picture). A kept picture: the word "random" is struck through.
+-- Small button "Background: random" of a window (left-click: random / colour / black & white / none;
+-- right-click: keep the picture: the whole text is struck through)
 function Look.BgButton(parent)
     local b = CreateFrame("Button", nil, parent)
-    b:SetSize(130, 18)
+    b:SetSize(140, 18)
     b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     b.text:SetPoint("LEFT")
-    b.word = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    b.word:SetPoint("LEFT", b.text, "RIGHT", 0, 0)
     b.strike = b:CreateTexture(nil, "OVERLAY")
     b.strike:SetHeight(1)
-    b.strike:SetPoint("LEFT", b.word, "LEFT", -1, 0)
-    b.strike:SetPoint("RIGHT", b.word, "RIGHT", 1, 0)
+    b.strike:SetPoint("LEFT", b.text, "LEFT", -1, 0)
+    b.strike:SetPoint("RIGHT", b.text, "RIGHT", 1, 0)
     b.strike:SetColorTexture(1, 0.82, 0, 0.95)
-    local function color(r, g, bl) b.text:SetTextColor(r, g, bl); b.word:SetTextColor(r, g, bl) end
-    color(0.6, 0.63, 0.67)
+    b.text:SetTextColor(0.6, 0.63, 0.67)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function(_, btn)
-        if btn == "RightButton" then Look.ToggleBgLock(parent) else Look.NextBgMode() end
+        if btn == "RightButton" then Look.KeepBg(parent) else Look.NextBgMode(parent) end
     end)
     b:SetScript("OnEnter", function(self)
-        color(1, 1, 1)
+        self.text:SetTextColor(1, 1, 1)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(ns.L.BG_TT, 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() color(0.6, 0.63, 0.67); GameTooltip:Hide() end)
+    b:SetScript("OnLeave", function(self) self.text:SetTextColor(0.6, 0.63, 0.67); GameTooltip:Hide() end)
     local function paint()
-        local full = Look.BgModeText()
-        local word = ns.L["J_BG_" .. Mode()]
-        b.text:SetText(full:sub(1, #full - #word))
-        b.word:SetText(word)
-        b.strike:SetShown(ns.db.settings.bgLock ~= nil and Mode() == "random")
+        b.text:SetText(Look.BgModeText(parent))
+        b.strike:SetShown(Win(parent).mode == "random" and Win(parent).lock ~= nil)
     end
     paint()
     ns.On("BG_CHANGED", paint)

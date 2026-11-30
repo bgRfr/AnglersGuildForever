@@ -8,16 +8,17 @@ ns.Tutorial = T
 
 T.VERSION = 1
 local ACCENT = { 0.35, 0.75, 1.0 }
-local W, H = 560, 580
+local W, H = 580, 650
 local IMG_W, IMG_H = 512, 256
 
 -- picture and texts of each page (texts are locale keys)
+-- big: the key points (large, centred, gold: understood at a glance); then the details, small
 local PAGES = {
-    { img = "tuto_1", title = "TUTO_T1", icons = {
+    { img = "tuto_1", title = "TUTO_T1", big = { "TUTO_B1A", "TUTO_B1B", "TUTO_B1C" }, icons = {
         { "book", "TUTO_1A" }, { "glyph_fish", "TUTO_1B" }, { "swap", "TUTO_1C" }, { "reset", "TUTO_1D" } } },
-    { img = "tuto_2", title = "TUTO_T2", inset = "tuto_sheet", lines = { "TUTO_2A", "TUTO_2B", "TUTO_2C", "TUTO_2D" } },
-    { img = "tuto_3", title = "TUTO_T3", lines = { "TUTO_3A", "TUTO_3B", "TUTO_3C" } },
-    { img = "tuto_4", title = "TUTO_T4", lines = { "TUTO_4A", "TUTO_4B", "TUTO_4C", "TUTO_4D" } },
+    { img = "tuto_2", title = "TUTO_T2", big = { "TUTO_B2A", "TUTO_B2B" }, inset = "tuto_sheet", lines = { "TUTO_2A", "TUTO_2B", "TUTO_2C", "TUTO_2D" } },
+    { img = "tuto_3", title = "TUTO_T3", big = { "TUTO_B3A", "TUTO_B3B" }, lines = { "TUTO_3A", "TUTO_3B", "TUTO_3C" } },
+    { img = "tuto_4", title = "TUTO_T4", big = { "TUTO_B4A", "TUTO_B4B" }, lines = { "TUTO_4A", "TUTO_4B", "TUTO_4C", "TUTO_4D" } },
 }
 
 local win, page = nil, 1
@@ -108,16 +109,27 @@ local function Build()
     win.inset:SetPoint("BOTTOMRIGHT", -2, 2)
     win.insetFrame = insetFrame
 
-    -- text lines (with an icon on the first page)
+    -- key points: big, centred, gold
+    win.big = {}
+    for i = 1, 3 do
+        local fs = Label(win, "", "GameFontNormalHuge")
+        fs:SetJustifyH("CENTER")
+        fs:SetWidth(W - 40)
+        fs:SetWordWrap(true)
+        fs:SetTextColor(1, 0.82, 0)
+        win.big[i] = fs
+    end
+    -- details, small (with an icon on the first page)
     win.lines, win.icons = {}, {}
     for i = 1, 4 do
         local ic = win:CreateTexture(nil, "ARTWORK")
-        ic:SetSize(20, 20)
+        ic:SetSize(16, 16)
         win.icons[i] = ic
-        local fs = Label(win, "", "GameFontHighlight")
+        local fs = Label(win, "", "GameFontHighlightSmall")
         fs:SetWidth(W - 80)
         fs:SetWordWrap(true)
-        fs:SetSpacing(2)
+        fs:SetSpacing(1)
+        fs:SetTextColor(0.78, 0.8, 0.84)
         win.lines[i] = fs
     end
 
@@ -176,7 +188,20 @@ function T.Show(n)
     else
         win.insetFrame:Hide()
     end
-    local y = -72 - IMG_H - 16
+    local y = -72 - IMG_H - 14
+    for i, fs in ipairs(win.big) do
+        local key = def.big and def.big[i]
+        fs:ClearAllPoints()
+        if key then
+            fs:SetPoint("TOP", 0, y)
+            fs:SetText(L[key])
+            fs:Show()
+            y = y - math.max(26, (fs:GetStringHeight() or 20) + 6)
+        else
+            fs:Hide()
+        end
+    end
+    y = y - 8
     for i = 1, 4 do
         local fs, ic = win.lines[i], win.icons[i]
         local key, icon
@@ -191,7 +216,7 @@ function T.Show(n)
                 ic:SetTexture(ns.MEDIA .. icon)
                 ic:SetVertexColor(ACCENT[1], ACCENT[2], ACCENT[3])
                 ic:ClearAllPoints()
-                ic:SetPoint("TOPLEFT", 26, y + 2)
+                ic:SetPoint("TOPLEFT", 30, y + 1)
                 ic:Show()
                 fs:SetPoint("TOPLEFT", 54, y)
                 fs:SetWidth(W - 80)
@@ -203,7 +228,7 @@ function T.Show(n)
                 fs:SetText("|cff59bfff•|r  " .. L[key])
             end
             fs:Show()
-            y = y - math.max(22, (fs:GetStringHeight() or 14) + 8)
+            y = y - math.max(16, (fs:GetStringHeight() or 12) + 6)
         else
             fs:Hide(); ic:Hide()
         end

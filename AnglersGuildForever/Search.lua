@@ -268,7 +268,7 @@ local function BuildWindow()
     win:SetScript("OnDragStart", win.StartMoving)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, "OndursShoalsSearchFrame")
-    ns.Look.SetBackground(win, "random")
+    ns.Look.SetBackground(win, "random", "search")
     local bgBtn = ns.Look.BgButton(win)
     bgBtn:SetPoint("BOTTOMRIGHT", -18, 46)
 

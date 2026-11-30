@@ -220,6 +220,11 @@ frame:SetScript("OnEvent", function(_, event, arg1)
             db.state.bgRandom13 = true
             if db.settings.bgMode == "color" then db.settings.bgMode = "random" end
         end
+        -- 1.3-beta4: one background setting per window (from the common one)
+        if not db.state.bgWin13 then
+            db.state.bgWin13 = true
+            for _, w in pairs(db.settings.bgWin) do w.mode = db.settings.bgMode or "random"; w.lock = nil end
+        end
         ns.Fire("DB_READY")
     elseif event == "PLAYER_LOGIN" then
         ns.Fire("LOGIN")

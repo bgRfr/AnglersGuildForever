@@ -16,7 +16,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "AnglersGuildForever", "Medi
 PAGES = {
     "tuto_1": ("88.webp", (40, 30, 630, 325)),     # Eastern Kingdoms full of circles
     "tuto_2": ("80.png", (0, 20, 638, 339)),      # Swamp of Sorrows: coloured circles
-    "tuto_3": ("84.png", (192, 40, 526, 400)),    # fishing panel next to a pool
+    "tuto_3": ("tuto3_clean.png", (190, 330, 857, 690)),  # player fishing, the bobber and the panel (zoomed)
     "tuto_4": ("86.png", (170, 55, 805, 228)),    # fishing journal
 }
 SHEET = ("87.png", (0, 0, 467, 482))              # spot sheet, small picture of page 2
@@ -32,9 +32,13 @@ def fit(img, w, h):
     return bg
 
 
+ART = os.path.join(os.path.dirname(__file__), "..", "art")
+
+
 def main():
     for name, (file, box) in PAGES.items():
-        img = Image.open(os.path.join(SRC, file)).convert("RGB").crop(box)
+        path = os.path.join(ART, file) if os.path.exists(os.path.join(ART, file)) else os.path.join(SRC, file)
+        img = Image.open(path).convert("RGB").crop(box)
         fit(img, 512, 256).save(os.path.join(OUT, name + ".tga"))
         print("wrote", name)
     file, box = SHEET
