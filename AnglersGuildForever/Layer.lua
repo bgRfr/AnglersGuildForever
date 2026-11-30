@@ -9,6 +9,23 @@ local L = ns.L
 
 local Layer = {}
 ns.Layer = Layer
+-- 1.3.11: since game build 71037 (20 Nov 2026) every creature of WoW Forever carries a number of its own in its
+-- GUID (checked by bgR in game: 4 creatures, 4 numbers in both parts): the layer cannot be read any more.
+-- On those builds the reading is off and no letter is shown (the Layer button still works with LayerSwap).
+Layer.UNREADABLE_BUILD = 71037
+function Layer.Readable()
+    if Layer.readable == nil then
+        Layer.readable = true
+        if type(GetBuildInfo) == "function" then
+            local ok, _, build, _, toc = pcall(GetBuildInfo)
+            if ok and (tonumber(toc) or 0) >= 16000 and (tonumber(toc) or 0) < 20000
+                and (tonumber(build) or 0) >= Layer.UNREADABLE_BUILD then
+                Layer.readable = false
+            end
+        end
+    end
+    return Layer.readable
+end
 Layer.current = nil -- layer id (string), nil = not read yet
 
 local function State()
@@ -96,6 +113,7 @@ end
 Layer._Vote, Layer._seen = Vote, seen -- tests
 
 local function Read(unit)
+    if not Layer.Readable() then return end
     if not UnitExists or not UnitExists(unit) then return end
     if UnitIsPlayer and UnitIsPlayer(unit) then return end
     local ok, guid = pcall(UnitGUID, unit)
@@ -103,11 +121,11 @@ local function Read(unit)
     local parts = Layer.Parts(guid)
     if not parts then return end
     seen[guid] = { parts = parts, t = GetTime() }
-    ns.Debug("layer read: %s", guid)
     Vote()
 end
 
 function Layer.Text()
+    if not Layer.Readable() then return "" end
     return Layer.current and Layer.Letter(Layer.current) or "?"
 end
 

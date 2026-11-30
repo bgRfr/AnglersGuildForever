@@ -301,6 +301,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.3.6 | Carte et fenêtres de l'addon : celle cliquée passe devant |
 | 1.3.7 | Option renommée "Cadrage automatique des fenêtres de l'addon" |
 | 1.3.8 | Couche : changement seulement si plusieurs créatures sont d'accord (fini le défilement A, B, C...) |
+| 1.3.11 | Couche illisible depuis le build 71037 de Forever : plus de lecture ni de lettre (bouton LayerSwap gardé) |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

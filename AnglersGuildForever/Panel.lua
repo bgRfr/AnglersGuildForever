@@ -300,7 +300,11 @@ local function Build()
         GameTooltip:AddLine(L.LS_TT_LEFT, 0.8, 0.8, 0.8)
         GameTooltip:AddLine(L.LS_TT_RIGHT, 0.8, 0.8, 0.8)
         if ns.Layer then
-            GameTooltip:AddLine(ns.Layer.current and L.LAYER_TT:format(ns.Layer.Text(), ns.Layer.current) or L.LAYER_UNKNOWN, 0.3, 1, 0.45, true)
+            if not ns.Layer.Readable() then
+                GameTooltip:AddLine(L.LAYER_HIDDEN, 0.7, 0.7, 0.7, true)
+            else
+                GameTooltip:AddLine(ns.Layer.current and L.LAYER_TT:format(ns.Layer.Text(), ns.Layer.current) or L.LAYER_UNKNOWN, 0.3, 1, 0.45, true)
+            end
         end
         if not ns.LayerSwap.Available() then GameTooltip:AddLine(L.LS_MISSING, 1, 0.5, 0.4, true) end
         local h = ns.LayerSwap.Hosting()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.11 - 2026-11-30
+
+- **Couche** : depuis sa mise à jour du 20 novembre (build 71037), WoW Forever donne à chaque créature un numéro qui
+  lui est propre : la couche ne peut plus être lue (vérifié en jeu : 4 créatures, 4 numéros). L'addon ne la lit
+  plus sur ces versions du jeu et n'affiche plus de lettre ; l'info-bulle l'explique. Le bouton **Couche** change
+  toujours de couche avec LayerSwap.
+
 ## 1.3.10 - 2026-11-30
 
 - **Couche** : restait sur "?" depuis la 1.3.8. L'addon lit maintenant deux parties de l'identifiant des créatures

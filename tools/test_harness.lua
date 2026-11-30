@@ -874,4 +874,15 @@ do
     see("Creature-0-1003-0-9000-4444-0007")
     check(Lyr.current == "9000", "a real change: most creatures agree")
 end
+-- 1.3.11: on game builds from 71037 the layer cannot be read: no letter, nothing read
+do
+    local Lyr = ns.Layer
+    GetBuildInfo = function() return "1.6.0", "71100", "Nov 20 2026", 16001 end
+    Lyr.readable = nil
+    check(not Lyr.Readable() and Lyr.Text() == "", "current Forever build: layer not readable, no letter")
+    GetBuildInfo = function() return "1.6.0", "70000", "Oct 1 2026", 16001 end
+    Lyr.readable = nil
+    check(Lyr.Readable(), "older build: still readable")
+    GetBuildInfo = nil; Lyr.readable = nil
+end
 print("all tests passed")
