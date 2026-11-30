@@ -66,11 +66,12 @@ local function Build()
     local prev
     for _, def in ipairs({ { "enUS", "flag_gb", "English" }, { "frFR", "flag_fr", "Français" } }) do
         local b = CreateFrame("Button", nil, win, "BackdropTemplate")
-        b:SetSize(130, 28)
-        b:SetPoint("TOP", 0, -400) -- placed on the welcome page (T.Show)
+        b:SetSize(104, 22)
+        -- discreet, in the title bar (welcome page only): Français · English
+        if prev then b:SetPoint("RIGHT", prev, "LEFT", -6, 0) else b:SetPoint("TOPRIGHT", -36, -9) end
         b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
         local flag = b:CreateTexture(nil, "ARTWORK")
-        flag:SetSize(36, 18)
+        flag:SetSize(30, 15)
         flag:SetPoint("LEFT", 6, 0)
         flag:SetTexture(ns.MEDIA .. def[2])
         local t = Label(b, def[3], "GameFontHighlight")
@@ -219,10 +220,6 @@ function T.Show(n)
         win.tagline:SetText(L[def.tagline])
         win.tagline:Show()
         y = y - 4 - (win.tagline:GetStringHeight() or 40) - 18
-        -- the language, well visible: English · Français
-        win.langs.enUS:ClearAllPoints(); win.langs.enUS:SetPoint("TOPRIGHT", win, "TOP", -6, y)
-        win.langs.frFR:ClearAllPoints(); win.langs.frFR:SetPoint("TOPLEFT", win, "TOP", 6, y)
-        y = y - 30
     else
         win.tagline:Hide()
     end
