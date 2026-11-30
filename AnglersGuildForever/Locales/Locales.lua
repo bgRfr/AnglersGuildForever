@@ -13,6 +13,7 @@ local enUS = {
     FAM_fish_LONG = "Fish school",
     FAM_debris_LONG = "Floating debris / wreckage",
     FAM_other_LONG = "Special pool",
+    SHEET_TAB_fish = "Fish pools", SHEET_TAB_debris = "Floating debris", SHEET_TAB_other = "Special pools",
     -- status
     STATUS_fished = "Validated by you (fished)",
     STATUS_manual = "Validated by you (seen)",
@@ -517,6 +518,7 @@ local frFR = {
     FAM_fish_LONG = "Banc de poissons",
     FAM_debris_LONG = "Débris / épave flottante",
     FAM_other_LONG = "Banc spécial",
+    SHEET_TAB_fish = "Banc de poissons", SHEET_TAB_debris = "Débris flottants", SHEET_TAB_other = "Bancs spéciaux",
     STATUS_fished = "Validé par vous (pêché)",
     STATUS_manual = "Validé par vous (vu)",
     STATUS_deleted = "Supprimé par vous",

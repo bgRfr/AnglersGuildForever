@@ -168,7 +168,7 @@ local function Build()
         local t = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
         t:SetSize(140, 24)
         t:SetPoint("TOPLEFT", 16 + (i - 1) * 148, -70)
-        t:SetText(L["FAM_" .. fam])
+        t:SetText(L["SHEET_TAB_" .. fam])
         t:SetScript("OnClick", function() state.fam = fam; Refresh() end)
         t.pct = Label(win, "", "GameFontHighlightSmall")
         t.pct:SetPoint("TOP", t, "BOTTOM", 0, -2)
@@ -281,10 +281,10 @@ Refresh = function()
         -- selected tab: highlighted, golden text; the others greyed
         if fam == state.fam then
             t:LockHighlight(); t:SetAlpha(1)
-            t:SetText("|cffffd100" .. L["FAM_" .. fam] .. "|r")
+            t:SetText("|cffffd100" .. L["SHEET_TAB_" .. fam] .. "|r")
         else
             t:UnlockHighlight(); t:SetAlpha(share[fam] > 0 and 0.7 or 0.45)
-            t:SetText("|cffb0b0b0" .. L["FAM_" .. fam] .. "|r")
+            t:SetText("|cffb0b0b0" .. L["SHEET_TAB_" .. fam] .. "|r")
         end
         t.pct:SetText(L.SHEET_SEEN_PCT:format(share[fam]))
     end

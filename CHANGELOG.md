@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3-beta5 (en préparation)
+
+- Fiche d'un spot : les 3 onglets s'appellent **Banc de poissons**, **Débris flottants** et **Bancs spéciaux**.
+
 ## 1.3-beta4 - 2026-11-30
 
 - **Tutoriel** (5 pages) : nouvelle **page d'accueil** (photo du pêcheur avec "Where calm meets the catch.", le nom,
