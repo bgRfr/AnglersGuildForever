@@ -124,7 +124,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Six
 
 - Emplacements des bancs connus (`AnglersGuildForever_Data`) : base de données du projet
   [VMaNGOS](https://github.com/vmangos/core), licence GPL-2.0.
-- Bouton "Couche" : utilise l'addon LayerSwap (par Adam5288)
+- Bouton "Couche" : utilise l'addon [LayerSwap](https://www.curseforge.com/wow/addons/layer) (par Adam5288)
   s'il est installé ; aucun code de LayerSwap n'est inclus.
 - World of Warcraft © Blizzard Entertainment. Addon gratuit, non affilié à Blizzard.
 

@@ -17,6 +17,7 @@ Everything to copy into the CurseForge project. The screenshots are added once b
 | Project picture | `release/avatar_400.png` |
 | Source | https://github.com/bgRfr/AnglersGuildForever (once the repository is public) |
 | File | `AnglersGuildForever-<version>.zip` (two folders: the addon and its optional data) |
+| Relations (optional dependency) | LayerSwap: https://www.curseforge.com/wow/addons/layer |
 
 ---
 
@@ -50,7 +51,7 @@ and performance that keeps growing, to make your fishing and your selling easier
 ### Fish with one key
 - **One key** (choose it in two clicks: right-click the logo > Fishing key). Each press does **one** action:
   equip the pole, put a lure, cast, reel in. Nothing is automated.
-- Compact **fishing panel**: skill, lure, pool, quota, last catch, session, pace; **layer** button.
+- Compact **fishing panel**: skill, lure, pool, quota, last catch, session, pace; **layer** button (with [LayerSwap](https://www.curseforge.com/wow/addons/layer) installed, change layer in one click).
 - **"Movie" sound mode**: music and ambience down, the bobber splash up.
 
 ### Your fishing journal
@@ -75,6 +76,9 @@ and performance that keeps growing, to make your fishing and your selling easier
 Unzip into `World of Warcraft\_forever_\Interface\AddOns\`: you get the folders `AnglersGuildForever` (the addon)
 and `AnglersGuildForever_Data` (optional: the known pools). Restart the game or type `/reload`.
 
+## Recommended addon
+[LayerSwap](https://www.curseforge.com/wow/addons/layer) (optional): change layer in one click from the fishing panel.
+
 ## Feedback
 Bugs and ideas: **write them in the comments** of this page, they are all read. For an error message, install
 BugGrabber + BugSack and copy the error.
@@ -82,7 +86,7 @@ BugGrabber + BugSack and copy the error.
 ## Credits
 - Addon by **bgR**. Background pictures created by bgR.
 - Known pool spawns: [VMaNGOS](https://github.com/vmangos/core) database (GPL-2.0).
-- "Layer" button: uses the LayerSwap addon (by Adam5288) if installed; no code of LayerSwap is included.
+- "Layer" button: uses the [LayerSwap](https://www.curseforge.com/wow/addons/layer) addon (by Adam5288) if installed; no code of LayerSwap is included.
 - World of Warcraft © Blizzard Entertainment. Free addon, not affiliated with Blizzard.
 
 ---
@@ -101,7 +105,7 @@ performances et de butin, enrichi en continu, qui facilite votre pêche et votre
   confirmer), rouge (douteux), orange (eau libre). Environ **500 bancs connus** sont inclus.
 - **Détection automatique** : survoler un banc le repère, pêcher dedans le valide et compte les prises.
 - **Fiche de chaque spot** : butin, %, compétence, avec / sans appât. **Contenu des coffres pêchés**.
-- **Pêche en une touche** (un appui = une action, rien d'automatisé), panneau de pêche, mode son "film".
+- **Pêche en une touche** (un appui = une action, rien d'automatisé), panneau de pêche, mode son "film", bouton **Couche** (avec [LayerSwap](https://www.curseforge.com/wow/addons/layer) installé).
 - **Journal de pêche** : sessions, zones, meilleurs spots (par rareté ou par or), valeur et **or par heure**.
 - **Calcul du marché** : ce que rapporte votre butin, prix marchand et **prix HV relevés tout seuls**.
 - **Partage automatique** entre les joueurs qui ont l'addon, import / export.
@@ -113,6 +117,9 @@ performances et de butin, enrichi en continu, qui facilite votre pêche et votre
 ## Installation
 Décompressez dans `World of Warcraft\_forever_\Interface\AddOns\` (dossiers `AnglersGuildForever` et
 `AnglersGuildForever_Data`), puis relancez le jeu ou tapez `/reload`.
+
+## Addon conseillé
+[LayerSwap](https://www.curseforge.com/wow/addons/layer) (optionnel) : changer de couche en un clic depuis le panneau de pêche.
 
 ## Retours
 Bugs et idées : **écrivez-les dans les commentaires** de cette page, ils sont tous lus. Pour une erreur,
