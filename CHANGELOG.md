@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-11-30
+
+Première version publique (CurseForge, GitHub).
+
 ## 1.3.12 - 2026-11-30
 
 - **Eau libre comptée comme un banc** (correction) : une fois un banc vidé, les prises suivantes au même endroit
