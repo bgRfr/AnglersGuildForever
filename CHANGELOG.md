@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.7 - 2026-11-30
+
+- Options → Général : la case s'appelle **"Cadrage automatique des fenêtres de l'addon"**, avec la note "Les
+  fenêtres restent toujours déplaçables à la main."
+
 ## 1.3.6 - 2026-11-30
 
 - **La carte et les fenêtres de l'addon passent devant au clic** : cliquer sur la carte la met devant le journal,
@@ -8,7 +13,7 @@
 
 ## 1.3.5 - 2026-11-30
 
-- Options → Général : case **"Ranger les fenêtres pour moi"** (cochée par défaut). Décochée, l'addon ne déplace plus
+- Options → Général : case **"Cadrage automatique des fenêtres de l'addon"** (nom donné en 1.3.7) (cochée par défaut). Décochée, l'addon ne déplace plus
   aucune fenêtre (fiche d'un spot, "S'y rendre" avec la carte) : vous les placez où vous voulez.
 
 ## 1.3.4 - 2026-11-30

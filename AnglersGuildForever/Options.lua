@@ -240,6 +240,9 @@ local function BuildGeneral(p)
     -- 1.3.4: the addon places the windows (spot sheet, "Go there" with the map), or the player does
     y = Check(p, L.OPT_AUTO_ARRANGE, x, y, function() return S().autoArrange ~= false end,
         function(v) S().autoArrange = v end)
+    local note = Text(p, L.OPT_AUTO_ARRANGE_NOTE, x + 28, y + 6, "GameFontDisableSmall")
+    note:SetWidth(300)
+    y = y - 16
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)
