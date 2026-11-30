@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3 - 2026-11-30
+
+- **Fenêtre d'options de l'addon** : clic droit sur le logo → Options..., "Paramètres" du journal, ou `/os`, ouvrent
+  les options dans une fenêtre de l'addon (déplaçable, Échap ou la croix la ferment) : plus de menu Échap derrière,
+  le jeu et la carte restent utilisables ("S'y rendre" ouvre la carte à côté). Les mêmes options restent dans
+  Échap → Options → Add-ons → Angler's Guild (le même panneau : aucun réglage en double).
+
 ## 1.3.2 - 2026-11-30
 
 - **S'y rendre depuis les options** : les options du jeu (et le menu Échap) se ferment d'abord, sinon la carte

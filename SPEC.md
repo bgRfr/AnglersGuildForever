@@ -295,6 +295,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.3.0 | Candidate publique : astuce touche de pêche, effacer toutes mes données, 20 000 prises gardées |
 | 1.3.1 | S'y rendre : carte ouverte, centrée et zoomée sur le spot |
 | 1.3.2 | S'y rendre depuis les options : options fermées d'abord |
+| 1.3.3 | Fenêtre d'options propre à l'addon (sans menu Échap), options toujours aussi dans Échap → Add-ons |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

@@ -5,6 +5,7 @@ local L = ns.L
 local Data = ns.Data
 
 local panel = CreateFrame("Frame", "OndursShoalsOptionsPanel")
+local optWin -- 1.3: our own options window (see ns.OpenOptions)
 panel.name = "Angler's Guild"
 panel:Hide()
 local refreshers = {}
@@ -600,7 +601,7 @@ local function BuildData(p)
             else
                 -- the spot sheet, docked to the right of the options window (a Blizzard window:
                 -- it is not moved; the sheet stays on the screen)
-                local host = SettingsPanel or InterfaceOptionsFrame or p
+                local host = ns.OptionsHost() or p
                 ns.SpotSheet.Toggle(spot, host, "restore")
             end
         end)
@@ -1056,6 +1057,7 @@ panel:SetScript("OnHide", function()
 end)
 
 panel:SetScript("OnShow", function()
+    if optWin and optWin:IsShown() and panel:GetParent() ~= optWin then optWin:Hide() end
     Build()
     if ns.Look.SetBackground then ns.Look.SetBackground(panel, "random", "options") end
     RunRefreshers()
@@ -1073,14 +1075,54 @@ ns.On("LOGIN", function()
     end
 end)
 
+---------------------------------------------------------------------------
+-- 1.3: our own options window (the same panel): opened by /os, the logo menu, the journal...
+-- Unlike the game options (Escape menu), it does not block the game nor the map.
+-- The panel stays registered in Escape > Options > AddOns too: it goes where it is opened from.
+---------------------------------------------------------------------------
+local function BuildWindow()
+    optWin = CreateFrame("Frame", "OndursShoalsOptionsWindow", UIParent, "BackdropTemplate")
+    optWin:SetSize(700, 640)
+    optWin:SetPoint("CENTER", 0, 20)
+    optWin:SetFrameStrata("HIGH")
+    optWin:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    optWin:SetBackdropColor(0.05, 0.06, 0.08, 0.97)
+    optWin:SetBackdropBorderColor(0.25, 0.30, 0.36, 1)
+    optWin:EnableMouse(true)
+    optWin:SetMovable(true)
+    optWin:SetClampedToScreen(true)
+    optWin:RegisterForDrag("LeftButton")
+    optWin:SetScript("OnDragStart", optWin.StartMoving)
+    optWin:SetScript("OnDragStop", optWin.StopMovingOrSizing)
+    table.insert(UISpecialFrames, "OndursShoalsOptionsWindow") -- Escape closes it (no game menu)
+    local title = optWin:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 12, -8)
+    title:SetText("|cff59bfffANGLER'S GUILD|r  |cff9aa4ae" .. L.OPT_WINDOW .. "|r")
+    local close = CreateFrame("Button", nil, optWin, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", 0, 0)
+    optWin:SetScript("OnHide", function()
+        if panel:GetParent() == optWin then panel:Hide() end
+    end)
+    optWin:Hide()
+end
+
 function ns.OpenOptions(tab)
     if tab then currentTab = tab; if built then SelectTab(tab) end end
-    if Settings and Settings.OpenToCategory and category then
-        Settings.OpenToCategory(category.GetID and category:GetID() or category.ID)
-    elseif InterfaceOptionsFrame_OpenToCategory then
-        InterfaceOptionsFrame_OpenToCategory(panel)
-        InterfaceOptionsFrame_OpenToCategory(panel)
-    end
+    -- the game options would stay above everything: closed first
+    if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then pcall(HideUIPanel, SettingsPanel) end
+    if not optWin then BuildWindow() end
+    panel:SetParent(optWin)
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPLEFT", 2, -26)
+    panel:SetPoint("BOTTOMRIGHT", -2, 2)
+    optWin:Show()
+    panel:Show()
+end
+
+-- the same panel opened from the game options: our window closes
+function ns.OptionsHost()
+    if optWin and optWin:IsShown() and panel:GetParent() == optWin then return optWin end
+    return SettingsPanel or InterfaceOptionsFrame
 end
 
 -- keep the panel in sync when settings change from elsewhere (buttons, menus, /os)
