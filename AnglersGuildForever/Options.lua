@@ -249,10 +249,49 @@ local function BuildGeneral(p)
     for _, key in ipairs({ "fished", "manual", "others", "unverified", "low", "deleted", "water", "highlight" }) do
         y = ColorSwatch(p, key, x, y)
     end
-    Button(p, L.OPT_RESET_COLORS, x, y - 4, 170, function()
+    y = Button(p, L.OPT_RESET_COLORS, x, y - 4, 170, function()
         S().colors = ns.CopyDefaults(ns.DEFAULT_COLORS, {})
         RunRefreshers()
         ns.Refresh()
+    end)
+    -- language flags, same size as in the tutorial: Français · English
+    y = y - 14
+    y = Header(p, L.OPT_LANGUAGE, x, y)
+    local flags = {}
+    for i, def in ipairs({ { "frFR", "flag_fr", "Français" }, { "enUS", "flag_gb", "English" } }) do
+        local b = CreateFrame("Button", nil, p, "BackdropTemplate")
+        b:SetSize(104, 22)
+        b:SetPoint("TOPLEFT", x + 4 + (i - 1) * 110, y)
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        local flag = b:CreateTexture(nil, "ARTWORK")
+        flag:SetSize(30, 15)
+        flag:SetPoint("LEFT", 6, 0)
+        flag:SetTexture(ns.MEDIA .. def[2])
+        local t = b:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        t:SetPoint("LEFT", flag, "RIGHT", 6, 0)
+        t:SetText(def[3])
+        b:SetScript("OnClick", function()
+            S().language = def[1]
+            RunRefreshers()
+            if ns.LANG ~= def[1] then StaticPopup_Show("ONDURSSHOALS_RELOAD_LANG") end
+        end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(L.TUTO_LANG_TT, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b.lang = def[1]
+        flags[i] = b
+    end
+    table.insert(refreshers, function()
+        local chosen = S().language
+        if chosen ~= "frFR" and chosen ~= "enUS" then chosen = ns.LANG end
+        for _, b in ipairs(flags) do
+            local on = b.lang == chosen
+            b:SetBackdropColor(0.35, 0.75, 1, on and 0.35 or 0.06)
+            b:SetBackdropBorderColor(0.35, 0.75, 1, on and 0.9 or 0.3)
+        end
     end)
 end
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.9 - 2026-11-30
+
+- Options → Général : boutons drapeau **Français / English** (en bas à droite, comme dans le tutoriel).
+
 ## 1.3.8 - 2026-11-30
 
 - **Couche** : la lettre ne défile plus toute seule. Une seule créature avec un autre numéro ne suffit plus :
