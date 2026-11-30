@@ -7,13 +7,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **1.3.11** - par **bgR** - licence MIT
+Version **1.3.12** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v1.3.11)
+### Ce que fait l'addon (v1.3.12)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -132,7 +132,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Six
 
 ## English
 
-### What it does (v1.3.11)
+### What it does (v1.3.12)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.

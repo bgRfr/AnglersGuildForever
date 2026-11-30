@@ -126,7 +126,7 @@ end
 
 function Layer.Text()
     if not Layer.Readable() then return "" end
-    return Layer.current and Layer.Letter(Layer.current) or "?"
+    return Layer.current and Layer.Letter(Layer.current) or "" -- 1.3.12: nothing when unknown
 end
 
 local ev = CreateFrame("Frame")

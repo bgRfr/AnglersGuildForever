@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.12 - 2026-11-30
+
+- **Eau libre comptée comme un banc** (correction) : une fois un banc vidé, les prises suivantes au même endroit
+  comptaient encore pour lui. Maintenant, un banc qui a donné plus que sa taille habituelle (apprise sur vos
+  pêches) est terminé, et le cercle sous le bouchon n'est repris pour un banc que juste après l'avoir survolé
+  (45 secondes au lieu de 2 minutes). Si l'addon se trompe encore : clic sur la ligne "Type" du panneau.
+- **Couche** : rien sous le bouton quand la couche n'est pas connue (plus de "?").
+
 ## 1.3.11 - 2026-11-30
 
 - **Couche** : depuis sa mise à jour du 20 novembre (build 71037), WoW Forever donne à chaque créature un numéro qui

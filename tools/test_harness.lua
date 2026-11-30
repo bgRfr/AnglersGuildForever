@@ -885,4 +885,16 @@ do
     check(Lyr.Readable(), "older build: still readable")
     GetBuildInfo = nil; Lyr.readable = nil
 end
+-- 1.3.12: a pool that gave more than its learned size is over: the next catches are open water
+do
+    local D2 = ns.Detection
+    ns.db.poolStats = ns.db.poolStats or {}
+    ns.db.poolStats["Banc test vide"] = { samples = { 4, 4, 4 } }
+    local sp = Data.Add(1446, 0.33, 0.66, "fish", "fished", "Banc test vide")
+    D2.current = { spotId = sp.id, name = "Banc test vide", fam = "fish", catches = 6, t = time(), last = time() }
+    C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.33, 0.677 end } end
+    local r = D2.OnFishingLoot()
+    check(r == nil and D2.current == nil, "a pool fished out: the next catch is open water")
+    C_Map.GetPlayerMapPosition = pmap
+end
 print("all tests passed")

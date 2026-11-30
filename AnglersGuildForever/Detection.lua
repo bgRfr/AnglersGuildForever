@@ -240,7 +240,7 @@ local function Seen(name, fromCursor)
     if spot then
         spot.hovered = time()
         D.forceWater = false
-        D.focus = { spotId = spot.id, t = time(), rough = fromCursor and distance > 35, name = name, fam = fam }
+        D.focus = { spotId = spot.id, t = time(), seenAt = time(), rough = fromCursor and distance > 35, name = name, fam = fam }
         if not recently then
             Data.Observe(spot, fam, name)
             ns.Debug("seen %s -> spot %s (%.0f yd)", name, spot.id, distance)
@@ -312,6 +312,15 @@ local function PoolOfCatch(mapID, bx, by)
     if cur then
         local spot = Data.Get(cur.spotId)
         local d = DistanceTo(spot, mapID, bx, by)
+        -- 1.3.12: a pool that already gave more than its learned size has gone (it was fished out)
+        local st = ns.db.poolStats and ns.db.poolStats[StatKey(cur)]
+        local learned = st and #st.samples >= MIN_SAMPLES and D.ExpectedCatches(StatKey(cur))
+        if learned and cur.catches >= learned + 2 then
+            ns.Debug("pool %s gave %d catches (it holds about %d): over", cur.name or "?", cur.catches, learned)
+            Finish(cur)
+            D.current, D.focus = nil, nil
+            return nil
+        end
         if d and d <= FOCUS_YARDS then return spot end
     end
     -- the pool hovered just before
@@ -327,7 +336,7 @@ local function PoolOfCatch(mapID, bx, by)
     if spot and spot.mine ~= "deleted" and spot.hovered and time() - spot.hovered < FOCUS_TIME then return spot end
     -- 1.0: a pool was hovered just before, but the mouse-over estimate (very rough when the cursor is
     -- high on the screen) linked it to another circle of the same name, farther away.
-    if f and time() - f.t < POOL_GAP then
+    if f and time() - (f.seenAt or f.t) < 45 then
         -- a known circle under the bobber: that is the pool
         if spot and spot.mine ~= "deleted" then return PoolAtBobber(mapID, bx, by, Data.Get(f.spotId)) end
         -- no circle there, but the hover was too rough to be trusted: a new circle at the bobber
