@@ -237,6 +237,9 @@ local function BuildGeneral(p)
     y = y - 6
     y = Header(p, L.TUTO_OPT, x, y)
     y = Button(p, L.TUTO_OPT_BTN, x + 4, y, 220, function() ns.Tutorial.Show(1) end)
+    -- 1.3.4: the addon places the windows (spot sheet, "Go there" with the map), or the player does
+    y = Check(p, L.OPT_AUTO_ARRANGE, x, y, function() return S().autoArrange ~= false end,
+        function(v) S().autoArrange = v end)
 
     x, y = COL2, 0
     y = Header(p, L.OPT_COLORS, x, y)

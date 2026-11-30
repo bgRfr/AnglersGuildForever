@@ -104,6 +104,7 @@ function T.Arrange()
     local host = ns.SpotSheet and ns.SpotSheet.dockHost
     local map = WorldMapFrame
     if not (sheet and host and map) or not sheet:IsShown() or InCombatLockdown() then return end
+    if ns.db.settings.autoArrange == false then return end -- the player places the windows himself
     local ours = host == _G.OndursShoalsOptionsWindow or host == _G.OndursShoalsJournal or host == _G.OndursShoalsSearchFrame
     if not ours then return end
     pcall(function()

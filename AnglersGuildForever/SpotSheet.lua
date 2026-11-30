@@ -381,7 +381,7 @@ function Sheet.Open(spot, dockTo, recenter)
     Sheet.dockHost = dockTo -- 1.3.4: the window it sticks to (to arrange the windows with the map)
     Sheet.frame = win
     if dockTo then
-        if recenter and not InCombatLockdown() then
+        if recenter and not InCombatLockdown() and ns.db.settings.autoArrange ~= false then
             local dw, ww = dockTo:GetWidth() or 0, win:GetWidth() or 0
             local total = dw + 4 + ww
             -- remember where a Blizzard window was, to put it back when the sheet closes

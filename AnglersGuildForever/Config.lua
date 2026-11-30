@@ -3,7 +3,7 @@
 -- Most of them can also be changed in game (/os).
 local ADDON, ns = ...
 
-ns.VERSION = "1.3.4"
+ns.VERSION = "1.3.5"
 ns.DB_VERSION = 2
 ns.MEDIA = "Interface\\AddOns\\AnglersGuildForever\\Media\\"
 
@@ -32,6 +32,7 @@ ns.DEFAULTS = {
     enabled = true,
     debug = false,
     language = "auto",
+    autoArrange = true,     -- 1.3.4: windows and map placed by the addon (sheet, "Go there"); false = I place them
     tutoHidden = 0,         -- version of the tutorial the player chose not to see again      -- "auto" (game language) | "frFR" | "enUS"
     worldmap = {
         show = true,
