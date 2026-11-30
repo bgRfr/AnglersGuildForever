@@ -51,18 +51,34 @@ function T.GoTo(spot)
         local ok, uid = pcall(TomTom.AddWaypoint, TomTom, spot.m, spot.x, spot.y, { title = Title(spot), persistent = false })
         if ok then tomtomUid, done = uid, true end
     end
-    -- always: the spot highlighted on the map
+    -- always: the spot highlighted, and the map opened on its zone, centred and zoomed on it
     ns.Search.Apply(ns.Data.ZoneName(spot.m), { [spot.id] = true })
-    if not done then
-        if not WorldMapFrame:IsShown() then
-            if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, WorldMapFrame) end
-        end
-        pcall(WorldMapFrame.SetMapID, WorldMapFrame, spot.m)
-    end
+    T.ShowOnMap(spot)
     T.spotId = done and spot.id or nil
     ns.Print(L.TRAVEL_MSG:format(Title(spot), ns.Data.ZoneName(spot.m), spot.x * 100, spot.y * 100,
         done and L.TRAVEL_PIN or L.TRAVEL_MAP))
     ns.Fire("TRAVEL_CHANGED")
+end
+
+-- Opens the world map (or uses it if already open) on the zone of the spot, centred and zoomed on it
+function T.ShowOnMap(spot)
+    local map = WorldMapFrame
+    if not map then return end
+    if not map:IsShown() then
+        if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, map) end
+    end
+    if map.GetMapID and map:GetMapID() ~= spot.m then pcall(map.SetMapID, map, spot.m) end
+    local function frame()
+        if map.PanAndZoomTo then
+            pcall(map.PanAndZoomTo, map, spot.x, spot.y)
+        elseif map.ScrollContainer then
+            local sc = map.ScrollContainer
+            if sc.SetZoomTarget and sc.GetScaleForMaxZoom then pcall(sc.SetZoomTarget, sc, sc:GetScaleForMaxZoom()) end
+            if sc.SetPanTarget then pcall(sc.SetPanTarget, sc, spot.x, spot.y) end
+        end
+    end
+    -- once the map has drawn its new zone
+    if C_Timer and C_Timer.After then C_Timer.After(0.05, frame) else frame() end
 end
 
 function T.Toggle(spot)

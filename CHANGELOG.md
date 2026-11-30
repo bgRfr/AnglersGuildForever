@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 - 2026-11-30
+
+- **S'y rendre** : la carte s'ouvre (ou, déjà ouverte, change de zone si besoin) et se **centre et zoome sur le spot**.
+
 ## 1.3.0 - 2026-11-30
 
 Première version publique (candidate, après les tests entre amis).
