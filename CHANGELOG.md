@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3-beta4 - 2026-11-30
+
+- **Tutoriel** (5 pages) : nouvelle **page d'accueil** (photo du pêcheur avec "Where calm meets the catch.", le nom,
+  la présentation de l'addon, drapeaux Français / English discrets en haut) ; sur chaque page, les **points clés en
+  gros, centrés et dorés**, les détails en petit dessous ; nouvelle capture zoomée pour "Pêcher" ;
+  "GL HF les bros !" à la fin.
+- **Images de fond : un réglage par fenêtre** (journal, options, recherche, fiche d'un spot), avec son bouton
+  "Fond" (dans les options : petit texte discret sous "Ouvrir le journal de pêche"). Clic = aléatoire / couleur /
+  noir et blanc / aucun ; **clic droit = garder l'image affichée** (tout le texte du bouton est barré ; les clics
+  droits suivants ne changent rien) ; un clic la laisse changer à nouveau. Deux fenêtres peuvent garder deux
+  images différentes.
+- **Fiche d'un spot** : nouvelles images des onglets Poisson, Débris et Autre (créées par bgR).
+- Les images sont toujours en couleur : le noir et blanc est fait par le jeu (zip plus léger).
+
 ## 1.3-beta3 - 2026-11-29
 
 - Tutoriel : "Ne plus afficher au démarrage" est **définitif**, il ne revient jamais tout seul, même quand il

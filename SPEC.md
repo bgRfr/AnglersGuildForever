@@ -290,6 +290,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.3-beta | Cercles orange eau libre (250 m, carte seulement, partagés), or par heure (sessions, zones, meilleurs spots par or, calcul du marché), niveaux des zones de Forever (estimation, /os zones, /os niveau), calcul "3 x 4 pc" dans l'info-bulle |
 | 1.3-beta2 | Images de bgR au hasard (couleur / N&B au hasard, clic droit = fixer), drapeaux de langue dans le tutoriel, cercles orange au large, anglais validé |
 | 1.3-beta3 | "Ne plus afficher" le tutoriel est définitif (décidé par bgR) |
+| 1.3-beta4 | Tutoriel 5 pages (accueil, points clés en gros, GL HF), fonds réglés par fenêtre (clic droit = garder), images des onglets de la fiche par bgR |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |
