@@ -67,4 +67,6 @@ import os
 root = os.path.join(os.path.dirname(__file__), "..")
 a.save(os.path.join(root, "AnglersGuildForever", "Media", "logo.tga"))
 a.save(os.path.join(root, "docs", "logo.png"))
+# project picture for CurseForge (400 x 400) and GitHub
+A.resize((400, 400), Image.LANCZOS).save(os.path.join(root, "release", "avatar_400.png"))
 print("logo A written")
