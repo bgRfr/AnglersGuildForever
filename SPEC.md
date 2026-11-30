@@ -345,6 +345,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] v0.6.2 : renommer une source importée (clic sur le nom ou le crayon).
 - [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
 - [ ] v0.6.2 : barre de recherche de la liste des spots, flèches et barre de défilement décalée.
+- [x] 1.3.3 à 1.3.7 : fenêtre d'options sans menu Échap, "S'y rendre" (carte centrée sur le spot), fenêtres toutes déplaçables, carte devant au clic (testé par bgR).
 - [ ] 1.0-beta : tutoriel (ouverture au démarrage, case, bouton Revoir, images, Échap).
 - [x] 1.1-beta2 : relevé automatique des prix à l'HV (testé par bgR : 14 prix relevés sur 33 objets demandés).
 - [ ] 1.1 : partage des prix HV avec un autre joueur.
