@@ -14,6 +14,8 @@ local IMG_W, IMG_H = 512, 256
 -- picture and texts of each page (texts are locale keys)
 -- big: the key points (large, centred, gold: understood at a glance); then the details, small
 local PAGES = {
+    -- welcome: the name, what the addon is, the language
+    { img = "tuto_0", title = "TUTO_T0", welcome = true, big = { "TUTO_NAME" }, tagline = "TUTO_TAGLINE" },
     { img = "tuto_1", title = "TUTO_T1", big = { "TUTO_B1A", "TUTO_B1B", "TUTO_B1C" }, icons = {
         { "book", "TUTO_1A" }, { "glyph_fish", "TUTO_1B" }, { "swap", "TUTO_1C" }, { "reset", "TUTO_1D" } } },
     { img = "tuto_2", title = "TUTO_T2", big = { "TUTO_B2A", "TUTO_B2B" }, inset = "tuto_sheet", lines = { "TUTO_2A", "TUTO_2B", "TUTO_2C", "TUTO_2D" } },
@@ -64,11 +66,11 @@ local function Build()
     local prev
     for _, def in ipairs({ { "enUS", "flag_gb", "English" }, { "frFR", "flag_fr", "Français" } }) do
         local b = CreateFrame("Button", nil, win, "BackdropTemplate")
-        b:SetSize(104, 22)
-        if prev then b:SetPoint("RIGHT", prev, "LEFT", -6, 0) else b:SetPoint("TOPRIGHT", -36, -9) end -- in the title bar
+        b:SetSize(130, 28)
+        b:SetPoint("TOP", 0, -400) -- placed on the welcome page (T.Show)
         b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
         local flag = b:CreateTexture(nil, "ARTWORK")
-        flag:SetSize(30, 15)
+        flag:SetSize(36, 18)
         flag:SetPoint("LEFT", 6, 0)
         flag:SetTexture(ns.MEDIA .. def[2])
         local t = Label(b, def[3], "GameFontHighlight")
@@ -119,6 +121,16 @@ local function Build()
         fs:SetTextColor(1, 0.82, 0)
         win.big[i] = fs
     end
+    -- welcome page: what the addon is
+    win.tagline = Label(win, "", "GameFontHighlightLarge")
+    win.tagline:SetJustifyH("CENTER")
+    win.tagline:SetWidth(W - 90)
+    win.tagline:SetWordWrap(true)
+    win.tagline:SetSpacing(3)
+    -- last page: a word to finish
+    win.glhf = Label(win, "", "GameFontNormalHuge")
+    win.glhf:SetJustifyH("CENTER")
+    win.glhf:SetTextColor(0.35, 0.75, 1)
     -- details, small (with an icon on the first page)
     win.lines, win.icons = {}, {}
     for i = 1, 4 do
@@ -176,7 +188,7 @@ function T.Show(n)
     local chosen = ns.db.settings.language
     if chosen ~= "frFR" and chosen ~= "enUS" then chosen = ns.LANG end
     for lang, b in pairs(win.langs) do
-        b:SetShown(page == 1)
+        b:SetShown(def.welcome == true)
         local on = lang == chosen
         b:SetBackdropColor(ACCENT[1], ACCENT[2], ACCENT[3], on and 0.35 or 0.06)
         b:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], on and 0.9 or 0.3)
@@ -200,6 +212,19 @@ function T.Show(n)
         else
             fs:Hide()
         end
+    end
+    if def.tagline then
+        win.tagline:ClearAllPoints()
+        win.tagline:SetPoint("TOP", 0, y - 4)
+        win.tagline:SetText(L[def.tagline])
+        win.tagline:Show()
+        y = y - 4 - (win.tagline:GetStringHeight() or 40) - 18
+        -- the language, well visible: English · Français
+        win.langs.enUS:ClearAllPoints(); win.langs.enUS:SetPoint("TOPRIGHT", win, "TOP", -6, y)
+        win.langs.frFR:ClearAllPoints(); win.langs.frFR:SetPoint("TOPLEFT", win, "TOP", 6, y)
+        y = y - 30
+    else
+        win.tagline:Hide()
     end
     y = y - 8
     for i = 1, 4 do
@@ -232,6 +257,16 @@ function T.Show(n)
         else
             fs:Hide(); ic:Hide()
         end
+    end
+    -- last page: "GL HF" in the middle of the space left
+    if page == #PAGES then
+        local bottom = -H + 46
+        win.glhf:ClearAllPoints()
+        win.glhf:SetPoint("CENTER", win, "TOP", 0, (y + bottom) / 2)
+        win.glhf:SetText(L.TUTO_GLHF)
+        win.glhf:Show()
+    else
+        win.glhf:Hide()
     end
     win.counter:SetText(("%d / %d"):format(page, #PAGES))
     win.prevB:SetEnabled(page > 1)
