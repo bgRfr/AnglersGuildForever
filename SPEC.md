@@ -298,6 +298,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 | 1.3.3 | Fenêtre d'options propre à l'addon (sans menu Échap), options toujours aussi dans Échap → Add-ons |
 | 1.3.4 | Correction Sync.lua:168, fenêtres rangées automatiquement avec la carte pour "S'y rendre" |
 | 1.3.5 | Option "Ranger les fenêtres pour moi" |
+| 1.3.6 | Carte et fenêtres de l'addon : celle cliquée passe devant |
 | 0.6.0 | Partage en direct (guilde, groupe, canal caché), butin agrégé par spot, votes (1 voix, poids amis/guilde, douteux), anonymat, ignorer, import / export texte, onglet Partage |
 | 0.5.3 | Recliquer referme la fiche partout, "d'où vient ce butin ?" dans le journal (fiche + épingle, recliquer = retirer) |
 | 0.5.2 | Case "Ma pêche" dans la fiche (prises du joueur, tous ses personnages ; les prises partagées auront un champ src) |

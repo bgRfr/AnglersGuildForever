@@ -308,3 +308,61 @@ function Look.BgButton(parent)
     ns.On("BG_CHANGED", paint)
     return b
 end
+
+---------------------------------------------------------------------------
+-- 1.3.6: our big windows and the world map share the front: the one clicked comes in front.
+-- Our windows sit on a higher display layer than the map; clicking the map puts them just under it,
+-- clicking one of them brings it back to the front.
+---------------------------------------------------------------------------
+local STRATA = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP" }
+local FRONT = "DIALOG"
+local layered = {}
+
+function Look.Front(frame)
+    for _, f in ipairs(layered) do
+        if f:GetFrameStrata() ~= FRONT then f:SetFrameStrata(FRONT) end
+    end
+    if frame and frame.Raise then frame:Raise() end
+end
+
+function Look.BehindMap()
+    local map = WorldMapFrame
+    if not map then return end
+    local ms, below = map:GetFrameStrata(), "LOW"
+    for i, s in ipairs(STRATA) do if s == ms then below = STRATA[math.max(1, i - 1)] end end
+    for _, f in ipairs(layered) do
+        if f:IsShown() and f:GetFrameStrata() ~= below then f:SetFrameStrata(below) end
+    end
+end
+
+-- frame: one of our big windows (journal, spot sheet, search, options, import / export)
+function Look.Layered(frame)
+    table.insert(layered, frame)
+    if frame.SetToplevel then frame:SetToplevel(true) end
+    frame:HookScript("OnShow", function(self) Look.Front(self) end)
+end
+
+-- a click anywhere: the map or one of our windows comes in front (only when one is under the mouse, not both)
+local clicks = CreateFrame("Frame")
+local function OnClick(_, event)
+    if event ~= "GLOBAL_MOUSE_DOWN" then return end
+    local map = WorldMapFrame
+    local overMap = map and map.IsMouseOver and map:IsShown() and map:IsMouseOver()
+    local over
+    for _, f in ipairs(layered) do
+        if f:IsShown() and f:IsMouseOver() then over = f break end
+    end
+    if overMap and not over then Look.BehindMap()
+    elseif over and not overMap then Look.Front(over) end
+end
+if C_EventUtils == nil or (C_EventUtils.IsEventValid and C_EventUtils.IsEventValid("GLOBAL_MOUSE_DOWN")) then
+    pcall(clicks.RegisterEvent, clicks, "GLOBAL_MOUSE_DOWN")
+end
+clicks:SetScript("OnEvent", OnClick)
+-- the map opened (by the player, or "Go there"): in front
+ns.On("LOGIN", function()
+    if WorldMapFrame and WorldMapFrame.HookScript then
+        WorldMapFrame:HookScript("OnShow", function() Look.BehindMap() end)
+        WorldMapFrame:HookScript("OnMouseDown", function() Look.BehindMap() end)
+    end
+end)

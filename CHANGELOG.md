@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.6 - 2026-11-30
+
+- **La carte et les fenêtres de l'addon passent devant au clic** : cliquer sur la carte la met devant le journal,
+  les options, la fiche ou la recherche ; cliquer sur une de ces fenêtres la remet devant. La carte ouverte passe
+  aussi devant.
+
 ## 1.3.5 - 2026-11-30
 
 - Options → Général : case **"Ranger les fenêtres pour moi"** (cochée par défaut). Décochée, l'addon ne déplace plus
