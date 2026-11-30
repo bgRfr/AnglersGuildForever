@@ -744,6 +744,18 @@ local function BuildData(p)
         if ns.Prefill then ns.Prefill.Import(true) end
     end)
     table.insert(refreshers, function() re:SetEnabled(OndursShoals_PrefillData ~= nil) end)
+    -- 1.3: start again from nothing (settings kept), after a confirmation
+    local erase = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    erase:SetSize(200, 22)
+    erase:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -4, 4)
+    erase:SetText("|cffff5544" .. L.DATA_ERASE_ALL .. "|r")
+    erase:SetScript("OnClick", function() StaticPopup_Show("ONDURSSHOALS_ERASE_ALL") end)
+    erase:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L.DATA_ERASE_ALL_TT, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    erase:SetScript("OnLeave", function() GameTooltip:Hide() end)
     y = y - 40
 
     y = Header(p, L.DATA_SOURCES, x, y)
@@ -856,6 +868,24 @@ StaticPopupDialogs["ONDURSSHOALS_RENAME_SOURCE"] = {
     end,
     EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+-- 1.3: erase every spot, catch, session, price... (the settings are kept), then reload
+function ns.EraseAllData()
+    local db = ns.db
+    for _, k in ipairs({ "spots", "catches", "sessions", "shared", "water", "openings", "chestShared", "prices",
+        "aliases", "sources", "poolStats" }) do
+        db[k] = (k == "spots" or k == "catches" or k == "sources") and {} or nil
+    end
+    db.stats = { casts = 0, zoneCasts = {} }
+    db.state.prefillVersion, db.state.prefillDeleted, db.state.session = nil, nil, nil
+end
+StaticPopupDialogs["ONDURSSHOALS_ERASE_ALL"] = {
+    text = "Angler's Guild\n\n" .. L.DATA_ERASE_ALL_CONFIRM,
+    button1 = YES or "Yes",
+    button2 = NO or "No",
+    OnAccept = function() ns.EraseAllData(); ReloadUI() end,
+    timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true, preferredIndex = 3,
 }
 
 StaticPopupDialogs["ONDURSSHOALS_RELOAD_LANG"] = {
@@ -1063,4 +1093,5 @@ ns.On("DB_READY", function()
     StaticPopupDialogs["ONDURSSHOALS_RENAME_SOURCE"].text = "Angler's Guild\n\n" .. L.DATA_RENAME
     StaticPopupDialogs["ONDURSSHOALS_RELOAD_LANG"].text = "Angler's Guild\n\n" .. L.OPT_LANGUAGE_RELOAD
     StaticPopupDialogs["ONDURSSHOALS_DELETE_SOURCE"].text = "Angler's Guild\n\n" .. L.DATA_DELETE_CONFIRM
+    StaticPopupDialogs["ONDURSSHOALS_ERASE_ALL"].text = "Angler's Guild\n\n" .. L.DATA_ERASE_ALL_CONFIRM
 end)

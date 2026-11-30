@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+Première version publique (candidate, après les tests entre amis).
+
+- Astuce affichée une fois quand on pêche sans touche de pêche choisie.
+- Options → Données : **Effacer toutes mes données** (avec confirmation ; les réglages sont gardés).
+- Le journal garde maintenant les **20 000** dernières prises (au lieu de 5 000).
+- README mis à jour.
+
 ## 1.3-beta5 - 2026-11-30
 
 - Tutoriel : nouvelle avant-dernière page **"Combien rapporte votre pêche ?"** (calcul du marché, prix HV).

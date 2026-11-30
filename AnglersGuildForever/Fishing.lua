@@ -406,7 +406,7 @@ local function LogCatch()
         end
         if w and ns.Sync and ns.Sync.MarkWaterDirty then ns.Sync.MarkWaterDirty(w) end
     end
-    while #ns.db.catches > 5000 do table.remove(ns.db.catches, 1) end
+    while #ns.db.catches > 20000 do table.remove(ns.db.catches, 1) end -- 1.3: 20 000 (was 5 000)
     ns.Fire("FISHING_UPDATE")
 end
 
@@ -436,6 +436,11 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
     elseif event == "PLAYER_REGEN_ENABLED" then
         if pendingBinding then F.ApplyBinding() end
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" and unit == "player" and IsFishingSpell(spellID) then
+        -- 1.3: fishing without the one-key fishing: tell once how to choose the key
+        if not S().key and not ns.db.state.keyTipShown and ns.IsEnabled() then
+            ns.db.state.keyTipShown = true
+            ns.Print(L.TIP_FISH_KEY)
+        end
         Touch() -- first: may start a new session after 5 min without fishing
         F.session.casts = F.session.casts + 1
         local st = ns.db.stats

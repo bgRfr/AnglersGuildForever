@@ -7,13 +7,13 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
-Version **1.3-beta5** - par **bgR** - licence MIT
+Version **1.3.0** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v1.3-beta5)
+### Ce que fait l'addon (v1.3.0)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -32,9 +32,17 @@ Version **1.3-beta5** - par **bgR** - licence MIT
 | 🔴 Rouge | Note communautaire faible |
 | ❌ Croix rouge | Supprimé par vous (masqué par défaut) |
 
-Prochaines versions : détection automatique en pêchant, compteur de prises, touche de pêche unique,
-mode son "film", fiches de butin, journal, réapparitions, partage entre joueurs.
-Voir [SPEC.md](SPEC.md) et [CHANGELOG.md](CHANGELOG.md).
+Et aussi :
+- **Détection automatique** : survoler un banc le repère, pêcher dedans le valide et compte les prises (quota).
+- **Pêche en une touche** (équiper, appât, lancer, ramasser : un appui = une action), panneau de pêche, mode son "film".
+- **Fiche de chaque spot** : butin, %, compétence, avec / sans appât ; **cercles orange** pour l'eau libre.
+- **Journal de pêche** : sessions, zones, meilleurs spots (par rareté ou par or), valeur et **or par heure**.
+- **Calcul du marché** : ce que rapporte la vente de votre butin, prix marchand et **prix HV relevés tout seuls**.
+- **Contenu des coffres pêchés** appris à chaque ouverture.
+- **Partage automatique** entre les joueurs qui ont l'addon (guilde, groupe, canal caché), import / export.
+- Tutoriel au premier lancement, français et anglais.
+
+Voir [CHANGELOG.md](CHANGELOG.md) pour le détail des versions.
 
 ### Installation
 
@@ -92,16 +100,18 @@ emplacements de bancs connus, pour avoir une carte déjà remplie).
 | `/os son` | Active / désactive le mode son "film" |
 | `/os stats` | Nombre de spots connus |
 | `/os debug` | Messages de diagnostic (utile pour signaler un bug) |
+| `/os zones` | Zones sans niveau de pêche connu · `/os niveau 150` : niveau de la zone où vous êtes |
 | `/os help` | Liste des commandes |
 
 ### Options
 
-Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Quatre onglets :
-- **Général** : activer / désactiver l'addon, spots supprimés, seuil de fiabilité, langue, couleurs
-- **Carte** : affichage, icône du type, points sur les continents, taille, voile intérieur,
-  position du bouton, opacité des spots hors recherche
+Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Six onglets :
+- **Général** : activer / désactiver l'addon, spots supprimés, seuil de fiabilité, langue, tutoriel, couleurs
+- **Carte** : affichage, icône du type, points sur les continents, cercles orange, taille, voile, bouton
 - **Minicarte** : affichage, taille, voile, bouton de la minicarte
-- **Données** : nombre de spots et de joueurs, import / export et sources importées (renommables)
+- **Pêche** : touche de pêche, appâts, panneau, mode son
+- **Données** : liste des spots (recherche), import / export, sources importées, effacer toutes mes données
+- **Partage** : partage entre joueurs, prix de l'hôtel des ventes
 
 ### En cas de problème
 
@@ -122,15 +132,19 @@ Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Qua
 
 ## English
 
-### What it does (v1.3-beta5)
+### What it does (v1.3.0)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.
 - Circles **grow when you zoom** on a zone map. On continent maps they become **small dots**:
   click a dot to open its zone.
 - You can **add**, **validate**, **delete** or **restore** each spot. Colours depend on **your** point of view:
-  bright green = you fished it, dark green = you validated it by hand, neutral = not verified by you,
-  red = low community score (soon), red cross = deleted by you (hidden by default).
+  bright green = you fished it, dark green = you validated it by hand, light green = fished by another player,
+  orange = wide spot in open water (your catches outside the pools), neutral = not verified, red = low community
+  score, red cross = deleted by you (hidden by default).
+- **Automatic detection**, **one-key fishing**, fishing panel, **loot sheet** of every spot, **fishing journal**
+  (sessions, zones, best spots, gold per hour), **market calculation** with auction house prices read by
+  themselves, **contents of fished chests**, **automatic sharing** between players, import / export, tutorial.
 
 ### Install
 
@@ -146,15 +160,15 @@ Tick **"Load out of date AddOns"** if needed.
 - **Shift + right-click** on a zone map to add a pool there.
 - **Shift + left-click a circle** (or right-click) to validate, change the type, delete or restore it.
 - Undo / redo your last actions from the menus, with `/os undo`, `/os redo` or a key binding.
-- **One-key fishing**: choose the key in Options → Fishing. Each press equips the pole, puts a lure
+- **One-key fishing**: right-click the logo → Fishing key (or Options → Fishing). Each press equips the pole, puts a lure
   (or shows the lure choice), casts, then reels in. Compact fishing panel and "movie" sound mode
   (`/os panel`, `/os sound`).
 - Commands: `/os` (options), `/os on`, `/os off`, `/os add [fish|debris|other]`, `/os search`, `/os undo`, `/os redo`, `/os stats`, `/os debug`, `/os help`.
 
 ### Options
 
-Game Menu → Options → AddOns → **Angler's Guild Forever** (or `/os`), with four tabs:
-General (enable, deleted spots, reliability threshold, language, colours), Map, Minimap and Data (spot counter, import / export soon).
+Game Menu → Options → AddOns → **Angler's Guild Forever** (or `/os`), with six tabs:
+General, Map, Minimap, Fishing, Data (spot list, import / export, sources, erase my data) and Sharing.
 
 ---
 

@@ -512,6 +512,10 @@ local enUS = {
     DATA_COL_NAME = "NAME", DATA_COL_AUTHOR = "AUTHOR", DATA_COL_DATE = "DATE", DATA_COL_SPOTS = "SPOTS",
     DATA_NO_SOURCE = "No imported source yet.",
     DATA_RENAME = "New name for the source \"%s\":",
+    DATA_ERASE_ALL = "Erase all my data...",
+    DATA_ERASE_ALL_TT = "Starts again from nothing: every spot, catch, session, journal, price and shared data is erased (your settings are kept). The community data is imported again. Cannot be undone.",
+    DATA_ERASE_ALL_CONFIRM = "Erase ALL your data (spots, catches, journal, prices, shared data)?\nYour settings are kept. This cannot be undone.\nThe interface reloads.",
+    TIP_FISH_KEY = "Tip: fish with a single key! Right-click the Angler's Guild logo > |cffffd100Fishing key|r.",
     DATA_RENAME_TT = "Click to rename this source.",
     DATA_DELETE_CONFIRM = "Delete the source \"%s\"?\nYour own spots and the spots you validated are kept.",
 }
@@ -1016,6 +1020,10 @@ local frFR = {
     DATA_COL_NAME = "NOM", DATA_COL_AUTHOR = "AUTEUR", DATA_COL_DATE = "DATE", DATA_COL_SPOTS = "SPOTS",
     DATA_NO_SOURCE = "Aucune source importée pour l'instant.",
     DATA_RENAME = "Nouveau nom de la source « %s » :",
+    DATA_ERASE_ALL = "Effacer toutes mes données...",
+    DATA_ERASE_ALL_TT = "Repartir de zéro : tous les spots, prises, sessions, journal, prix et données partagées sont effacés (vos réglages sont gardés). La base communautaire est réimportée. Impossible d'annuler.",
+    DATA_ERASE_ALL_CONFIRM = "Effacer TOUTES vos données (spots, prises, journal, prix, données partagées) ?\nVos réglages sont gardés. Impossible d'annuler.\nL'interface va se recharger.",
+    TIP_FISH_KEY = "Astuce : pêchez avec une seule touche ! Clic droit sur le logo d'Angler's Guild > |cffffd100Touche de pêche|r.",
     DATA_RENAME_TT = "Cliquer pour renommer cette source.",
     DATA_DELETE_CONFIRM = "Supprimer la source « %s » ?\nVos propres spots et ceux que vous avez validés sont conservés.",
 }

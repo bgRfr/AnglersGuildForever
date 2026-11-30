@@ -834,4 +834,16 @@ do
     local lx, ly = Wa.DisplayPos({ m = 1446, x = 0.30, y = 0.90 }, ring)
     check(math.abs(lx - 0.30) < 0.005 and math.abs(ly - 0.90) < 0.005, "lake: in the middle")
 end
+-- 1.3: a tip when fishing without the fishing key (once)
+local fk = ns.db.settings.fishing.key
+ns.db.settings.fishing.key = nil
+ns.db.state.keyTipShown = nil
+local np = #printed
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_START", "player", nil, 7620) end end
+local tips = 0
+for k = np + 1, #printed do if printed[k]:find("Astuce") then tips = tips + 1 end end
+for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UNIT_SPELLCAST_CHANNEL_START", "player", nil, 7620) end end
+for k = np + 1, #printed do if printed[k]:find("Astuce") then tips = tips + 0 end end
+check(tips == 1 and ns.db.state.keyTipShown, "tip about the fishing key shown once")
+ns.db.settings.fishing.key = fk
 print("all tests passed")
