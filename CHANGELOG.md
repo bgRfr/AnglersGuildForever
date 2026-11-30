@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.3-beta5 (en préparation)
+## 1.3-beta5 - 2026-11-30
 
+- Tutoriel : nouvelle avant-dernière page **"Combien rapporte votre pêche ?"** (calcul du marché, prix HV).
+- Cercles orange : position calculée une seule fois par prise (pas d'à-coup à l'ouverture de la carte).
 - Fiche d'un spot : les 3 onglets s'appellent **Banc de poissons**, **Débris flottants** et **Bancs spéciaux**.
 
 ## 1.3-beta4 - 2026-11-30

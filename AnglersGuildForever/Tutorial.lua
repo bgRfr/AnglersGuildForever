@@ -20,6 +20,7 @@ local PAGES = {
         { "book", "TUTO_1A" }, { "glyph_fish", "TUTO_1B" }, { "swap", "TUTO_1C" }, { "reset", "TUTO_1D" } } },
     { img = "tuto_2", title = "TUTO_T2", big = { "TUTO_B2A", "TUTO_B2B" }, inset = "tuto_sheet", lines = { "TUTO_2A", "TUTO_2B", "TUTO_2C", "TUTO_2D" } },
     { img = "tuto_3", title = "TUTO_T3", big = { "TUTO_B3A", "TUTO_B3B" }, lines = { "TUTO_3A", "TUTO_3B", "TUTO_3C" } },
+    { img = "tuto_5", title = "TUTO_T5", big = { "TUTO_B5A", "TUTO_B5B" }, lines = { "TUTO_5A", "TUTO_5B" } },
     { img = "tuto_4", title = "TUTO_T4", big = { "TUTO_B4A", "TUTO_B4B" }, lines = { "TUTO_4A", "TUTO_4B", "TUTO_4C", "TUTO_4D" } },
 }
 

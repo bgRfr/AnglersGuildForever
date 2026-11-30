@@ -18,6 +18,7 @@ PAGES = {
     "tuto_2": ("80.png", (0, 20, 638, 339)),      # Swamp of Sorrows: coloured circles
     "tuto_3": ("tuto3_clean.png", (190, 330, 857, 690)),  # player fishing, the bobber and the panel (zoomed)
     "tuto_4": ("86.png", (170, 55, 805, 228)),    # fishing journal
+    "tuto_5": ("tuto_market.webp", (175, 255, 790, 452)),  # market calculation: loot, prices, total, per hour
 }
 SHEET = ("87.png", (0, 0, 467, 482))              # spot sheet, small picture of page 2
 

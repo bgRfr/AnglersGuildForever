@@ -192,18 +192,25 @@ local function NearestPool(m, x, y, within, sx, sy)
     return best, bestD
 end
 
+-- the water point of a catch (its bobber, or the nearest pool), worked out once per catch
+local target = setmetatable({}, { __mode = "k" })
+local function WaterPoint(c, m, sx, sy)
+    if c.bx and c.by then return c.bx, c.by end
+    local t = target[c]
+    if t == nil then
+        local pool = c.x and NearestPool(m, c.x, c.y, 60, sx, sy)
+        t = pool and { pool.x, pool.y } or false
+        target[c] = t
+    end
+    if t then return t[1], t[2] end
+end
+
 function W.DisplayPos(w, catches)
     local m = w.m
     local sx, sy = Scale(m)
     local dirX, dirY, n, wx, wy = 0, 0, 0, 0, 0
     for _, c in ipairs(catches or {}) do
-        local tx, ty
-        if c.bx and c.by then
-            tx, ty = c.bx, c.by
-        elseif c.x then
-            local pool = NearestPool(m, c.x, c.y, 60, sx, sy)
-            if pool then tx, ty = pool.x, pool.y end
-        end
+        local tx, ty = WaterPoint(c, m, sx, sy)
         if tx and c.x then
             local dx, dy = (tx - c.x) * sx, (ty - c.y) * sy
             local len = math.sqrt(dx * dx + dy * dy)
@@ -231,7 +238,15 @@ function W.DisplayPos(w, catches)
 end
 
 -- display positions of the orange circles of a map: { [id] = { x, y } }
+local posCache, posKey
 function W.DisplayPositions(mapID)
+    -- computed again only when the catches, the circles or the pools change (the map redraws often)
+    local cs = ns.db.catches or {}
+    local nW, nS = 0, 0
+    for _ in pairs(W.All()) do nW = nW + 1 end
+    for _ in pairs(ns.db.spots) do nS = nS + 1 end
+    local key = #cs .. ":" .. (cs[#cs] and cs[#cs].t or 0) .. ":" .. nW .. ":" .. nS .. ":" .. tostring(mapID)
+    if posCache and key == posKey then return posCache end
     local byW = {}
     for _, c in ipairs(ns.db.catches or {}) do
         if c.ws then
@@ -246,6 +261,7 @@ function W.DisplayPositions(mapID)
             out[id] = { x, y }
         end
     end
+    posCache, posKey = out, key
     return out
 end
 
