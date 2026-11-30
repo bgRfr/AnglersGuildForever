@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4 - 2026-11-30
+
+- **Correction** : erreur "Sync.lua:168" quand l'addon envoyait tout à un joueur qui se connecte (cercles orange).
+- **S'y rendre** depuis les options (onglet Données), le journal ou la recherche : les fenêtres se rangent toutes
+  seules pour tout voir : la fenêtre en haut à gauche, la fiche du spot à sa droite, la carte en dessous de la fiche
+  (centrée et zoomée sur le spot). Pas en combat, ni avec la carte en plein écran.
+
 ## 1.3.3 - 2026-11-30
 
 - **Fenêtre d'options de l'addon** : clic droit sur le logo → Options..., "Paramètres" du journal, ou `/os`, ouvrent

@@ -846,4 +846,14 @@ for _, f in ipairs(frames) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "UN
 for k = np + 1, #printed do if printed[k]:find("Astuce") then tips = tips + 0 end end
 check(tips == 1 and ns.db.state.keyTipShown, "tip about the fishing key shown once")
 ns.db.settings.fishing.key = fk
+-- 1.3.4: sending everything (newcomer / "synchronise now") with orange circles, prices and chests
+do
+    local sent = {}
+    C_ChatInfo.SendAddonMessage = function(_, msg) table.insert(sent, msg) end
+    IsInGuild = function() return true end
+    local ok, err = pcall(Sy.Now)
+    check(ok, "synchronise now works (" .. tostring(err) .. ")")
+    local ok2, err2 = pcall(Sy._OnMessage, "H|1|0|3", "NewPlayer")
+    check(ok2, "a newcomer gets everything without error (" .. tostring(err2) .. ")")
+end
 print("all tests passed")

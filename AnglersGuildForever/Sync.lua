@@ -159,6 +159,12 @@ function Sync.PushChest(id)
     if CanSend() then PushChestTo(id, "WORLD") end
 end
 
+-- 1.3: an orange circle and its loot (defined before PushEverything, which uses it)
+local function PushWater(w, dist, target)
+    Push("W|" .. ns.Water.Encode(w), dist, target)
+    PushLoot(w, dist, target)
+end
+
 local function PushEverything(dist, target)
     if ns.Market then PushPricesTo(ns.Market.FreshIds(), dist, target) end
     if ns.Chests then
@@ -290,11 +296,6 @@ end
 local dirtyWater = {}
 function Sync.MarkWaterDirty(w)
     if w and w.id then dirtyWater[w.id] = true end
-end
-
-local function PushWater(w, dist, target)
-    Push("W|" .. ns.Water.Encode(w), dist, target)
-    PushLoot(w, dist, target)
 end
 
 local function Flush()

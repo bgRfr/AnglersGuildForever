@@ -91,8 +91,31 @@ function T.ShowOnMap(spot, again)
             if sc.SetPanTarget then pcall(sc.SetPanTarget, sc, spot.x, spot.y) end
         end
     end
+    T.Arrange()
     -- once the map has drawn its new zone
     if C_Timer and C_Timer.After then C_Timer.After(0.05, frame) else frame() end
+end
+
+-- 1.3.4: "Go there" from one of our windows (options, journal, search) with the spot sheet stuck to it:
+-- that window goes to the top left of the screen, the sheet on its right, the map below the sheet,
+-- so that all three can be seen. Never in combat; not when the map is maximised.
+function T.Arrange()
+    local sheet = ns.SpotSheet and ns.SpotSheet.frame
+    local host = ns.SpotSheet and ns.SpotSheet.dockHost
+    local map = WorldMapFrame
+    if not (sheet and host and map) or not sheet:IsShown() or InCombatLockdown() then return end
+    local ours = host == _G.OndursShoalsOptionsWindow or host == _G.OndursShoalsJournal or host == _G.OndursShoalsSearchFrame
+    if not ours then return end
+    pcall(function()
+        host:ClearAllPoints()
+        host:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 12, -12)
+    end)
+    if map.IsMaximized and map:IsMaximized() then return end
+    pcall(function()
+        map:ClearAllPoints()
+        map:SetPoint("TOPLEFT", sheet, "BOTTOMLEFT", -60, -4)
+        if map.SetClampedToScreen then map:SetClampedToScreen(true) end
+    end)
 end
 
 function T.Toggle(spot)

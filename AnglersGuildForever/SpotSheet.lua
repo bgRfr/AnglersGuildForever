@@ -378,6 +378,8 @@ end
 function Sheet.Open(spot, dockTo, recenter)
     if not spot then return end
     if not win then Build() end
+    Sheet.dockHost = dockTo -- 1.3.4: the window it sticks to (to arrange the windows with the map)
+    Sheet.frame = win
     if dockTo then
         if recenter and not InCombatLockdown() then
             local dw, ww = dockTo:GetWidth() or 0, win:GetWidth() or 0
