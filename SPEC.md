@@ -340,7 +340,7 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [x] v0.2 : le survol et le ciblage doux détectent les bancs.
 - [ ] v0.6 : partage en direct entre deux joueurs qui ont l'addon (canal caché, guilde, groupe).
 - [ ] v0.6 : export puis import d'une liste (texte copié-collé), source visible dans l'onglet Données.
-- [ ] v0.6.2 : choix de la langue (Automatique / Français / English) + rechargement.
+- [x] v0.6.2 / 1.3.9 : choix de la langue (drapeaux Français / English, tutoriel et options) + rechargement (testé par bgR).
 - [ ] v0.6.2 : curseur du seuil de fiabilité, filtre "Seulement les spots fiables" de la recherche.
 - [ ] v0.6.2 : renommer une source importée (clic sur le nom ou le crayon).
 - [ ] v0.6.2 : statut "pêché par N" (jaune) dans la liste des spots de l'onglet Données.
