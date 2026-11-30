@@ -61,9 +61,23 @@ function T.GoTo(spot)
 end
 
 -- Opens the world map (or uses it if already open) on the zone of the spot, centred and zoomed on it
-function T.ShowOnMap(spot)
+function T.ShowOnMap(spot, again)
     local map = WorldMapFrame
     if not map then return end
+    -- the game options (and the Escape menu) stay above everything: the map would open behind them.
+    -- They are closed first, then the map opens a moment later.
+    local blocking = false
+    for _, f in ipairs({ _G.SettingsPanel, _G.InterfaceOptionsFrame, _G.GameMenuFrame }) do
+        if f and f.IsShown and f:IsShown() then
+            blocking = true
+            if HideUIPanel then pcall(HideUIPanel, f) end
+            if f:IsShown() then pcall(f.Hide, f) end
+        end
+    end
+    if blocking and not again and C_Timer and C_Timer.After then
+        C_Timer.After(0.1, function() T.ShowOnMap(spot, true) end)
+        return
+    end
     if not map:IsShown() then
         if ToggleWorldMap then pcall(ToggleWorldMap) else pcall(ShowUIPanel, map) end
     end

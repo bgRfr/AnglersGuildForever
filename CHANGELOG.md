@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2026-11-30
+
+- **S'y rendre depuis les options** : les options du jeu (et le menu Échap) se ferment d'abord, sinon la carte
+  s'ouvrait derrière elles, invisible.
+
 ## 1.3.1 - 2026-11-30
 
 - **S'y rendre** : la carte s'ouvre (ou, déjà ouverte, change de zone si besoin) et se **centre et zoome sur le spot**.
