@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.10 - 2026-11-30
+
+- **Couche** : restait sur "?" depuis la 1.3.8. L'addon lit maintenant deux parties de l'identifiant des créatures
+  et garde celle qui est identique chez les créatures autour de vous (la vraie couche). En mode debug, chaque
+  créature lue est affichée ("layer read: ...") pour vérifier.
+
 ## 1.3.9 - 2026-11-30
 
 - Options → Général : boutons drapeau **Français / English** (en bas à droite, comme dans le tutoriel).

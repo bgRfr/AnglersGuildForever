@@ -32,30 +32,61 @@ function Layer.Letter(id)
 end
 
 -- Layer id from a creature GUID, or nil (players, pets, objects...)
-function Layer.FromGUID(guid)
+-- "Creature-0-<server>-<instance>-<zone>-<npc>-<spawn>": on Forever it is not certain which part tells the
+-- layer (1.3.8 showed every creature with another <server>). 1.3.10: both candidates are read, and the part
+-- that is the same on the creatures around wins (see Vote).
+local FIELDS = { server = 3, zone = 5 }
+function Layer.Parts(guid)
     if type(guid) ~= "string" then return nil end
-    local kind, _, server = strsplit("-", guid)
-    if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
-    if not server or server == "" or server == "0" then return nil end
-    return server
+    local p = { strsplit("-", guid) }
+    if p[1] ~= "Creature" and p[1] ~= "Vehicle" then return nil end
+    local out = {}
+    for name, i in pairs(FIELDS) do
+        local v = p[i]
+        if v and v ~= "" and v ~= "0" then out[name] = v end
+    end
+    return next(out) and out or nil
+end
+
+function Layer.FromGUID(guid)
+    local parts = Layer.Parts(guid)
+    return parts and parts[Layer.field or "server"] or nil
 end
 
 -- 1.3.8: one creature alone is not enough (some creatures carry another number without any layer change):
 -- the layer changes only when at least 3 different creatures seen in the last 2 minutes agree, and they are
 -- more than the ones agreeing with the current layer.
 local WINDOW, NEEDED, FIRST_NEEDED = 120, 3, 2
-local seen = {} -- [creature GUID] = { id = layer id, t = time }
+local seen = {} -- [creature GUID] = { parts = { server = .., zone = .. }, t = time }
 
 local function Vote()
-    local now, counts = GetTime(), {}
+    local now = GetTime()
+    local counts = { server = {}, zone = {} }
+    local total = 0
     for guid, v in pairs(seen) do
-        if now - v.t > WINDOW then seen[guid] = nil else counts[v.id] = (counts[v.id] or 0) + 1 end
+        if now - v.t > WINDOW then
+            seen[guid] = nil
+        else
+            total = total + 1
+            for name, val in pairs(v.parts) do counts[name][val] = (counts[name][val] or 0) + 1 end
+        end
     end
-    local best, bestN = nil, 0
-    for id, n in pairs(counts) do if n > bestN then best, bestN = id, n end end
-    local cur = Layer.current and (counts[Layer.current] or 0) or 0
+    -- the part where the creatures agree the most is the layer
+    local field, best, bestN = nil, nil, 0
+    for name, c in pairs(counts) do
+        for val, n in pairs(c) do
+            if n > bestN or (n == bestN and name == Layer.field) then field, best, bestN = name, val, n end
+        end
+    end
+    if not field then return end
+    if Layer.field ~= field and bestN >= FIRST_NEEDED then
+        ns.Debug("layer: read from the %s part of the creatures (%d agree)", field, bestN)
+        Layer.field = field
+        ns.db.state.layerField = field
+    end
+    local cur = Layer.current and (counts[Layer.field or field][Layer.current] or 0) or 0
     local need = Layer.current and NEEDED or FIRST_NEEDED
-    if best and best ~= Layer.current and bestN >= need and bestN > cur then
+    if best and field == (Layer.field or field) and best ~= Layer.current and bestN >= need and bestN > cur then
         local old = Layer.current
         Layer.current = best
         ns.Debug("layer %s -> %s (%s), %d creatures agree", tostring(old), best, Layer.Letter(best), bestN)
@@ -69,9 +100,10 @@ local function Read(unit)
     if UnitIsPlayer and UnitIsPlayer(unit) then return end
     local ok, guid = pcall(UnitGUID, unit)
     if not ok or type(guid) ~= "string" then return end -- protected value in combat: ignored
-    local id = Layer.FromGUID(guid)
-    if not id then return end
-    seen[guid] = { id = id, t = GetTime() }
+    local parts = Layer.Parts(guid)
+    if not parts then return end
+    seen[guid] = { parts = parts, t = GetTime() }
+    ns.Debug("layer read: %s", guid)
     Vote()
 end
 
@@ -88,6 +120,7 @@ ev:SetScript("OnEvent", function(_, event, a1, a2)
     if event == "PLAYER_ENTERING_WORLD" then
         -- new connection: the letters start again (the numbers may have changed)
         if a1 == true then ns.db.state.layers = { letters = {}, count = 0 } end
+        Layer.field = Layer.field or ns.db.state.layerField
         Layer.current = nil -- a loading screen may change the layer: read it again
         for k in pairs(seen) do seen[k] = nil end
         ns.Fire("LAYER_CHANGED", nil)

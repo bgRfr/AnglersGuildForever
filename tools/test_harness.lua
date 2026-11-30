@@ -538,7 +538,7 @@ check(#ns.db.sessions == 1, "empty sessions are not archived")
 
 -- 0.5: layer letters and 5-minute sessions
 local Ly = ns.Layer
-check(Ly.FromGUID("Creature-0-6843-0-1519-1234-0000ABCD") == "6843" and Ly.FromGUID("Player-123-ABC") == nil, "layer read from a creature GUID")
+check(Ly.Parts("Creature-0-6843-0-1519-1234-0000ABCD").server == "6843" and Ly.Parts("Creature-0-6843-0-1519-1234-0000ABCD").zone == "1519" and Ly.Parts("Player-123-ABC") == nil, "layer parts read from a creature GUID")
 ns.db.state.layers = nil
 check(Ly.Letter("6843") == "A" and Ly.Letter("7001") == "B" and Ly.Letter("6843") == "A", "layers get letters A, B...")
 for i = 3, 26 do Ly.Letter("L" .. i) end
@@ -856,19 +856,22 @@ do
     local ok2, err2 = pcall(Sy._OnMessage, "H|1|0|3", "NewPlayer")
     check(ok2, "a newcomer gets everything without error (" .. tostring(err2) .. ")")
 end
--- 1.3.8: one creature with another number does not change the layer; several do
+-- 1.3.10: the part of the GUID that is the same on the creatures around is the layer
 do
     local Lyr = ns.Layer
-    Lyr.current = nil
+    Lyr.current, Lyr.field = nil, nil
     for k in pairs(Lyr._seen) do Lyr._seen[k] = nil end
-    local function see(guid, id) Lyr._seen[guid] = { id = id, t = GetTime() }; Lyr._Vote() end
-    see("c1", "500"); see("c2", "500")
-    check(Lyr.current == "500", "first layer read with 2 creatures")
-    see("c3", "777")
-    check(Lyr.current == "500", "one creature with another number: no change")
-    see("c4", "777")
-    check(Lyr.current == "500", "2 against 2: no change")
-    see("c5", "777")
-    check(Lyr.current == "777", "a real change: 3 creatures agree, more than the current ones")
+    local function see(guid) Lyr._seen[guid] = { parts = Lyr.Parts(guid), t = GetTime() }; Lyr._Vote() end
+    -- the <server> part differs on each creature, the <zone> part is shared: the layer is the zone part
+    see("Creature-0-4586-0-1437-1111-0001"); see("Creature-0-8852-0-1437-2222-0002")
+    check(Lyr.field == "zone" and Lyr.current == "1437", "layer read from the shared part (" .. tostring(Lyr.field) .. ")")
+    see("Creature-0-4962-0-1437-3333-0003")
+    check(Lyr.current == "1437", "a third creature agrees: same layer")
+    see("Creature-0-1000-0-9000-4444-0004")
+    check(Lyr.current == "1437", "one creature with another number: no change")
+    see("Creature-0-1001-0-9000-4444-0005"); see("Creature-0-1002-0-9000-4444-0006")
+    check(Lyr.current == "1437", "3 against 3: no change")
+    see("Creature-0-1003-0-9000-4444-0007")
+    check(Lyr.current == "9000", "a real change: most creatures agree")
 end
 print("all tests passed")
