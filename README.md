@@ -7,6 +7,8 @@
 **Les bancs de pêche sur votre carte, pour World of Warcraft Forever.**
 *Fishing pools on your map, for World of Warcraft Forever.* ([English below](#english))
 
+**CurseForge : https://www.curseforge.com/wow/addons/anglers-guild-forever**
+
 Version **1.4.0** - par **bgR** - licence MIT
 
 ---
