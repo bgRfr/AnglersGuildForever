@@ -394,6 +394,13 @@ function Data.Refine(spot, x, y)
 end
 
 -- a pool seen again: last type, name and time
+-- 1.4.1: a spawn point hosts several kinds of pools: every name seen there is kept (pnames)
+function Data.HasPoolName(spot, name)
+    if spot.tname == name then return true end
+    for _, n in ipairs(spot.pnames or {}) do if n == name then return true end end
+    return false
+end
+
 function Data.Observe(spot, fam, tname)
     spot.seen = time()
     if fam then
@@ -401,7 +408,15 @@ function Data.Observe(spot, fam, tname)
         spot.types = spot.types or {}
         spot.types[fam] = (spot.types[fam] or 0) + 1
     end
-    if tname then spot.tname = tname end
+    if tname then
+        if spot.tname and spot.tname ~= tname then
+            spot.pnames = spot.pnames or {}
+            local known = false
+            for _, n in ipairs(spot.pnames) do if n == spot.tname then known = true end end
+            if not known then table.insert(spot.pnames, spot.tname) end
+        end
+        spot.tname = tname
+    end
 end
 
 -- Only spots that come from me alone can be erased for good.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - 2026-12-01
+
+- Un banc déjà connu n'est plus annoncé "Banc repéré... à confirmer" quand une autre sorte de banc réapparaît au
+  même endroit (lutjans puis bouches-noires...) : tous les noms vus à un point d'apparition sont retenus.
+
 ## 1.4.0 - 2026-11-30
 
 Première version publique (CurseForge, GitHub).

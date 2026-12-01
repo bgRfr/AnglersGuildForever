@@ -152,7 +152,7 @@ end
 local function FindSameName(mapID, x, y, name, radius)
     local best, bestD
     for _, s in Data.All() do
-        if s.m == mapID and s.mine ~= "deleted" and s.tname == name then
+        if s.m == mapID and s.mine ~= "deleted" and Data.HasPoolName(s, name) then
             local d = Geo.Distance(mapID, s.x, s.y, x, y)
             if d and d <= radius and (not bestD or d < bestD) then best, bestD = s, d end
         end
