@@ -8,6 +8,7 @@ Everything to copy into the CurseForge project. The screenshots are added once b
 | Field | Value |
 |---|---|
 | Name | Angler's Guild Forever |
+| Page URL | https://www.curseforge.com/wow/addons/anglers-guild-forever (project ID 1842046) |
 | Summary (one line) | Every fishing pool on your map, your catches recorded by themselves, shared with the other anglers. Gold per hour and market prices included. |
 | Game / version | World of Warcraft Forever (interface 16001) |
 | Main category | Professions |

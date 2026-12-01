@@ -117,7 +117,7 @@ local function Read(unit)
     if not UnitExists or not UnitExists(unit) then return end
     if UnitIsPlayer and UnitIsPlayer(unit) then return end
     local ok, guid = pcall(UnitGUID, unit)
-    if not ok or type(guid) ~= "string" then return end -- protected value in combat: ignored
+    if not ok or type(guid) ~= "string" or ns.IsSecret(guid) then return end -- protected value: ignored
     local parts = Layer.Parts(guid)
     if not parts then return end
     seen[guid] = { parts = parts, t = GetTime() }

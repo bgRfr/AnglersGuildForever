@@ -3,7 +3,7 @@
 ## Repository "About" box (Settings is not reachable from Claude: bgR fills it on github.com)
 - **Description**: Fishing pools on your map for World of Warcraft Forever: detection, loot sheets, journal, gold per hour, market prices, shared between players.
 - **Topics**: `world-of-warcraft` `wow-addon` `fishing` `lua` `curseforge`
-- **Website**: the CurseForge page, once it exists.
+- **Website**: https://www.curseforge.com/wow/addons/anglers-guild-forever
 
 ## Release (tag `v<version>`, title "Angler's Guild Forever <version>")
 Attach `AnglersGuildForever-<version>.zip`. Text:

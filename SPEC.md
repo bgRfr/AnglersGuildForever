@@ -431,6 +431,20 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       Décidé avec bgR : coffre fermé sans prix = 0 ("ne se vend pas" en info-bulle) ; ouvertures de coffres
       non pêchés comptées dans les statistiques ; statistiques partagées.
 
+- [ ] (idée de bgR, gardée pour plus tard) **Buzzer dépliable dans le panneau de pêche** : petite flèche ▶ sur le
+      bord droit du panneau, qui déplie un carré de la hauteur du panneau avec un gros bouton façon buzzer
+      d'arcade (relief, halo). Un clic = l'action de la touche de pêche (une action par clic) ; texte et couleur
+      suivent l'étape : ÉQUIPER (gris), APPÂT (bleu), LANCER (orange), ÇA MORD ! (rouge, ligne à l'eau).
+      À tester d'abord en jeu : ramasser le bouchon depuis un bouton cliquable (la touche utilise "interagir
+      avec la cible", réservé aux touches) ; sinon le buzzer signale seulement le moment.
+      Maquette : docs/mockups/buzzer_panel.png.
+- [ ] (idée de bgR, à revoir) **Interrupteur ON / OFF de la touche de pêche** dans le panneau, et **touche de la
+      souris** (molette, boutons 4 / 5) comme touche de pêche. Décidé avec bgR : boutons **plus petits et discrets,
+      en bas à droite** du panneau (pas dans l'en-tête comme sur la maquette).
+
+- [ ] (retour de bgR, pour la prochaine mise à jour) **Le son revient à la normale quand le panneau se ferme tout
+      seul** (fin de pêche, plus d'eau devant, 3 min sans pêcher...) : comme si on avait cliqué sur le haut-parleur.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```

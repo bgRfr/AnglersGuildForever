@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Angler's Guild Forever : bilan du projet</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root { --ink:#1d2430; --muted:#5d6878; --teal:#1f7f86; --gold:#b8860b; --line:#d9dee5; --soft:#f3f6f8; }
+body { font-family: "DejaVu Serif", Georgia, serif; color:var(--ink); font-size:10.6pt; line-height:1.5; }
+h1,h2,h3 { font-family:"DejaVu Sans", Arial, sans-serif; }
+h1 { font-size:24pt; margin:0; color:var(--teal); letter-spacing:.01em; }
+.sub { font-family:"DejaVu Sans",sans-serif; color:var(--muted); margin:4px 0 18px; font-size:11pt; }
+.motto { font-style:italic; color:var(--gold); font-size:12pt; margin:0 0 14px; }
+h2 { font-size:14.5pt; color:var(--teal); border-bottom:1.5px solid var(--teal); padding-bottom:3px; margin:22px 0 8px; page-break-after:avoid; }
+h3 { font-size:11.5pt; margin:14px 0 4px; color:var(--ink); page-break-after:avoid; }
+p { margin:0 0 7px; text-align:justify; }
+ul { margin:2px 0 8px 18px; padding:0; } li { margin:0 0 3px; }
+.figs { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+.fig { flex:1 1 0; min-width:90px; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-family:"DejaVu Sans",sans-serif; }
+.fig b { display:block; font-size:17pt; color:var(--teal); line-height:1.1; }
+.fig span { font-size:8.5pt; color:var(--muted); }
+table { width:100%; border-collapse:collapse; margin:6px 0 10px; font-size:9.4pt; page-break-inside:auto; }
+th { font-family:"DejaVu Sans",sans-serif; text-align:left; background:var(--soft); color:var(--muted); font-weight:600; border-bottom:1.5px solid var(--line); padding:5px 6px; }
+td { border-bottom:1px solid var(--line); padding:5px 6px; vertical-align:top; }
+tr { page-break-inside:avoid; }
+.box { border-left:3px solid var(--gold); background:#fbf8ef; padding:8px 12px; margin:8px 0 10px; page-break-inside:avoid; }
+.box.teal { border-color:var(--teal); background:#eef6f6; }
+.box b.t { font-family:"DejaVu Sans",sans-serif; display:block; margin-bottom:3px; }
+.cover-sep { height:3px; background:linear-gradient(90deg,var(--teal),var(--gold)); margin:6px 0 16px; border:0; }
+.small { font-size:9pt; color:var(--muted); }
+.pb { page-break-before:always; }
+</style></head><body>
+
+<h1>Angler's Guild Forever</h1>
+<p class="sub">Bilan du projet : comment l'addon est né, comment nous avons travaillé, ce qu'on en retient</p>
+<p class="motto">Where calm meets the catch.</p>
+<div class="cover-sep"></div>
+
+<div class="figs">
+  <div class="fig"><b>3 jours</b><span>du 28 au 30 novembre 2026</span></div>
+  <div class="fig"><b>55</b><span>versions (0.1.0 → 1.4.0)</span></div>
+  <div class="fig"><b>127</b><span>enregistrements (commits)</span></div>
+  <div class="fig"><b>11 700</b><span>lignes de code Lua, 33 fichiers</span></div>
+  <div class="fig"><b>223</b><span>vérifications automatiques</span></div>
+</div>
+<p class="small">Projet : addon pour World of Warcraft Forever. Auteur et testeur : bgR (Teth Ondur). Code, tests et documents : Claude, à distance, sans accès au jeu.</p>
+
+<h2>1. En une page</h2>
+<p>Tout est parti d'une idée simple : afficher les bancs de pêche sur la carte, comme des zones de quête. Trois jours plus tard, l'addon publié sur GitHub et CurseForge fait bien plus : il repère les bancs tout seul, compte les prises, apprend ce que donne chaque spot, calcule ce que rapporte une session à l'hôtel des ventes, partage tout entre les joueurs qui l'ont, et accueille le joueur avec un tutoriel en deux langues.</p>
+<p>Le projet a avancé par <b>petites versions testées en jeu</b>. bgR jouait, faisait des captures et décrivait ce qu'il voyait. Claude corrigeait, vérifiait par des tests hors jeu, puis renvoyait un zip. Ce va-et-vient rapide, plus de cinquante fois, est la vraie colonne vertébrale du projet.</p>
+<div class="box teal"><b class="t">Le fondement</b>Claude n'a jamais vu le jeu. Tout ce qui touche au comportement réel de WoW Forever (ce que renvoie une fonction, ce qui s'affiche, ce que fait un clic) a été appris par les captures et les retours de bgR. Les tests hors jeu vérifient la logique ; seul le jeu dit la vérité.</div>
+
+<h2>2. Le chemin parcouru</h2>
+<table>
+<tr><th style="width:15%">Versions</th><th style="width:25%">Étape</th><th>Ce qui s'est construit</th></tr>
+<tr><td>avant 0.1</td><td>Le cadrage</td><td>Première idée écartée : un addon qui déplace le personnage sur les trajets de vol, refusé car c'est de l'automatisation interdite par Blizzard. Règle posée pour la suite : <b>un appui = une action</b>.</td></tr>
+<tr><td>0.1 à 0.2</td><td>La carte</td><td>Cercles sur la carte et la minicarte, menus, annuler / rétablir, recherche. Puis la pêche en une touche, le panneau de pêche et le mode son « film ».</td></tr>
+<tr><td>0.2 à 0.4</td><td>La détection</td><td>Découverte en jeu que le butin vient du <b>bouchon</b> et non du banc : passage au « plan B » (survol du banc + position du bouchon). Statistiques de butin, fiche de chaque spot, base communautaire de 500 bancs (VMaNGOS).</td></tr>
+<tr><td>0.5 à 0.6</td><td>Le journal et le partage</td><td>Sessions, couches, journal de pêche, images de fond. Partage entre joueurs (guilde, groupe, canal caché), votes, import / export. Changement de nom : <b>Angler's Guild Forever</b>.</td></tr>
+<tr><td>1.0 bêta</td><td>Le premier tout</td><td>Tutoriel, touche de pêche en deux clics, vert clair « pêché par un autre joueur », niveau de pêche partagé, un seul cercle par point d'apparition.</td></tr>
+<tr><td>1.1 à 1.2</td><td>L'argent</td><td>Calcul du marché, relevé automatique des prix à l'hôtel des ventes (validé en jeu), contenu des coffres pêchés.</td></tr>
+<tr><td>1.3</td><td>La finition</td><td>Cercles orange « eau libre », or par heure, images de bgR, tutoriel en 6 pages, fenêtre d'options propre, carte qui passe devant au clic, corrections.</td></tr>
+<tr><td>1.4.0</td><td>La publication</td><td>Dépôt GitHub rendu public (e-mail retiré de l'historique), page de version, page CurseForge complète avec 11 captures.</td></tr>
+</table>
+
+<h2>3. Comment nous avons travaillé</h2>
+<h3>Les rôles</h3>
+<ul>
+<li><b>bgR</b> : la vision, les décisions, les tests en jeu, les captures, les images de fond (créées avec Claude et Canva), les réglages des sites (GitHub, CurseForge).</li>
+<li><b>Claude</b> : le code, les tests hors jeu, la documentation (cahier des charges, historique des versions), les propositions, les textes de publication.</li>
+</ul>
+<h3>Le rythme qui a fonctionné</h3>
+<ul>
+<li><b>Une note = une petite version.</b> Chaque retour de bgR devenait une version testée en quelques minutes. Peu de risques, beaucoup de visibilité.</li>
+<li><b>« Demande-moi avant, j'ai pas fini »</b> : bgR listait ses remarques, Claude attendait le feu vert avant de compiler. Ça a évité des allers-retours inutiles.</li>
+<li><b>Proposer avant de construire</b> pour les gros morceaux (calcul du marché, cercles orange, tutoriel) : un plan ou un aperçu en image, validé, puis seulement le code.</li>
+<li><b>Les décisions notées par écrit</b> dans le cahier des charges : ce qui est fait, mis de côté, abandonné, et pourquoi. Rien ne s'est perdu au fil des trois jours.</li>
+<li><b>Les captures comme langage commun</b> : une image valait souvent un long message, et le mode debug de l'addon rendait visibles les décisions internes.</li>
+</ul>
+
+<h3>Était-ce clair ?</h3>
+<p>Globalement oui, grâce aux captures. Quelques malentendus ont quand même coûté des allers-retours ; ils sont instructifs :</p>
+<table>
+<tr><th style="width:38%">Malentendu</th><th>Ce qu'on en retient</th></tr>
+<tr><td>« NIV. » : le niveau du joueur ou celui de la zone ?</td><td>Un même mot désignait deux choses à l'écran. Demander « lequel ? » plutôt que deviner.</td></tr>
+<tr><td>Le prix du sac (12) contre le prix du calcul (4)</td><td>Un prix « par pile » et un prix « à l'unité » se ressemblent : afficher le calcul (3 x 4 = 12) lève le doute.</td></tr>
+<tr><td>« Forever » partout, puis « sauf dans le jeu », puis le nom des dossiers</td><td>Pour un nom, lister dès le départ chaque endroit où il apparaît (titre, dossiers, fenêtres, zip, page).</td></tr>
+<tr><td>Le tutoriel qui revient malgré « ne plus afficher »</td><td>Claude avait ajouté une règle de réaffichage non demandée. Ne pas ajouter de comportement « malin » sans le valider.</td></tr>
+<tr><td>Le premier zip qui contenait encore l'ancien nom</td><td>Envoyer un seul zip à la fois, avec la version dans son nom, et retirer les anciens.</td></tr>
+</table>
+
+<h2>4. Les problèmes rencontrés, et ce qu'ils apprennent</h2>
+<table>
+<tr><th style="width:30%">Problème</th><th style="width:35%">Cause</th><th>À éviter la prochaine fois</th></tr>
+<tr><td>Le butin ne venait pas du banc</td><td>Sur Forever, la source du butin est le bouchon. Une hypothèse sur le jeu, fausse.</td><td>Vérifier en jeu les « inconnues techniques » dès le début, avec une petite commande de test.</td></tr>
+<tr><td>La couche qui défilait (A, B, C…), puis « ? »</td><td>Une mise à jour du jeu (20 novembre) donne un numéro propre à chaque créature : la couche n'est plus lisible.</td><td>Consulter les notes des addons voisins (ici LayerSwap) avant de corriger à l'aveugle ; accepter qu'une fonction devienne impossible.</td></tr>
+<tr><td>Erreur « Sync.lua:168 »</td><td>Une fonction utilisée avant d'être définie dans le fichier. Les tests n'envoyaient jamais « tout » d'un coup.</td><td>Tester aussi les chemins rares (nouveau joueur, synchronisation complète). Un test a été ajouté.</td></tr>
+<tr><td>Eau libre comptée comme un banc</td><td>Un banc vidé disparaît en jeu, mais l'addon ne peut pas le voir.</td><td>Toujours prévoir une correction manuelle (la ligne « Type » du panneau) quand la détection est incertaine.</td></tr>
+<tr><td>Cercles en double, mal regroupés</td><td>Le regroupement se faisait par nom de banc, alors qu'un même endroit accueille plusieurs sortes de bancs.</td><td>Modéliser la réalité du jeu (le point d'apparition) plutôt que ce qu'on observe en surface.</td></tr>
+<tr><td>Carte bloquée derrière les options</td><td>La fenêtre d'options du jeu passe devant tout.</td><td>Prévoir dès le départ une fenêtre propre à l'addon pour tout ce qui doit cohabiter avec la carte.</td></tr>
+<tr><td>Ralentissement avec beaucoup de prises</td><td>Un calcul refait à chaque ouverture de la carte.</td><td>Mesurer la vitesse avec de grosses données (5 000 prises) avant la publication.</td></tr>
+<tr><td>Image de Blizzard, e-mail dans l'historique</td><td>Des choix faits « pour tester » qui restent jusqu'à la publication.</td><td>Faire une liste « avant publication » dès le début (images, licences, données personnelles).</td></tr>
+<tr><td>Ce que Claude ne pouvait pas faire</td><td>Renommer le dépôt, le rendre public, créer la page de version : réservé au propriétaire.</td><td>Prévoir ces étapes manuelles dans la liste du jour J, avec les chemins exacts sur les sites.</td></tr>
+</table>
+
+<h2>5. Les fondements à garder</h2>
+<ul>
+<li><b>Respecter les règles du jeu</b> : jamais d'action automatisée ; un appui = une action. Rien de copié d'un autre addon « tous droits réservés » (LayerSwap est seulement appelé).</li>
+<li><b>Tester à deux niveaux</b> : 223 vérifications hors jeu à chaque version, puis la vérité du jeu par bgR.</li>
+<li><b>Ne rien perdre</b> : chaque version enregistrée et mise en ligne, un historique (CHANGELOG), un cahier des charges (SPEC) qui garde les décisions.</li>
+<li><b>Garder les données du joueur</b> : migrations prudentes lors des changements de nom ou de format ; bouton « effacer mes données » avec confirmation.</li>
+<li><b>Penser au joueur qui découvre</b> : tutoriel court, points clés en gros, astuce au bon moment, deux langues.</li>
+</ul>
+
+<h2>6. Pour la suite</h2>
+<ul>
+<li>Attendre la validation CurseForge, puis lire les <b>commentaires des joueurs</b> : ce sont maintenant eux, les testeurs.</li>
+<li>Tester enfin le <b>partage à plusieurs</b> et l'<b>import / export</b> avec des amis.</li>
+<li>Idées mises de côté : minuteurs de réapparition des bancs, trajet intelligent (2.0), changement de couche intégré (devenu difficile).</li>
+<li>Chaque nouvelle version : les tests, le script <code>tools/release.sh</code>, le zip sur GitHub et CurseForge.</li>
+</ul>
+
+<div class="box"><b class="t">Le mot de la fin</b>Ce projet a réussi parce que les rôles étaient complémentaires : une vision claire et un œil de joueur d'un côté, une exécution rapide et vérifiée de l'autre, et un dialogue très court entre les deux. La meilleure habitude prise : montrer, puis décider, puis construire. GL HF les bros.</div>
+
+</body></html>

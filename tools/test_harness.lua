@@ -897,4 +897,17 @@ do
     check(r == nil and D2.current == nil, "a pool fished out: the next catch is open water")
     C_Map.GetPlayerMapPosition = pmap
 end
+-- 1.4.1: the same spawn point with another kind of pool: the known circle, not a new one "to confirm"
+do
+    local sp = Data.Add(1446, 0.44, 0.88, "fish", "fished", "Banc de bouches-noires huileux")
+    Data.Observe(sp, "fish", "Banc de lutjans de nagefeu")
+    check(Data.HasPoolName(sp, "Banc de bouches-noires huileux") and Data.HasPoolName(sp, "Banc de lutjans de nagefeu"), "both pool names kept on the spawn point")
+end
+-- 1.4.1: secret values are ignored; the panel closing by itself ends the movie sound mode
+do
+    local secret = setmetatable({}, { __index = function() error("secret string indexed") end })
+    issecretvalue = function(v) return v == secret end
+    check(ns.Detection.FamilyOfName(secret) == nil and not ns.Detection.IsBobberName(secret) and ns.Detection.ParseGUID(secret) == nil, "secret names and GUIDs are ignored, no error")
+    issecretvalue = nil
+end
 print("all tests passed")

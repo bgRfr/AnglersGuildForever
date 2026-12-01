@@ -17,6 +17,12 @@ local VALUE_X = 84
 local VALUE_W = WIDTH - VALUE_X - 26 -- long texts wrap on two lines (the panel grows in height)
 local resetRed = false
 
+-- 1.4.1: the panel closes by itself (no fishing for a while, no water, addon off): the sound goes back to
+-- normal, as if the speaker had been clicked
+function Panel.AutoHide()
+    if frame and frame:IsShown() then frame:Hide() end
+    if ns.Sound and ns.Sound.IsActive() then ns.Sound.Restore() end
+end
 local function P() return ns.db.settings.panel end
 
 local function FormatClock(seconds)
@@ -378,7 +384,7 @@ local function Build()
         elapsed = 0
         Panel.UpdateValues()
         if not F.IsChanneling() and GetTime() - lastActivity > P().autoHide * 60 then
-            frame:Hide()
+            Panel.AutoHide()
         end
     end)
 end
@@ -476,7 +482,7 @@ end
 
 -- No water in front of the player: the panel opened by this key press closes again
 function Panel.OnCastFailed()
-    if frame and not shownBeforeKey and GetTime() - keyAt < 2 then frame:Hide() end
+    if frame and not shownBeforeKey and GetTime() - keyAt < 2 then Panel.AutoHide() end
 end
 
 function Panel.IsShown() return frame ~= nil and frame:IsShown() end
@@ -499,6 +505,6 @@ ns.On("LAYER_CHANGED", function() Panel.UpdateValues() end)
 ns.On("REFRESH", function()
     if not frame then return end
     Panel.Layout()
-    if not (ns.IsEnabled() and P().enabled) then frame:Hide() end
+    if not (ns.IsEnabled() and P().enabled) then Panel.AutoHide() end
     Panel.UpdateValues()
 end)
