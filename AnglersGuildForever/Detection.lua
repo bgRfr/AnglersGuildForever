@@ -40,6 +40,7 @@ local PATTERNS = {
 local BOBBER_WORDS = { "flotteur", "bobber", "bouchon" }
 
 function D.IsBobberName(name)
+    if type(name) ~= "string" or ns.IsSecret(name) then return false end
     if not name then return false end
     local n = name:lower()
     for _, w in ipairs(BOBBER_WORDS) do
@@ -49,6 +50,7 @@ function D.IsBobberName(name)
 end
 
 function D.FamilyOfName(name)
+    if type(name) ~= "string" or ns.IsSecret(name) then return nil end
     if not name or D.IsBobberName(name) then return nil end
     local n = name:lower()
     for _, def in ipairs(PATTERNS) do
@@ -63,7 +65,7 @@ end
 -- GUID: "GameObject-0-serverID-instanceID-zoneUID-objectID-spawnUID"
 ---------------------------------------------------------------------------
 function D.ParseGUID(guid)
-    if type(guid) ~= "string" then return nil end
+    if type(guid) ~= "string" or ns.IsSecret(guid) then return nil end
     local kind, _, server, inst, zoneUID, oid, spawn = strsplit("-", guid)
     if kind ~= "GameObject" then return nil end
     return { oid = tonumber(oid), zoneUID = zoneUID, spawn = spawn, inst = inst, server = server }
@@ -216,6 +218,7 @@ local lastSeen = {}
 -- fromCursor: mouse-over (use the cursor position), else soft target (close, in front)
 local function Seen(name, fromCursor)
     if not ns.IsEnabled() or not ns.db.settings.detectSeen then return end
+    if type(name) ~= "string" or ns.IsSecret(name) then return end
     local fam = D.FamilyOfName(name)
     if not fam then return end -- not a fishing pool (or the bobber)
 
@@ -262,7 +265,7 @@ local function OnTooltip(tt)
     if tt.GetUnit and tt:GetUnit() then return end
     local line = _G.GameTooltipTextLeft1
     local name = line and line:GetText()
-    if name then Seen(name, true) end
+    if name and not ns.IsSecret(name) then Seen(name, true) end
 end
 
 local function HookTooltips()
@@ -489,6 +492,7 @@ ev:SetScript("OnEvent", function(_, event, _, newTarget)
         local src = D.ParseGUID(newTarget)
         if src and src.oid and src.oid ~= BOBBER_ID then
             local name = UnitName and UnitName("softinteract")
+            if ns.IsSecret(name) then return end
             ns.Debug("soft target %s (%s)", tostring(newTarget), tostring(name))
             Seen(name, false)
         end

@@ -2,6 +2,10 @@
 
 ## 1.4.1 - 2026-12-01
 
+- **Correction d'une erreur** "Detection.lua:44 ... secret string value" : le jeu protège parfois le nom de ce qui est
+  sous la souris ("valeur secrète") ; l'addon l'ignore maintenant, partout où il lit un nom ou un identifiant.
+- Le **son revient à la normale** quand le panneau de pêche se ferme tout seul (plus de pêche depuis un moment,
+  pas d'eau devant, addon coupé), comme un clic sur le haut-parleur.
 - Un banc déjà connu n'est plus annoncé "Banc repéré... à confirmer" quand une autre sorte de banc réapparaît au
   même endroit (lutjans puis bouches-noires...) : tous les noms vus à un point d'apparition sont retenus.
 

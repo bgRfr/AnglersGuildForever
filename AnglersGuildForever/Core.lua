@@ -14,6 +14,11 @@ function ns.Print(fmt, ...)
     DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
 end
 
+-- 1.4.1: the game can hand protected ("secret") values to addons (names, GUIDs): they must not be read
+function ns.IsSecret(v)
+    return issecretvalue ~= nil and issecretvalue(v) and true or false
+end
+
 function ns.Debug(fmt, ...)
     if ns.db and ns.db.settings.debug then
         local msg = select("#", ...) > 0 and fmt:format(...) or tostring(fmt)
