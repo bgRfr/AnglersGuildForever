@@ -442,6 +442,9 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
       souris** (molette, boutons 4 / 5) comme touche de pêche. Décidé avec bgR : boutons **plus petits et discrets,
       en bas à droite** du panneau (pas dans l'en-tête comme sur la maquette).
 
+- [ ] (retour de bgR, pour la prochaine mise à jour) **Le son revient à la normale quand le panneau se ferme tout
+      seul** (fin de pêche, plus d'eau devant, 3 min sans pêcher...) : comme si on avait cliqué sur le haut-parleur.
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```
