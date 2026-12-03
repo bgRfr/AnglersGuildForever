@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2 - 2026-12-03
+
+- **Les bancs "Banc d'anguilles pierre-écaille" (et tous les "Banc d'...") n'étaient pas reconnus** en français :
+  pas de cercle, prises comptées en eau libre. Corrigé.
+- **Noms d'objets "item:13758"** : l'addon demande au jeu de charger les objets inconnus (souvent du butin partagé)
+  et rafraîchit les fenêtres dès qu'ils arrivent.
+- **Moins de "Banc repéré... à confirmer"** : un banc déjà connu est retrouvé même s'il est loin (estimation à la
+  souris), et le message n'est donné qu'une fois par banc et par zone pendant une session.
+- **Banc ajouté à la main** (menu du logo) : placé dans l'eau devant vous (là où tombe le bouchon), et vos prises
+  suivantes comptent tout de suite dedans.
+- Clic sur la ligne **"Type"** du panneau sans avoir survolé de banc : le cercle le plus proche du bouchon est pris.
+
 ## 1.4.1 - 2026-12-01
 
 - **Correction d'une erreur** "Detection.lua:44 ... secret string value" : le jeu protège parfois le nom de ce qui est

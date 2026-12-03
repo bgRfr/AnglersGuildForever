@@ -9,13 +9,13 @@
 
 **CurseForge : https://www.curseforge.com/wow/addons/anglers-guild-forever**
 
-Version **1.4.1** - par **bgR** - licence MIT
+Version **1.4.2** - par **bgR** - licence MIT
 
 ---
 
 ## Français
 
-### Ce que fait l'addon (v1.4.1)
+### Ce que fait l'addon (v1.4.2)
 
 - Affiche les **bancs de pêche** (poissons, débris, bancs spéciaux) sous forme de **cercles** sur la
   **carte du monde** et la **minicarte**, dans le style des zones de quête.
@@ -134,7 +134,7 @@ Menu du jeu → Options → AddOns → **Angler's Guild Forever**, ou `/os`. Six
 
 ## English
 
-### What it does (v1.4.1)
+### What it does (v1.4.2)
 
 - Shows **fishing pools** (fish, debris, special pools) as quest-style **circles** on the **world map**
   and the **minimap**.

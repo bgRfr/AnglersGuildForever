@@ -445,6 +445,11 @@ Textes au singulier et au pluriel ("1 spot", "2 spots").
 - [ ] (retour de bgR, pour la prochaine mise à jour) **Le son revient à la normale quand le panneau se ferme tout
       seul** (fin de pêche, plus d'eau devant, 3 min sans pêcher...) : comme si on avait cliqué sur le haut-parleur.
 
+- [ ] (retour de bgR, prochaine mise à jour) **Objets affichés "item:13758"** au lieu de leur nom : objets que le
+      jeu n'a pas encore chargés (souvent du butin partagé par un autre joueur, jamais vu par soi). Correction :
+      demander au jeu de charger l'objet (C_Item.RequestLoadItemDataByID) et rafraîchir les fenêtres ouvertes
+      (fiche, journal, recherche, liste des spots) quand il arrive (GET_ITEM_INFO_RECEIVED).
+
 ## 14. Structure des données (SavedVariables `OndursShoalsDB`)
 
 ```

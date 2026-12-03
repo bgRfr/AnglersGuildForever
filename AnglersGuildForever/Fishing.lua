@@ -64,7 +64,27 @@ function F.ItemName(id)
         local n = GetItemInfo(id)
         if n then return n end
     end
+    -- 1.4.2: not loaded yet (often loot shared by another player): the game is asked for it, and the open
+    -- windows are refreshed when it arrives
+    if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    F.waitingNames = true
     return "item:" .. id
+end
+
+do
+    local pending = false
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    ev:SetScript("OnEvent", function()
+        if not F.waitingNames or pending then return end
+        pending = true
+        local function go()
+            pending, F.waitingNames = false, false
+            ns.Fire("FISHING_UPDATE") -- spot sheet, journal, panel
+            ns.Refresh()               -- search, options, map
+        end
+        if C_Timer and C_Timer.After then C_Timer.After(0.5, go) else go() end
+    end)
 end
 
 function F.ItemIcon(id)

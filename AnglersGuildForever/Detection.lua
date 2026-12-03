@@ -35,7 +35,7 @@ D.focus = nil   -- last pool hovered: { spotId, t }
 local PATTERNS = {
     { "debris", { "débris", "debris", "épave", "epave", "wreckage", "flotsam" } },
     { "other",  { "nappe", "oil spill", "eau élémentaire", "elemental water", "eaux boueuses", "muddy", "remous" } },
-    { "fish",   { "banc de", "school", "shoal", "swarm" } },
+    { "fish",   { "banc de", "banc d'", "banc d’", "school", "shoal", "swarm" } }, -- 1.4.2: "Banc d'anguilles"
 }
 local BOBBER_WORDS = { "flotteur", "bobber", "bouchon" }
 
@@ -228,7 +228,7 @@ local function Seen(name, fromCursor)
     if not mapID then return end
 
     -- 1. a circle with the same name nearby (the estimate from the cursor varies a lot)
-    local spot = FindSameName(mapID, x, y, name, SNAP_APPROX)
+    local spot = FindSameName(mapID, x, y, name, SNAP_APPROX * 2) -- 1.4.2: 160 yd (far pools, camera from above)
     -- 2. any circle very close, or an approximate one
     if not spot then spot = Data.FindNear(mapID, x, y, SNAP_SEEN) end
     if not spot then
@@ -254,8 +254,14 @@ local function Seen(name, fromCursor)
         spot = Data.Add(mapID, x, y, fam, "seen", name)
         spot.approx = true
         spot.hovered = time()
-        D.focus = { spotId = spot.id, t = time() }
-        ns.Print(L.DETECT_NEW_SEEN:format(name, Data.ZoneName(mapID)))
+        D.focus = { spotId = spot.id, t = time(), seenAt = time(), rough = fromCursor and distance > 35, name = name, fam = fam }
+        -- 1.4.2: announced once per pool name and zone in a session
+        D.announced = D.announced or {}
+        local akey = name .. "@" .. mapID
+        if not D.announced[akey] then
+            D.announced[akey] = true
+            ns.Print(L.DETECT_NEW_SEEN:format(name, Data.ZoneName(mapID)))
+        end
     end
 end
 
@@ -343,7 +349,12 @@ local function PoolOfCatch(mapID, bx, by)
         -- a known circle under the bobber: that is the pool
         if spot and spot.mine ~= "deleted" then return PoolAtBobber(mapID, bx, by, Data.Get(f.spotId)) end
         -- no circle there, but the hover was too rough to be trusted: a new circle at the bobber
-        if f.rough then return PoolAtBobber(mapID, bx, by, Data.Get(f.spotId)) end
+        -- (1.4.2: only near where the pool was hovered: fishing far away stays open water)
+        if f.rough then
+            local hovered = Data.Get(f.spotId)
+            local d = DistanceTo(hovered, mapID, bx, by)
+            if d and d <= SNAP_APPROX * 2 then return PoolAtBobber(mapID, bx, by, hovered) end
+        end
     end
     return nil
 end
@@ -412,7 +423,17 @@ function D.ToggleInPool()
         D.forcePool = spot.id -- the next catch counts for this pool, wherever the bobber lands
         ns.Print(L.MSG_FORCE_POOL:format(spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]))
     else
-        ns.Print(L.MSG_FORCE_NONE)
+        -- 1.4.2: no pool hovered: the circle nearest to where the bobber falls (within 40 yards)
+        local mapID, bx, by = EstimatePosition(CAST_YARDS)
+        local spot = mapID and Data.FindNear(mapID, bx, by, 40)
+        if spot and spot.mine ~= "deleted" then
+            D.forceWater = false
+            D.forcePool = spot.id
+            D.focus = { spotId = spot.id, t = time(), seenAt = time(), name = spot.tname, fam = spot.fam }
+            ns.Print(L.MSG_FORCE_POOL:format(spot.tname or L["FAM_" .. (spot.fam or "fish") .. "_LONG"]))
+        else
+            ns.Print(L.MSG_FORCE_NONE)
+        end
     end
     D.UpdatePanel()
 end
