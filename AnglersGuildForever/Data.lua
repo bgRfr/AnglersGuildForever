@@ -602,6 +602,17 @@ function ns.AddSpotAtPlayer(fam)
         ns.Print(L.MSG_NO_POS)
         return
     end
-    Data.Add(mapID, x, y, fam, "manual")
+    -- 1.4.2: the pool is in the water, where the bobber falls (in front of the player), not under his feet
+    if ns.Detection and ns.Detection.BobberPos then
+        local bm, bx, by = ns.Detection.BobberPos()
+        if bm == mapID and bx then x, y = bx, by end
+    end
+    local spot = Data.Add(mapID, x, y, fam, "manual")
+    -- the next catches count for it, as if it had been hovered
+    if spot and ns.Detection then
+        spot.hovered = time()
+        ns.Detection.forceWater = false
+        ns.Detection.focus = { spotId = spot.id, t = time(), seenAt = time(), fam = fam }
+    end
     ns.Print(L.MSG_ADDED, L["FAM_" .. fam], Data.ZoneName(mapID))
 end

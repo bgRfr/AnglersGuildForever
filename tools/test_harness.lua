@@ -910,4 +910,33 @@ do
     check(ns.Detection.FamilyOfName(secret) == nil and not ns.Detection.IsBobberName(secret) and ns.Detection.ParseGUID(secret) == nil, "secret names and GUIDs are ignored, no error")
     issecretvalue = nil
 end
+-- 1.4.2: French pool names with an apostrophe
+check(ns.Detection.FamilyOfName("Banc d'anguilles pierre-écaille") == "fish", "\"Banc d'anguilles\" recognised")
+check(ns.Detection.FamilyOfName("Banc d’anguilles pierre-écaille") == "fish", "typographic apostrophe too")
+check(ns.Detection.FamilyOfName("Débris flottants") == "debris" and ns.Detection.FamilyOfName("Flotteur") == nil, "debris and bobber unchanged")
+-- 1.4.2: unknown item: asked to the game
+do
+    local asked
+    C_Item = C_Item or {}
+    local oldName, oldReq = C_Item.GetItemNameByID, C_Item.RequestLoadItemDataByID
+    C_Item.GetItemNameByID = function() return nil end
+    C_Item.RequestLoadItemDataByID = function(id) asked = id end
+    local oldGII = GetItemInfo; GetItemInfo = function() return nil end
+    local n = F.ItemName(424242)
+    check(n == "item:424242" and asked == 424242, "unknown item: the game is asked to load it")
+    C_Item.GetItemNameByID, C_Item.RequestLoadItemDataByID, GetItemInfo = oldName, oldReq, oldGII
+end
+-- 1.4.2: a pool added by hand is placed in the water in front of the player and taken as the pool fished
+do
+    local pm = C_Map.GetPlayerMapPosition
+    C_Map.GetPlayerMapPosition = function() return { GetXY = function() return 0.55, 0.45 end } end
+    ns.Detection.current = nil
+    ns.AddSpotAtPlayer("fish")
+    local f = ns.Detection.focus
+    local sp = f and ns.db.spots[f.spotId]
+    check(sp and sp.y < 0.45 and math.abs(sp.x - 0.55) < 0.001, "added in front of the player, in the water (" .. tostring(sp and sp.y) .. ")")
+    local r = ns.Detection.OnFishingLoot()
+    check(r and r.spotId == sp.id, "the next catch counts for it")
+    C_Map.GetPlayerMapPosition = pm
+end
 print("all tests passed")
